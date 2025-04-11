@@ -1,0 +1,131 @@
+import 'package:assest_managment/domain/model/department/department_model.dart';
+import 'package:assest_managment/persentation/view_model/branch_controller/branch_controller.dart';
+import 'package:assest_managment/persentation/view_model/department_controller/department_controller.dart';
+import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+
+class DepartmentFormDialog extends StatelessWidget {
+  final bool isEdit;
+  final Department? department;
+
+  const DepartmentFormDialog({super.key, this.isEdit = false, this.department});
+
+  @override
+  Widget build(BuildContext context) {
+    final orgController = Get.put(OrganizationController());
+    final branchController = Get.put(BranchController());
+    final deptController = Get.put(DepartmentController());
+
+    final nameCtrl = TextEditingController(text: department?.name ?? '');
+    final selectedOrg = RxnInt();
+    final selectedBranch = RxnInt();
+
+    return FutureBuilder(
+      future: () async {
+        if (!isEdit) {
+          await orgController.fetchData();
+          if (orgController.organizationList.isNotEmpty) {
+            selectedOrg.value = orgController.organizationList.first.id;
+            branchController.selectedOrgId.value = selectedOrg.value;
+            await branchController.fetchBranches(useFilters: true);
+          }
+        } else {
+          selectedBranch.value = department?.branchId;
+        }
+      }(),
+      builder: (context, snapshot) {
+        return AlertDialog(
+          title: Text(isEdit ? 'Edit Department' : 'Create Department'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(labelText: 'Department Name'),
+                ),
+                const SizedBox(height: 10),
+
+                if (!isEdit) ...[
+                  Obx(() => DropdownButtonFormField<int>(
+                    value: selectedOrg.value,
+                    decoration: const InputDecoration(labelText: 'Select Organization'),
+                    items: orgController.organizationList.map((org) {
+                      return DropdownMenuItem(
+                        value: org.id,
+                        child: Text(org.name),
+                      );
+                    }).toList(),
+                    onChanged: (val) async {
+                      selectedOrg.value = val;
+                      selectedBranch.value = null;
+                      branchController.selectedOrgId.value = val;
+                      await branchController.fetchBranches(useFilters: true);
+                    },
+                  )),
+                  const SizedBox(height: 10),
+
+                  Obx(() {
+                    if (branchController.isLoading.value) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (branchController.filteredBranchList.isEmpty) {
+                      return const Text("No branches in selected organization", style: TextStyle(color: Colors.red));
+                    }
+
+                    return DropdownButtonFormField<int>(
+                      value: selectedBranch.value,
+                      decoration: const InputDecoration(labelText: 'Select Branch'),
+                      items: branchController.filteredBranchList.map((branch) {
+                        return DropdownMenuItem(
+                          value: branch.id,
+                          child: Text(branch.name),
+                        );
+                      }).toList(),
+                      onChanged: (val) => selectedBranch.value = val,
+                    );
+                  }),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Get.back(), child: const Text("Cancel")),
+            ElevatedButton(
+              onPressed: () async {
+                if (nameCtrl.text.trim().isEmpty) {
+                  Get.snackbar('Error', 'Department name is required');
+                  return;
+                }
+
+                if (!isEdit) {
+                  if (selectedOrg.value == null || selectedBranch.value == null) {
+                    Get.snackbar('Error', 'Organization and Branch are required');
+                    return;
+                  }
+                  await deptController.addDepartment(
+                    nameCtrl.text.trim(),
+                    selectedBranch.value!,
+                  );
+                } else {
+                  Get.back();
+                  await deptController.editDepartment(
+                    department!.id,
+                    nameCtrl.text.trim(),
+                  );
+                }
+
+              },
+              child: Text(isEdit ? 'Update' : 'Create'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+

@@ -1,0 +1,131 @@
+import 'package:assest_managment/data/service/branch_service.dart';
+import 'package:assest_managment/domain/model/branch/branch_model.dart';
+import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
+import 'package:get/get.dart';
+
+
+
+
+class BranchController extends GetxController {
+  var branchList = <Branch>[].obs;
+  var filteredBranchList = <Branch>[].obs;
+  var isLoading = false.obs;
+  var selectedIds = <int>{}.obs;
+
+  // Filters
+  Rxn<DateTime> startDate = Rxn<DateTime>();
+  Rxn<DateTime> endDate = Rxn<DateTime>();
+  Rxn<int> selectedOrgId = Rxn<int>();
+
+  @override
+  void onInit() {
+    fetchBranches();
+    super.onInit();
+  }
+
+  Future<void> fetchBranches({bool useFilters = false}) async {
+    isLoading.value = true;
+
+    final response = await BranchService.fetchBranches(
+      startDate: useFilters ? startDate.value : null,
+      endDate: useFilters ? endDate.value : null,
+      organizationId: useFilters ? selectedOrgId.value : null,
+    );
+
+    branchList.assignAll(response);
+    filterBranches(); // filter right away
+    isLoading.value = false;
+  }
+  void applyFilters() {
+    fetchBranches(useFilters: true);
+  }
+
+  void clearFilters() {
+    startDate.value = null;
+    endDate.value = null;
+    selectedOrgId.value = null;
+    fetchBranches();
+  }
+
+
+  void addBranch(String name, String location, int orgId) async {
+    isLoading.value = true;
+    final id = DateTime.now().millisecondsSinceEpoch;
+    final now = DateTime.now();
+    final branch = Branch(
+      id: id,
+      name: name,
+      location: location,
+      organizationId: orgId,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await BranchService.saveBranch(branch);
+    branchList.add(branch);
+    isLoading.value = false;
+  }
+
+  void editBranch(int id, String name, String location) async {
+    isLoading.value = true;
+    final index = branchList.indexWhere((b) => b.id == id);
+    if (index != -1) {
+      final old = branchList[index];
+      final updated = Branch(
+        id: old.id,
+        name: name,
+        location: location,
+        organizationId: old.organizationId,
+        createdAt: old.createdAt,
+        updatedAt: DateTime.now(),
+      );
+      await BranchService.saveBranch(updated);
+      branchList[index] = updated;
+    }
+    isLoading.value = false;
+  }
+
+  void deleteBranch(int id) {
+    branchList.removeWhere((b) => b.id == id);
+    selectedIds.remove(id);
+  }
+
+  void deleteSelected() {
+    branchList.removeWhere((b) => selectedIds.contains(b.id));
+    selectedIds.clear();
+  }
+
+  void toggleSelection(int id) {
+    selectedIds.contains(id) ? selectedIds.remove(id) : selectedIds.add(id);
+  }
+
+  void toggleSelectAll(bool selected) {
+    selected
+        ? selectedIds.addAll(branchList.map((e) => e.id))
+        : selectedIds.clear();
+  }
+
+  List<Branch> get filteredBranches {
+    return branchList.where((b) {
+      final matchesDate = (startDate.value == null || b.createdAt.isAfter(startDate.value!)) &&
+          (endDate.value == null || b.updatedAt.isBefore(endDate.value!));
+      final matchesOrg = selectedOrgId.value == null || b.organizationId == selectedOrgId.value;
+      return matchesDate && matchesOrg;
+    }).toList();
+  }
+
+  void filterBranches() {
+    if (selectedOrgId.value != null) {
+      filteredBranchList.value = branchList
+          .where((b) => b.organizationId == selectedOrgId.value)
+          .toList();
+    } else {
+      filteredBranchList.clear();
+    }
+  }
+
+  // void clearFilters() {
+  //   startDate.value = null;
+  //   endDate.value = null;
+  //   selectedOrgId.value = null;
+  // }
+}

@@ -1,0 +1,25 @@
+import 'package:assest_managment/core/routing/routes.dart';
+import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
+import 'package:get/get.dart';
+
+class NavigationController extends BaseController {
+  var currentIndex = 0.obs;
+
+  void changePage(int index) {
+    currentIndex.value = index;
+    switch (index) {
+      case 0: Get.offAllNamed(Routes.home); break;
+      case 1: Get.offAllNamed(Routes.organization); break;
+      case 2: Get.offAllNamed(Routes.branch); break;
+      case 3: Get.offAllNamed(Routes.department); break;
+      case 4: Get.offAllNamed(Routes.userInfo); break;
+      case 5: Get.toNamed(Routes.profile); break;
+    }
+  }
+
+  void logout() {
+    currentIndex.value = 0;
+    Get.offAllNamed(Routes.loginViewRoute);
+    Get.snackbar("Logged Out", "You have been successfully logged out",snackPosition: SnackPosition.BOTTOM);
+  }
+}
