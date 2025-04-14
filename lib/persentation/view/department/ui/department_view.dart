@@ -39,7 +39,7 @@ class DepartmentView extends StatelessWidget {
             final dept = controller.departmentList[index];
             return DepartmentTile(
               department: dept,
-              onEdit: () => showDepartmentFormDialog(),
+              onEdit: () => showDepartmentFormDialog(isEdit: true,department: dept),
               onDelete: () => controller.deleteDepartment(dept.id),
             );
           },

@@ -123,9 +123,4 @@ class BranchController extends GetxController {
     }
   }
 
-  // void clearFilters() {
-  //   startDate.value = null;
-  //   endDate.value = null;
-  //   selectedOrgId.value = null;
-  // }
 }

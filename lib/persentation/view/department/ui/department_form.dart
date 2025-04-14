@@ -107,6 +107,7 @@ class DepartmentFormDialog extends StatelessWidget {
                     Get.snackbar('Error', 'Organization and Branch are required');
                     return;
                   }
+                  Get.back();
                   await deptController.addDepartment(
                     nameCtrl.text.trim(),
                     selectedBranch.value!,
