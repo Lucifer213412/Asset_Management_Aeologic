@@ -1,5 +1,3 @@
-import 'package:assest_managment/persentation/view/home/ui/home_view.dart';
-import 'package:get/get_navigation/src/routes/get_route.dart';
 
 class Routes {
   static const String clockInRoute = '/clockInScreen';
@@ -11,9 +9,6 @@ class Routes {
   static const String userInfo = '/user_info';
   static const String profile = '/profile';
   static const String createUser = '/create_user';
-
-}
-
-class AppRoutes {
-
+  static const String addAssets = '/add_asset';
+  static const String assetView = '/asset_view';
 }

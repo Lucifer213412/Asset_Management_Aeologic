@@ -371,57 +371,6 @@ class AppTextStyles {
         fontStyle: FontStyle.normal,
         fontWeight: AppFontWeight.semiBoldFont);
   }
-
-  /// Axiforma
-  static TextStyle blackFont35AxiformaText(Color color) {
-    return TextStyle(
-        fontSize: ScreenUtil().setSp(35),
-        height: 1.2,
-        fontFamily: FontFamily.axiforma,
-        color: color,
-        fontStyle: FontStyle.normal,
-        fontWeight: AppFontWeight.boldFont);
-  }
-
-  static TextStyle regular16AxiformaText(Color color) {
-    return TextStyle(
-        fontSize: ScreenUtil().setSp(16),
-        fontFamily: FontFamily.axiforma,
-        color: color,
-        fontStyle: FontStyle.normal,
-        fontWeight: AppFontWeight.regularFont);
-  }
-
-  static TextStyle regular14AxiformaText(Color color) {
-    return TextStyle(
-        fontSize: ScreenUtil().setSp(14),
-        fontFamily: FontFamily.axiforma,
-        color: color,
-        fontStyle: FontStyle.normal,
-        fontWeight: AppFontWeight.regularFont);
-  }
-
-  static TextStyle regular12AxiformaText(Color color) {
-    return TextStyle(
-        fontSize: ScreenUtil().setSp(12),
-        fontFamily: FontFamily.axiforma,
-        color: color,
-        fontStyle: FontStyle.normal,
-        fontWeight: AppFontWeight.regularFont);
-  }
-
-  /// Axiforma
-  static TextStyle blackFont40AxiformaText(Color color) {
-    return TextStyle(
-        fontSize: 35,
-        height: 1.2,
-        fontFamily: FontFamily.axiforma,
-        color: color,
-        fontStyle: FontStyle.normal,
-        fontWeight: AppFontWeight.boldFont);
-  }
-
-
   static TextStyle boldItalicFont18InterText(Color color) {
     return TextStyle(
         fontSize: ScreenUtil().setSp(18),

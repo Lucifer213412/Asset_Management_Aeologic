@@ -1,5 +1,7 @@
 
+import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/persentation/view/home/ui/home_view.dart';
+import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 
 import 'package:flutter/material.dart';
@@ -24,12 +26,12 @@ class LoginController extends BaseController {
     final password = passwordController.text.trim();
 
     if (email.isEmpty || !GetUtils.isEmail(email)) {
-      Get.snackbar("Error", "Enter a valid email");
+      showErrorSnackBar( message: AppString.enterValidEmail);
       return;
     }
 
     if (password.length < 6) {
-      Get.snackbar("Error", "Password must be 6+ characters");
+      showErrorSnackBar( message: AppString.enterValidPassword);
       return;
     }
 
@@ -59,13 +61,10 @@ class LoginController extends BaseController {
         //     backgroundColor: Colors.green,
         //     colorText: Colors.white);
       } else {
-        Get.snackbar('Error', 'Invalid email or password',
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.red,
-            colorText: Colors.white);
+        showErrorSnackBar( message: AppString.invalidEmailOrPassword);
       }
     } catch (e) {
-      Get.snackbar("Login Error", e.toString());
+      showErrorSnackBar( message: e.toString());
     } finally {
       isLoading.value = false;
     }

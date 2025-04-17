@@ -1,6 +1,5 @@
-// widgets/department_tile.dart
+import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/domain/model/department/department_model.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class DepartmentTile extends StatelessWidget {
@@ -19,7 +18,7 @@ class DepartmentTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       title: Text(department.name),
-      subtitle: Text('Branch ID: ${department.branchId}'),
+      subtitle: Text('${AppString.branchId} ${department.branchId}'),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

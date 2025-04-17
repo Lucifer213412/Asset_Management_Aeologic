@@ -1,4 +1,6 @@
 import 'package:assest_managment/core/routing/routes.dart';
+import 'package:assest_managment/persentation/view/asset/add_assest/add_assest_view.dart';
+import 'package:assest_managment/persentation/view/asset/asset_view/asset_list_view.dart';
 import 'package:assest_managment/persentation/view/branch/ui/branch_view.dart';
 import 'package:assest_managment/persentation/view/department/ui/department_view.dart';
 import 'package:assest_managment/persentation/view/home/binding/home_binding.dart';
@@ -49,6 +51,14 @@ List<GetPage> getPages = [
       name: Routes.profile,
       page: () =>   CreateUserPage(),
       ),
+  GetPage(
+    name: Routes.assetView,
+    page: () =>   AssetListPage(),
+  ),
+  GetPage(
+    name: Routes.addAssets,
+    page: () =>   AddAssetPage(),
+  ),
  ];
 
 

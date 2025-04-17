@@ -1,4 +1,6 @@
+import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
+import 'package:assest_managment/core/utils/dialog_box_widget.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
 import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
@@ -16,7 +18,7 @@ class OrganizationView extends StatelessWidget {
     final controller = Get.put(OrganizationController());
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Organization')),
+      appBar: AppBar(title: const Text(AppString.organization)),
       drawer: const AppDrawer(),
       body: Obx(() {
         if (controller.isLoading.value) {
@@ -24,14 +26,14 @@ class OrganizationView extends StatelessWidget {
         }
 
         if (controller.organizationList.isEmpty) {
-          return const Center(child: Text("No organizations available"));
+          return const Center(child: Text(AppString.noOrganization));
         }
 
         return Column(
           children: [
             if (controller.organizationList.isNotEmpty)
               CheckboxListTile(
-                title: const Text("Select All"),
+                title: const Text(AppString.selectAll),
                 value: controller.selectedIds.length == controller.organizationList.length,
                 onChanged: (value) => controller.toggleSelectAll(value ?? false),
               ),
@@ -56,7 +58,9 @@ class OrganizationView extends StatelessWidget {
                         ),
                         IconButton(
                           icon: const Icon(Icons.delete),
-                          onPressed: () => controller.deleteOrganization(org.id,org.name),
+                          onPressed: () => DialogsBox.showDeleteSelectedDialog(context: context,name: org.name, onConfirm: () { controller.deleteOrganizationById(org.id); }, onCancel: () {
+                            controller.selectedIds.clear();
+                          }, title: AppString.organization, subtitle: ''),
                         ),
                       ],
                     ),
@@ -69,8 +73,12 @@ class OrganizationView extends StatelessWidget {
                 padding: const EdgeInsets.all(10),
                 child: ElevatedButton.icon(
                   icon: const Icon(Icons.delete),
-                  label: const Text("Delete Selected"),
-                  onPressed: controller.deleteSelected,
+                  label: const Text(AppString.deleteSelected),
+                  onPressed:()=> DialogsBox.showDeleteAllDialog(context: context,onConfirm: (){
+                    controller.deleteSelectedOrganization();
+                  },onCancel: (){
+                    controller.selectedIds.clear();
+                  }, title: AppString.organizations, subtitle: '' ),
                 ),
               ),
           ],
@@ -89,22 +97,22 @@ class OrganizationView extends StatelessWidget {
 
     Get.dialog(
       AlertDialog(
-        title: Text(isEdit ? "Edit Organization" : "New Organization"),
+        title: Text(isEdit ? AppString.editOrganization : AppString.newOrganization),
         content: Form(
           key: formKey,
           child: TextFormField(
             controller: nameController,
             validator: Validators.validateName,
             decoration: const InputDecoration(
-              labelText: "Organization Name",
+              labelText: AppString.nameOrganization,
               border: OutlineInputBorder(),
             ),
           ),
         ),
         actions: [
-          TextButton(onPressed: Get.back, child: const Text("Cancel")),
+          TextButton(onPressed: Get.back, child: const Text(AppString.cancel)),
           ElevatedButton(
-            child: const Text("Save"),
+            child: const Text(AppString.save),
             onPressed: () {
               if (formKey.currentState!.validate()) {
                 isEdit
@@ -118,5 +126,4 @@ class OrganizationView extends StatelessWidget {
       ),
     );
   }
-
 }

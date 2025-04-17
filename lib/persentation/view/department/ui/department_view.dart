@@ -1,10 +1,10 @@
+import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/utils/dialog_box_widget.dart';
 import 'package:assest_managment/domain/model/department/department_model.dart';
 import 'package:assest_managment/persentation/view/department/ui/widget/department_filter.dart';
 import 'package:assest_managment/persentation/view/department/ui/widget/department_tile.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
-import 'package:assest_managment/persentation/view_model/branch_controller/branch_controller.dart';
 import 'package:assest_managment/persentation/view_model/department_controller/department_controller.dart';
-import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
@@ -20,7 +20,7 @@ class DepartmentView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Departments'),
+        title: const Text(AppString.departments),
         actions: [
           IconButton(
             icon: const Icon(Icons.filter_alt),
@@ -40,7 +40,9 @@ class DepartmentView extends StatelessWidget {
             return DepartmentTile(
               department: dept,
               onEdit: () => showDepartmentFormDialog(isEdit: true,department: dept),
-              onDelete: () => controller.deleteDepartment(dept.id),
+              onDelete: () => DialogsBox.showDeleteSelectedDialog(context: context,name: dept.name, onConfirm: () { controller.deleteDepartment(dept.id); }, onCancel: () {
+              controller.selectedIds.clear();
+            }, title: AppString.department, subtitle: ''),
             );
           },
         );

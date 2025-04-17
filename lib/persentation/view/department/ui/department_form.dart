@@ -1,8 +1,8 @@
+import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/domain/model/department/department_model.dart';
 import 'package:assest_managment/persentation/view_model/branch_controller/branch_controller.dart';
 import 'package:assest_managment/persentation/view_model/department_controller/department_controller.dart';
 import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -38,21 +38,21 @@ class DepartmentFormDialog extends StatelessWidget {
       }(),
       builder: (context, snapshot) {
         return AlertDialog(
-          title: Text(isEdit ? 'Edit Department' : 'Create Department'),
+          title: Text(isEdit ? AppString.editDepartment : AppString.newDepartment),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: nameCtrl,
-                  decoration: const InputDecoration(labelText: 'Department Name'),
+                  decoration: const InputDecoration(labelText: AppString.nameDepartment),
                 ),
                 const SizedBox(height: 10),
 
                 if (!isEdit) ...[
                   Obx(() => DropdownButtonFormField<int>(
                     value: selectedOrg.value,
-                    decoration: const InputDecoration(labelText: 'Select Organization'),
+                    decoration: const InputDecoration(labelText: AppString.selectOrganization),
                     items: orgController.organizationList.map((org) {
                       return DropdownMenuItem(
                         value: org.id,
@@ -73,14 +73,14 @@ class DepartmentFormDialog extends StatelessWidget {
                       return const Center(child: CircularProgressIndicator());
                     }
 
-                    if (branchController.filteredBranchList.isEmpty) {
-                      return const Text("No branches in selected organization", style: TextStyle(color: Colors.red));
+                    if (branchController.filteredBranches.isEmpty) {
+                      return const Text(AppString.noBranches, style: TextStyle(color: Colors.red));
                     }
 
                     return DropdownButtonFormField<int>(
                       value: selectedBranch.value,
-                      decoration: const InputDecoration(labelText: 'Select Branch'),
-                      items: branchController.filteredBranchList.map((branch) {
+                      decoration: const InputDecoration(labelText: AppString.selectBranch),
+                      items: branchController.filteredBranches.map((branch) {
                         return DropdownMenuItem(
                           value: branch.id,
                           child: Text(branch.name),
@@ -94,17 +94,17 @@ class DepartmentFormDialog extends StatelessWidget {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Get.back(), child: const Text("Cancel")),
+            TextButton(onPressed: () => Get.back(), child: const Text(AppString.cancel)),
             ElevatedButton(
               onPressed: () async {
                 if (nameCtrl.text.trim().isEmpty) {
-                  Get.snackbar('Error', 'Department name is required');
+                  Get.snackbar(AppString.error, AppString.requiredNameDepartment);
                   return;
                 }
 
                 if (!isEdit) {
                   if (selectedOrg.value == null || selectedBranch.value == null) {
-                    Get.snackbar('Error', 'Organization and Branch are required');
+                    Get.snackbar(AppString.error, AppString.requiredOrganizationBranch);
                     return;
                   }
                   Get.back();
@@ -121,7 +121,7 @@ class DepartmentFormDialog extends StatelessWidget {
                 }
 
               },
-              child: Text(isEdit ? 'Update' : 'Create'),
+              child: Text(isEdit ? AppString.update : AppString.create),
             ),
           ],
         );

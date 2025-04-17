@@ -1,44 +1,29 @@
-import 'dart:async';
-
-import 'package:flutter/material.dart';
+import 'package:assest_managment/domain/model/home/chart_model.dart';
+import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:get/get.dart';
-import '../../../core/constants/string_constant.dart';
-import '../../../domain/usecases/home_usecases.dart';
-import '../base_controller/base_controller.dart';
 
-class HomeController extends BaseController with GetSingleTickerProviderStateMixin{
-
-
-
-  Timer? timer;
-  final List<Tab> myTabs = const <Tab>[
-
-  ];
-  late TabController tabController;
+class HomeController extends BaseController {
+  var chartData = <ChartData>[].obs;
+  var isLoading = true.obs;
 
   @override
   void onInit() {
-    tabController = TabController(vsync: this, length: 2);
+    fetchChartData();
     super.onInit();
   }
 
-  @override
-  void dispose() {
-    timer?.cancel();
-    super.dispose();
-  }
+  void fetchChartData() async {
+    await Future.delayed(const Duration(seconds: 1)); // Simulating API delay
 
-  // void toggleNavBarSelection(int index) {
-  //   selectedBottomNavIndex.value = index;
-  // }
+    // Mock API response
+    var response = [
+      ChartData(category: 'Organization', quantity: 40),
+      ChartData(category: 'User', quantity: 25),
+      ChartData(category: 'Asset', quantity: 60),
+      ChartData(category: 'Branch', quantity: 30),
+    ];
 
-  @override
-  void onClose() {
-    tabController.dispose();
-    super.onClose();
-  }
-  void editCustomer(String name, String mobile) {
-    Home home = Home();
-    home.executeEditCustomer(name, mobile);
+    chartData.assignAll(response);
+    isLoading.value = false;
   }
 }

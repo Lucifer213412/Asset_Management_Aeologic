@@ -1,4 +1,4 @@
-// view/department_filter_sheet.dart
+import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/persentation/view_model/branch_controller/branch_controller.dart';
 import 'package:assest_managment/persentation/view_model/department_controller/department_controller.dart';
 import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
@@ -36,7 +36,7 @@ class DepartmentFilterSheet extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text("Filter Departments", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const Text(AppString.filterDepartment, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 16),
 
                 Row(
@@ -53,8 +53,8 @@ class DepartmentFilterSheet extends StatelessWidget {
                           if (date != null) setState(() => startDate = date);
                         },
                         child: Text(startDate == null
-                            ? 'Start Date'
-                            : 'Start: ${startDate!.toLocal()}'.split(' ')[0]),
+                            ? AppString.startDate
+                            : '${AppString.start} ${startDate!.toLocal()}'.split(' ')[0]),
                       ),
                     ),
                     Expanded(
@@ -69,8 +69,8 @@ class DepartmentFilterSheet extends StatelessWidget {
                           if (date != null) setState(() => endDate = date);
                         },
                         child: Text(endDate == null
-                            ? 'End Date'
-                            : 'End: ${endDate!.toLocal()}'.split(' ')[0]),
+                            ? AppString.endDate
+                            : '${AppString.end} ${endDate!.toLocal()}'.split(' ')[0]),
                       ),
                     ),
                   ],
@@ -80,7 +80,7 @@ class DepartmentFilterSheet extends StatelessWidget {
 
                 Obx(() => DropdownButtonFormField<int>(
                   value: selectedOrg.value,
-                  decoration: const InputDecoration(labelText: 'Select Organization'),
+                  decoration: const InputDecoration(labelText: AppString.selectOrganization),
                   items: orgController.organizationList.map((org) {
                     return DropdownMenuItem(
                       value: org.id,
@@ -102,17 +102,17 @@ class DepartmentFilterSheet extends StatelessWidget {
                   }
 
                   if ( branchController.selectedOrgId.value == null) {
-                    return const Text("Please first select organization", style: TextStyle(color: Colors.red));
+                    return const Text(AppString.pleaseSelectOrganization, style: TextStyle(color: Colors.red));
                   } else
 
-                  if (branchController.filteredBranchList.isEmpty) {
-                    return const Text("No branches in selected organization", style: TextStyle(color: Colors.red));
+                  if (branchController.filteredBranches.isEmpty) {
+                    return const Text(AppString.noBranches, style: TextStyle(color: Colors.red));
                   }
 
                   return DropdownButtonFormField<int>(
                     value: selectedBranch.value,
                     decoration: const InputDecoration(labelText: 'Select Branch'),
-                    items: branchController.filteredBranchList.map((branch) {
+                    items: branchController.filteredBranches.map((branch) {
                       return DropdownMenuItem(
                         value: branch.id,
                         child: Text(branch.name),
@@ -136,14 +136,14 @@ class DepartmentFilterSheet extends StatelessWidget {
                         deptController.applyFilters();
                       },
                       icon: const Icon(Icons.filter_alt),
-                      label: const Text("Apply Filter"),
+                      label: const Text(AppString.applyFilter),
                     ),
                     TextButton(
                       onPressed: () {
                         Get.back();
                         deptController.clearFilters();
                       },
-                      child: const Text("Clear Filter"),
+                      child: const Text(AppString.clearFilter),
                     ),
                   ],
                 ),
