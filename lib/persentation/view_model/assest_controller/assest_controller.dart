@@ -21,6 +21,7 @@ class AssetController extends GetxController {
 
   final formKey = GlobalKey<FormState>();
 
+
   // Static Branches & Departments
   var branches = <Branch>[
     Branch(id: 1, name: 'Branch A1', organizationId: 1),
