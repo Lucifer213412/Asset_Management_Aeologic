@@ -17,141 +17,165 @@ class DepartmentFilterSheet extends StatelessWidget {
 
     final selectedOrg = RxnInt();
     final selectedBranch = RxnInt();
-    DateTime? startDate;
-    DateTime? endDate;
+    final startDate = Rxn<DateTime>();
+    final endDate = Rxn<DateTime>();
 
     if (orgController.organizationList.isEmpty) {
       orgController.fetchData();
     }
 
-    return StatefulBuilder(
-      builder: (context, setState) {
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      child: SingleChildScrollView(
+        child: Obx(() => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Text(
+                AppString.filterDepartment,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            Row(
               children: [
-                const Text(AppString.filterDepartment, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 16),
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextButton(
-                        onPressed: () async {
-                          final date = await showDatePicker(
-                            context: context,
-                            initialDate: startDate ?? DateTime.now(),
-                            firstDate: DateTime(2020),
-                            lastDate: DateTime.now(),
-                          );
-                          if (date != null) setState(() => startDate = date);
-                        },
-                        child: Text(startDate == null
-                            ? AppString.startDate
-                            : '${AppString.start} ${startDate!.toLocal()}'.split(' ')[0]),
-                      ),
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                     ),
-                    Expanded(
-                      child: TextButton(
-                        onPressed: () async {
-                          final date = await showDatePicker(
-                            context: context,
-                            initialDate: endDate ?? DateTime.now(),
-                            firstDate: DateTime(2020),
-                            lastDate: DateTime.now(),
-                          );
-                          if (date != null) setState(() => endDate = date);
-                        },
-                        child: Text(endDate == null
-                            ? AppString.endDate
-                            : '${AppString.end} ${endDate!.toLocal()}'.split(' ')[0]),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 10),
-
-                Obx(() => DropdownButtonFormField<int>(
-                  value: selectedOrg.value,
-                  decoration: const InputDecoration(labelText: AppString.selectOrganization),
-                  items: orgController.organizationList.map((org) {
-                    return DropdownMenuItem(
-                      value: org.id,
-                      child: Text(org.name),
-                    );
-                  }).toList(),
-                  onChanged: (val) async {
-                    selectedOrg.value = val;
-                    selectedBranch.value = null;
-                    branchController.selectedOrgId.value = val;
-                    await branchController.fetchBranches(useFilters: true);
-                  },
-                )),
-                const SizedBox(height: 10),
-
-                Obx(() {
-                  if (branchController.isLoading.value) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-
-                  if ( branchController.selectedOrgId.value == null) {
-                    return const Text(AppString.pleaseSelectOrganization, style: TextStyle(color: Colors.red));
-                  } else
-
-                  if (branchController.filteredBranches.isEmpty) {
-                    return const Text(AppString.noBranches, style: TextStyle(color: Colors.red));
-                  }
-
-                  return DropdownButtonFormField<int>(
-                    value: selectedBranch.value,
-                    decoration: const InputDecoration(labelText: 'Select Branch'),
-                    items: branchController.filteredBranches.map((branch) {
-                      return DropdownMenuItem(
-                        value: branch.id,
-                        child: Text(branch.name),
+                    onPressed: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: startDate.value ?? DateTime.now(),
+                        firstDate: DateTime(2020),
+                        lastDate: DateTime.now(),
                       );
-                    }).toList(),
-                    onChanged: (val) => selectedBranch.value = val,
-                  );
-                }),
-                const SizedBox(height: 20),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        Get.back();
-                        deptController.startDate.value = startDate;
-                        deptController.endDate.value = endDate;
-                        deptController.selectedOrgId.value = selectedOrg.value;
-                        deptController.selectedBranchId.value = selectedBranch.value;
-                        deptController.applyFilters();
-                      },
-                      icon: const Icon(Icons.filter_alt),
-                      label: const Text(AppString.applyFilter),
+                      if (picked != null) startDate.value = picked;
+                    },
+                    child: Text(
+                      startDate.value == null
+                          ? AppString.startDate
+                          : '${AppString.start}: ${startDate.value!.toLocal().toString().split(' ')[0]}',
                     ),
-                    TextButton(
-                      onPressed: () {
-                        Get.back();
-                        deptController.clearFilters();
-                      },
-                      child: const Text(AppString.clearFilter),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                     ),
-                  ],
+                    onPressed: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: endDate.value ?? DateTime.now(),
+                        firstDate: DateTime(2020),
+                        lastDate: DateTime.now(),
+                      );
+                      if (picked != null) endDate.value = picked;
+                    },
+                    child: Text(
+                      endDate.value == null
+                          ? AppString.endDate
+                          : '${AppString.end}: ${endDate.value!.toLocal().toString().split(' ')[0]}',
+                    ),
+                  ),
                 ),
               ],
             ),
-          ),
-        );
-      },
+
+            const SizedBox(height: 20),
+
+            DropdownButtonFormField<int>(
+              value: selectedOrg.value,
+              decoration: const InputDecoration(
+                labelText: AppString.selectOrganization,
+                border: OutlineInputBorder(),
+              ),
+              items: orgController.organizationList.map((org) {
+                return DropdownMenuItem(
+                  value: org.id,
+                  child: Text(org.name),
+                );
+              }).toList(),
+              onChanged: (val) async {
+                selectedOrg.value = val;
+                selectedBranch.value = null;
+                branchController.selectedOrgId.value = val;
+                await branchController.fetchBranches(useFilters: true);
+              },
+            ),
+
+            const SizedBox(height: 16),
+
+            if (branchController.isLoading.value)
+              const Center(child: CircularProgressIndicator())
+            else if (branchController.selectedOrgId.value == null)
+              const Text(AppString.pleaseSelectOrganization, style: TextStyle(color: Colors.red))
+            else if (branchController.filteredBranches.isEmpty)
+                const Text(AppString.noBranches, style: TextStyle(color: Colors.red))
+              else
+                DropdownButtonFormField<int>(
+                  value: selectedBranch.value,
+                  decoration: const InputDecoration(
+                    labelText: AppString.selectBranch,
+                    border: OutlineInputBorder(),
+                  ),
+                  items: branchController.filteredBranches.map((branch) {
+                    return DropdownMenuItem(
+                      value: branch.id,
+                      child: Text(branch.name),
+                    );
+                  }).toList(),
+                  onChanged: (val) => selectedBranch.value = val,
+                ),
+
+            const SizedBox(height: 30),
+
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    icon: const Icon(Icons.filter_alt),
+                    label: const Text(AppString.applyFilter),
+                    onPressed: () {
+                      if (selectedOrg.value == null && selectedBranch.value == null && startDate.value == null && endDate.value == null) {
+                        Get.snackbar(AppString.error, 'Please select at least one filter option');
+                        return;
+                      }
+
+                      deptController.startDate.value = startDate.value;
+                      deptController.endDate.value = endDate.value;
+                      deptController.selectedOrgId.value = selectedOrg.value;
+                      deptController.selectedBranchId.value = selectedBranch.value;
+                      deptController.applyFilters();
+                      Get.back();
+                    },
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.clear),
+                    label: const Text(AppString.clearFilter,),
+                    onPressed: () {
+                      deptController.clearFilters();
+                      Get.back();
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ],
+        )),
+      ),
     );
   }
 }

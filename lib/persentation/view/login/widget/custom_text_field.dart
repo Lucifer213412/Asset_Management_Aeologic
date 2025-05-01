@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class CustomTextField extends StatelessWidget {
-  final String label;
+ // final String label;
   final bool isPassword;
   final String? Function(String?)? validator;
 
   const CustomTextField({
     super.key,
-    required this.label,
+//    required this.label,
     this.isPassword = false,
     this.validator,
   });
@@ -24,7 +24,7 @@ class CustomTextField extends StatelessWidget {
       obscureText: controller.isPasswordHidden.value,
       validator: validator,
       decoration: InputDecoration(
-        labelText: label,
+      //  labelText: label,
         border: const OutlineInputBorder(),
         suffixIcon: IconButton(
           icon: Icon(controller.isPasswordHidden.value
@@ -37,9 +37,9 @@ class CustomTextField extends StatelessWidget {
         : TextFormField(
       controller: controller.emailController,
       validator: validator,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
+      decoration: const InputDecoration(
+     //   labelText: label,
+        border: OutlineInputBorder(),
       ),
     );
   }

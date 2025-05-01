@@ -28,7 +28,7 @@ class AppDrawer extends StatelessWidget {
                 _drawerItem(icon: Icons.ac_unit, label: 'Branch', index: 2, controller: controller),
                 _drawerItem(icon: Icons.account_tree, label: 'Department', index: 3, controller: controller),
                 _drawerItem(icon: Icons.person, label: 'User Info', index: 4, controller: controller),
-                _drawerItem(icon: Icons.assessment, label: 'Add Asset', index: 5, controller: controller),
+                _drawerItem(icon: Icons.devices, label: 'Add Asset', index: 5, controller: controller),
                 const Divider(),
                 ListTile(
                   leading: const Icon(Icons.account_circle),

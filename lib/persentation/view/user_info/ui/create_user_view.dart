@@ -8,178 +8,393 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+class CreateUserPage extends StatefulWidget {
+  final UserModel? user;
+  final bool? isEdit;
 
-class CreateUserPage extends StatelessWidget {
-  final controller = Get.find<UserController>();
+  const CreateUserPage({super.key, this.user, this.isEdit});
+
+  @override
+  State<CreateUserPage> createState() => _CreateUserPageState();
+}
+
+class _CreateUserPageState extends State<CreateUserPage> {
+  late UserController controller;
   final _formKey = GlobalKey<FormState>();
 
-  final UserModel? user;
-  CreateUserPage({super.key, this.user});
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.find<UserController>();
 
+    // Handle editing scenario
+    if (widget.user != null && widget.isEdit == true) {
+      controller.populateFieldsForEdit(widget.user!);
+    } else {
+      controller.clearFields();
+    }
+  }
+
+  @override
+  void dispose() {
+    controller.clearFields(); // So fields are reset when returning
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (user != null) {
-      controller.populateFieldsForEdit(user!);
-    }
+
+
     return Scaffold(
-      appBar: AppBar(title: const Text(AppString.createUser)),
-      body: Padding(
-        padding:  EdgeInsets.all(Dimensions.px20.r),
-        child: Form(
+      appBar: AppBar(
+        title: Text(widget.isEdit == true ? "Edit User" : AppString.createUser),
+        centerTitle: true,
+        elevation: 0,
+      ),
+      body: SafeArea(
+        child: Obx(() => controller.isLoading.value
+            ? const Center(child: CircularProgressIndicator())
+            : Form(
           key: _formKey,
-          child: ListView(
-            children: [
-              SizedBox(height: Dimensions.px20.h ),
-              CustomInputField(
-                controller: controller.nameController,
-                label: AppString.userName,
-                inputType: TextInputType.name,
-                validator: Validators.validateName,
-              ),
-              SizedBox(height: Dimensions.px20.h ),
-              CustomInputField(
-                controller: controller.phoneController,
-                label: AppString.phone,
-                inputType: TextInputType.phone,
-                validator: Validators.validatePhone,
-              ),
-              SizedBox(height: Dimensions.px20.h ),
-              CustomInputField(
-                controller: controller.emailController,
-                label: AppString.email,
-                inputType: TextInputType.emailAddress,
-                validator: Validators.validateEmail,
-              ),
-              SizedBox(height: Dimensions.px20.h ),
-           Obx( ()=>   CustomInputField(
-                controller: controller.passwordController,
-                label: AppString.password,
-                inputType: TextInputType.text,
-                isObscure: controller.isPasswordHidden.value,
-                suffixIcon:  IconButton(
-                  icon: Icon(controller.isPasswordHidden.value
-                      ? Icons.visibility_off
-                      : Icons.visibility),
-                  onPressed: controller.togglePasswordVisibility,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                Text(
+                  widget.isEdit == true ? "Update user details below" : "Fill in user information",
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                validator: Validators.validatePassword,
-              )),
-              SizedBox(height: Dimensions.px20.h ), // User Type Dropdown
-              Obx(() => DropdownButtonFormField<String>(
-                value: controller.selectedUserType.value,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: "",
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 24),
+
+                // Section: Basic Info
+                _buildSectionTitle("Basic Information"),
+                const SizedBox(height: 12),
+                CustomInputField(   controller: controller.nameController, label: AppString.userName, inputType:  TextInputType.name, validator: Validators.validateName,),
+                const SizedBox(height: 16),
+                CustomInputField(   controller: controller.phoneController, label: AppString.phone, inputType:  TextInputType.phone, validator: Validators.validatePhone,),
+                const SizedBox(height: 16),
+                CustomInputField(   controller: controller.emailController, label: AppString.email, inputType:  TextInputType.emailAddress, validator: Validators.validateEmail,),
+                const SizedBox(height: 16),
+                Obx(() => CustomInputField( controller:
+                  controller.passwordController,label:
+                  AppString.password,
+                  validator:
+                  Validators.validatePassword,
+                  isObscure: controller.isPasswordHidden.value,
+                  inputType: TextInputType.visiblePassword,
+                  suffixIcon: IconButton(
+                    icon: Icon(controller.isPasswordHidden.value ? Icons.visibility_off : Icons.visibility),
+                    onPressed: controller.togglePasswordVisibility,
+                  ),
+                )),
+                const SizedBox(height: 32),
+
+                // Section: User Type & Status
+                _buildSectionTitle("User Role"),
+                const SizedBox(height: 12),
+                _buildDropdown<String>(
+                  label: AppString.selectUserType,
+                  value: controller.selectedUserType.value,
+                  items: controller.userTypes,
+                  onChanged: (val) => controller.selectedUserType.value = val,
+                  validatorMessage: AppString.pleaseSelectUserType,
                 ),
-                hint: const Text(AppString.selectUserType),
-                items: controller.userTypes
-                    .map((type) => DropdownMenuItem(value: type, child: Text(type)))
-                    .toList(),
-                onChanged: (val) => controller.selectedUserType.value = val,
-                validator: (val) => val == null ? AppString.pleaseSelectUserType : null,
-              )),
-              SizedBox(height: Dimensions.px20.h ),
-// Status Dropdown
-              Obx(() => DropdownButtonFormField<String>(
-                value: controller.selectedStatus.value,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  labelText: AppString.status,
+                const SizedBox(height: 16),
+                _buildDropdown<String>(
+                  label: AppString.selectStatus,
+                  value: controller.selectedStatus.value,
+                  items: controller.statusList,
+                  onChanged: (val) => controller.selectedStatus.value = val,
+                  validatorMessage: AppString.pleaseSelectStatus,
                 ),
-                hint: const Text(AppString.selectStatus),
-                items: controller.statusList
-                    .map((status) => DropdownMenuItem(value: status, child: Text(status)))
-                    .toList(),
-                onChanged: (val) => controller.selectedStatus.value = val,
-                validator: (val) => val == null ? AppString.pleaseSelectStatus : null,
-              )),
-              SizedBox(height: Dimensions.px30.h ),
-              // Organization Dropdown
-              Obx(() => DropdownButtonFormField<Organization>(
-                value: controller.selectedOrganization.value,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: AppString.selectOrganization,
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 32),
+
+                // Section: Organization Info
+                _buildSectionTitle("Organization Details"),
+                const SizedBox(height: 12),
+                _buildDropdown<Organization>(
+                  label: AppString.selectOrganization,
+                  value: controller.selectedOrganization.value,
+                  items: controller.organizations,
+                  display: (org) => org.name,
+                  onChanged: controller.onOrganizationSelected,
+                  validatorMessage: AppString.pleaseSelectOrganization,
                 ),
-                items: controller.organizations
-                    .map((org) => DropdownMenuItem(
-                  value: org,
-                  child: Text(org.name),
-                ))
-                    .toList(),
-                onChanged: controller.onOrganizationSelected,
-                validator: (val) =>
-                val == null ?AppString.pleaseSelectOrganization: null,
-              )),
-              SizedBox(height: Dimensions.px20.h ),
-              // Branch Dropdown
-              Obx(() => DropdownButtonFormField<Branch>(
-                value: controller.selectedBranch.value,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: AppString.selectBranch,
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 16),
+                _buildDropdown<Branch>(
+                  label: AppString.selectBranch,
+                  value: controller.selectedBranch.value,
+                  items: controller.filteredBranches,
+                  display: (branch) => branch.name,
+                  onChanged: controller.onBranchSelected,
+                  validatorMessage: AppString.pleaseSelectBranch,
                 ),
-                hint: const Text(AppString.selectBranch),
-                items: controller.filteredBranches
-                    .map((branch) => DropdownMenuItem(
-                  value: branch,
-                  child: Text(branch.name),
-                ))
-                    .toList(),
-                onChanged: controller.onBranchSelected,
-                validator: (val) =>
-                val == null ? AppString.pleaseSelectBranch : null,
-              )),
-              SizedBox(height: Dimensions.px20.h ),
-              // Department Dropdown
-              Obx(() => DropdownButtonFormField<Department>(
-                value: controller.selectedDepartment.value,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: AppString.selectDepartment,
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 16),
+                _buildDropdown<Department>(
+                  label: AppString.selectDepartment,
+                  value: controller.selectedDepartment.value,
+                  items: controller.filteredDepartments,
+                  display: (dept) => dept.name,
+                  onChanged: (val) => controller.selectedDepartment.value = val,
+                  validatorMessage: AppString.pleaseSelectDepartment,
                 ),
-                hint: const Text(AppString.selectDepartment),
-                items: controller.filteredDepartments
-                    .map((dept) => DropdownMenuItem(
-                  value: dept,
-                  child: Text(dept.name),
-                ))
-                    .toList(),
-                onChanged: (val) =>
-                controller.selectedDepartment.value = val,
-                validator: (val) =>
-                val == null ? AppString.pleaseSelectDepartment : null,
-              )),
-              SizedBox(height: Dimensions.px30.h ),
-              Obx(() => controller.isLoading.value
-                  ? const Center(child: CircularProgressIndicator())
-                  : ElevatedButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    if (user != null) {
-                      controller.updateUser(user!);
-                    } else {
-                      controller.addUser();
-                    }
-                  }
-                },
-                child: Text(user != null ? AppString.update : AppString.create),
-                // onPressed: () {
-                //   if (_formKey.currentState!.validate()) {
-                //     controller.addUser();
-                //   }
-                // },
-              )),
-            ],
+
+                const SizedBox(height: 40),
+
+                // Submit Button
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      if (_formKey.currentState!.validate()) {
+                        widget.isEdit == true ? controller.updateUser(widget.user!) : controller.addUser();
+                      }
+                    },
+                    icon: const Icon(Icons.check_circle),
+                    label: Text(widget.isEdit == true ? AppString.update : AppString.create),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+        )),
       ),
     );
   }
+
+  // Custom Section Title
+  Widget _buildSectionTitle(String title) {
+    return Text(
+      title,
+      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blueAccent),
+    );
+  }
+
+  // Custom Text Input Field
+  Widget _buildDropdown<T>({
+    required String label,
+    required T? value,
+    required List<T> items,
+    String Function(T)? display,
+    required void Function(T?)? onChanged,
+    required String validatorMessage,
+  }) {
+    return DropdownButtonFormField<T>(
+      value: value,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
+      items: items.map((item) {
+        return DropdownMenuItem<T>(
+          value: item,
+          child: Text(display != null ? display(item) : item.toString()),
+        );
+      }).toList(),
+      onChanged: onChanged,
+      validator: (val) => val == null ? validatorMessage : null,
+    );
+  }
 }
+
+// class CreateUserPage extends StatefulWidget {
+//   final UserModel? user;
+//   final bool? isEdit;
+//
+//   const CreateUserPage({super.key, this.user, this.isEdit});
+//
+//   @override
+//   State<CreateUserPage> createState() => _CreateUserPageState();
+// }
+//
+// class _CreateUserPageState extends State<CreateUserPage> {
+//   late UserController controller;
+//   final _formKey = GlobalKey<FormState>();
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     controller = Get.find<UserController>();
+//
+//     // Handle editing scenario
+//     if (widget.user != null && widget.isEdit == true) {
+//       controller.populateFieldsForEdit(widget.user!);
+//     } else {
+//       controller.clearFields();
+//     }
+//   }
+//
+//   @override
+//   void dispose() {
+//     controller.clearFields(); // So fields are reset when returning
+//     super.dispose();
+//   }
+//
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       appBar: AppBar(title: const Text(AppString.createUser)),
+//       body: Padding(
+//         padding:  EdgeInsets.all(Dimensions.px20.r),
+//         child: Form(
+//           key: _formKey,
+//           child: ListView(
+//             children: [
+//               SizedBox(height: Dimensions.px20.h ),
+//               CustomInputField(
+//                 controller: controller.nameController,
+//                 label: AppString.userName,
+//                 inputType: TextInputType.name,
+//                 validator: Validators.validateName,
+//               ),
+//               SizedBox(height: Dimensions.px20.h ),
+//               CustomInputField(
+//                 controller: controller.phoneController,
+//                 label: AppString.phone,
+//                 inputType: TextInputType.phone,
+//                 validator: Validators.validatePhone,
+//               ),
+//               SizedBox(height: Dimensions.px20.h ),
+//               CustomInputField(
+//                 controller: controller.emailController,
+//                 label: AppString.email,
+//                 inputType: TextInputType.emailAddress,
+//                 validator: Validators.validateEmail,
+//               ),
+//               SizedBox(height: Dimensions.px20.h ),
+//            Obx( ()=>   CustomInputField(
+//                 controller: controller.passwordController,
+//                 label: AppString.password,
+//                 inputType: TextInputType.text,
+//                 isObscure: controller.isPasswordHidden.value,
+//                 suffixIcon:  IconButton(
+//                   icon: Icon(controller.isPasswordHidden.value
+//                       ? Icons.visibility_off
+//                       : Icons.visibility),
+//                   onPressed: controller.togglePasswordVisibility,
+//                 ),
+//                 validator: Validators.validatePassword,
+//               )),
+//               SizedBox(height: Dimensions.px20.h ), // User Type Dropdown
+//               Obx(() => DropdownButtonFormField<String>(
+//                 value: controller.selectedUserType.value,
+//                 isExpanded: true,
+//                 decoration: const InputDecoration(
+//                   labelText: "",
+//                   border: OutlineInputBorder(),
+//                 ),
+//                 hint: const Text(AppString.selectUserType),
+//                 items: controller.userTypes
+//                     .map((type) => DropdownMenuItem(value: type, child: Text(type)))
+//                     .toList(),
+//                 onChanged: (val) => controller.selectedUserType.value = val,
+//                 validator: (val) => val == null ? AppString.pleaseSelectUserType : null,
+//               )),
+//               SizedBox(height: Dimensions.px20.h ),
+// // Status Dropdown
+//               Obx(() => DropdownButtonFormField<String>(
+//                 value: controller.selectedStatus.value,
+//                 isExpanded: true,
+//                 decoration: const InputDecoration(
+//                   border: OutlineInputBorder(),
+//                   labelText: AppString.status,
+//                 ),
+//                 hint: const Text(AppString.selectStatus),
+//                 items: controller.statusList
+//                     .map((status) => DropdownMenuItem(value: status, child: Text(status)))
+//                     .toList(),
+//                 onChanged: (val) => controller.selectedStatus.value = val,
+//                 validator: (val) => val == null ? AppString.pleaseSelectStatus : null,
+//               )),
+//               SizedBox(height: Dimensions.px30.h ),
+//               // Organization Dropdown
+//               Obx(() => DropdownButtonFormField<Organization>(
+//                 value: controller.selectedOrganization.value,
+//                 isExpanded: true,
+//                 decoration: const InputDecoration(
+//                   labelText: AppString.selectOrganization,
+//                   border: OutlineInputBorder(),
+//                 ),
+//                 items: controller.organizations
+//                     .map((org) => DropdownMenuItem(
+//                   value: org,
+//                   child: Text(org.name),
+//                 ))
+//                     .toList(),
+//                 onChanged: controller.onOrganizationSelected,
+//                 validator: (val) =>
+//                 val == null ?AppString.pleaseSelectOrganization: null,
+//               )),
+//               SizedBox(height: Dimensions.px20.h ),
+//               // Branch Dropdown
+//               Obx(() => DropdownButtonFormField<Branch>(
+//                 value: controller.selectedBranch.value,
+//                 isExpanded: true,
+//                 decoration: const InputDecoration(
+//                   labelText: AppString.selectBranch,
+//                   border: OutlineInputBorder(),
+//                 ),
+//                 hint: const Text(AppString.selectBranch),
+//                 items: controller.filteredBranches
+//                     .map((branch) => DropdownMenuItem(
+//                   value: branch,
+//                   child: Text(branch.name),
+//                 ))
+//                     .toList(),
+//                 onChanged: controller.onBranchSelected,
+//                 validator: (val) =>
+//                 val == null ? AppString.pleaseSelectBranch : null,
+//               )),
+//               SizedBox(height: Dimensions.px20.h ),
+//               // Department Dropdown
+//               Obx(() => DropdownButtonFormField<Department>(
+//                 value: controller.selectedDepartment.value,
+//                 isExpanded: true,
+//                 decoration: const InputDecoration(
+//                   labelText: AppString.selectDepartment,
+//                   border: OutlineInputBorder(),
+//                 ),
+//                 hint: const Text(AppString.selectDepartment),
+//                 items: controller.filteredDepartments
+//                     .map((dept) => DropdownMenuItem(
+//                   value: dept,
+//                   child: Text(dept.name),
+//                 ))
+//                     .toList(),
+//                 onChanged: (val) =>
+//                 controller.selectedDepartment.value = val,
+//                 validator: (val) =>
+//                 val == null ? AppString.pleaseSelectDepartment : null,
+//               )),
+//               SizedBox(height: Dimensions.px30.h ),
+//               Obx(() => controller.isLoading.value
+//                   ? const Center(child: CircularProgressIndicator())
+//                   : ElevatedButton(
+//                 onPressed: () {
+//                   if (_formKey.currentState!.validate()) {
+//                     if (widget.user != null) {
+//                       controller.updateUser(widget.user!);
+//                     } else {
+//                       controller.addUser();
+//                     }
+//                   }
+//                 },
+//                 child: Text(widget.isEdit == true? AppString.update : AppString.create),
+//                 // onPressed: () {
+//                 //   if (_formKey.currentState!.validate()) {
+//                 //     controller.addUser();
+//                 //   }
+//                 // },
+//               )),
+//             ],
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }

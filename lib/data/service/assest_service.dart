@@ -11,8 +11,8 @@ class AssetService {
       serialNumber: 'SN123456',
       status: 'Active',
       description: 'Office laptop',
-      branch: 'Branch A1',
-      department: 'Dept A1',
+      branchId: 3,
+      departmentId: 3,
     ),
     AssetModel(
       id: 2,
@@ -23,8 +23,8 @@ class AssetService {
       serialNumber: 'SN654321',
       status: 'In Use',
       description: 'Conference room projector',
-      branch: 'Branch B1',
-      department: 'Dept B1',
+      branchId: 1,
+      departmentId: 1,
     ),
   ];
 

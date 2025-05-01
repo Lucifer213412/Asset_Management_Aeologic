@@ -1,4 +1,3 @@
-import 'package:assest_managment/core/constants/font_weight_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -6,40 +5,106 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 
 class DialogsBox {
-
-  static Future<void> showDeleteSelectedDialog(
-      { required BuildContext context, required String name,
-  required String title,
-  required String subtitle,
-        required Function()? onConfirm,
-        required Function()? onCancel,
-      })
- async {
-    Get.defaultDialog(
+  static Future<void> showDeleteSelectedDialog({
+    required BuildContext context,
+    required String name,
+    required String title,
+    required String subtitle,
+    required Function()? onConfirm,
+    required Function()? onCancel,
+  }) async {
+    Get.dialog(
       barrierDismissible: false,
-        title: "${AppString.deleteAllAlert} $title",
-        middleText: "${AppString.deleteAlertMessage} $title $name?",
-        textCancel: AppString.cancel,
-        textConfirm: AppString.deleteAllAlert,
-        confirmTextColor: Colors.white,
-        onConfirm: onConfirm,
-        onCancel: onCancel
+      AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Colors.redAccent),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                "${AppString.deleteSelected} $title",
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          "${AppString.deleteSelectAlertMessage} $title \"$name\"?",
+          style: const TextStyle(fontSize: 15, color: Colors.black87),
+        ),
+        actionsPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        actions: [
+          TextButton(
+            onPressed: onCancel,
+            child: const Text(AppString.cancel),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red.shade600,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: onConfirm,
+            child: const Text(AppString.deleteSelected),
+          ),
+        ],
+      ),
     );
   }
 
-  static Future<void> showDeleteAllDialog({required BuildContext context,required Function()? onConfirm,
+  static Future<void> showDeleteAllDialog({
+    required BuildContext context,
+    required Function()? onConfirm,
     required Function()? onCancel,
     required String title,
     required String subtitle,
-  }) async{
-    Get.defaultDialog(
-        title: "${AppString.deleteAllAlert} $title",
-        middleText: "${AppString.deleteAlertMessage} $title?",
-        textCancel: AppString.cancel,
-        textConfirm: AppString.deleteAllAlert,
-        confirmTextColor: Colors.white,
-        onConfirm: onConfirm,
-        onCancel: onCancel
+  }) async {
+    Get.dialog(
+      barrierDismissible: false,
+      AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Colors.redAccent),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                "${AppString.deleteAllAlert} $title",
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          "${AppString.deleteAlertMessage} $title?",
+          style: const TextStyle(fontSize: 15, color: Colors.black87),
+        ),
+        actionsPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        actions: [
+          TextButton(
+            onPressed: onCancel,
+            child: const Text(AppString.cancel),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red.shade600,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: onConfirm,
+            child: const Text(AppString.deleteAllAlert),
+          ),
+        ],
+      ),
     );
   }
 }

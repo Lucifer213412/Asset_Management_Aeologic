@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import 'color_constant.dart';
 import 'font_family.dart';
 import 'font_weight_constant.dart';
 

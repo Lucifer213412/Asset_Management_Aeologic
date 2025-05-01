@@ -4,13 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 
-class HomeChart extends StatelessWidget {
+class HomeChart extends GetView<HomeController> {
   const HomeChart({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<HomeController>();
-
     return Obx(() {
       if (controller.isLoading.value) {
         return const Center(child: CircularProgressIndicator());
@@ -19,70 +17,68 @@ class HomeChart extends StatelessWidget {
       final data = controller.chartData;
       final maxY = data.map((e) => e.quantity).reduce((a, b) => a > b ? a : b) + 10;
 
-      return SizedBox(
-        height: 300,
-        width: MediaQuery.of(context).size.width*0.8,
-        child: Center(
-          child: BarChart(
-            BarChartData(
-              alignment: BarChartAlignment.spaceAround,
-              maxY: maxY,
-              titlesData: FlTitlesData(
-              //  show: true,
-                leftTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: true,
-                    reservedSize: 40, // 👈 increase if needed (default is ~30)
-                    getTitlesWidget: (value, meta) {
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8.0),
-                        child: Text(
-                          value.toInt().toString(),
-                          style: const TextStyle(fontSize: 12),
-                          textAlign: TextAlign.right,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      );
-                    },
-                  ),
-                ),
+      final barColors = [
+        Colors.indigo,
+        Colors.teal,
+        Colors.deepPurple,
+        Colors.orange,
+        Colors.blue, // Add more if you have more categories
+      ];
 
-                bottomTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: true,
-                    getTitlesWidget: (value, meta) {
-                      int index = value.toInt();
-                      if (index < 0 || index >= data.length) return const SizedBox.shrink();
-                      return Padding(
-                        padding: const EdgeInsets.only(top: 8.0),
-                        child: Text(
-                          data[index].category,
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      );
-                    },
-                    reservedSize: 40,
+      return Container(
+        height: 300,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.blue.shade50,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: BarChart(
+          BarChartData(
+            alignment: BarChartAlignment.spaceAround,
+            maxY: maxY.toDouble(),
+            titlesData: FlTitlesData(
+              leftTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 40,
+                  getTitlesWidget: (value, meta) => Text(
+                    value.toInt().toString(),
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
-                topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
               ),
-              gridData: FlGridData(show: true),
-              barGroups: List.generate(data.length, (index) {
-                return BarChartGroupData(
-                  x: index,
-                  barRods: [
-                    BarChartRodData(
-                      toY: data[index].quantity,
-                      color: Colors.teal,
-                      width: 22,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ],
-                );
-              }),
+              bottomTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 36,
+                  getTitlesWidget: (value, meta) {
+                    int index = value.toInt();
+                    if (index < 0 || index >= data.length) return const SizedBox.shrink();
+                    return Text(
+                      data[index].category,
+                      style: const TextStyle(fontSize: 12),
+                    );
+                  },
+                ),
+              ),
+              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
             ),
+            gridData: const FlGridData(show: true),
+            barGroups: List.generate(data.length, (index) {
+              final color = barColors[index % barColors.length]; // Rotate if more items than colors
+              return BarChartGroupData(
+                x: index,
+                barRods: [
+                  BarChartRodData(
+                    toY: data[index].quantity.toDouble(),
+                    color: color,
+                    width: 20,
+                    borderRadius: const BorderRadius.only(topLeft: Radius.circular(4),topRight: Radius.circular(4)),
+                  ),
+                ],
+              );
+            }),
           ),
         ),
       );

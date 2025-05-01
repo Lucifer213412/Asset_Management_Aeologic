@@ -6,11 +6,11 @@ import 'package:assest_managment/persentation/view/department/ui/widget/departme
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
 import 'package:assest_managment/persentation/view_model/department_controller/department_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 
 import 'package:get/get.dart';
 
 import 'department_form.dart';
-
 class DepartmentView extends StatelessWidget {
   const DepartmentView({super.key});
 
@@ -23,42 +23,148 @@ class DepartmentView extends StatelessWidget {
         title: const Text(AppString.departments),
         actions: [
           IconButton(
-            icon: const Icon(Icons.filter_alt),
-            onPressed: () => showDepartmentFilterBottomSheet(),
-          )
+            icon: const Icon(Icons.filter_alt_outlined),
+            onPressed: showDepartmentFilterBottomSheet,
+          ),
         ],
       ),
       drawer: const AppDrawer(),
       body: Obx(() {
-        if (controller.isLoading.value) return const Center(child: CircularProgressIndicator());
-        if (controller.departmentList.isEmpty) return const Center(child: Text("No departments found"));
+        if (controller.isLoading.value) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (controller.departmentList.isEmpty) {
+          return const Center(child: Text(AppString.noDepartments));
+        }
 
-        return ListView.builder(
-          itemCount: controller.departmentList.length,
-          itemBuilder: (_, index) {
-            final dept = controller.departmentList[index];
-            return DepartmentTile(
-              department: dept,
-              onEdit: () => showDepartmentFormDialog(isEdit: true,department: dept),
-              onDelete: () => DialogsBox.showDeleteSelectedDialog(context: context,name: dept.name, onConfirm: () { controller.deleteDepartment(dept.id); }, onCancel: () {
-              controller.selectedIds.clear();
-            }, title: AppString.department, subtitle: ''),
-            );
-          },
+        return SlidableAutoCloseBehavior(
+          child: ListView.builder(
+            itemCount: controller.departmentList.length,
+            itemBuilder: (context, index) {
+              final dept = controller.departmentList[index];
+          
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                child: Slidable(
+                  key: ValueKey(dept.id),
+                  endActionPane: ActionPane(
+                    motion: const ScrollMotion(),
+                    children: [
+                      SlidableAction(
+                        onPressed: (_) => showDepartmentFormDialog(isEdit: true, department: dept),
+                        backgroundColor: Colors.blue.shade100,
+                        foregroundColor: Colors.blue.shade800,
+                        icon: Icons.edit,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      SlidableAction(
+                        onPressed: (_) => DialogsBox.showDeleteSelectedDialog(
+                          context: context,
+                          name: dept.name,
+                          onConfirm: () => controller.deleteDepartment(dept.id),
+                          onCancel: () => controller.selectedIds.clear(),
+                          title: AppString.department,
+                          subtitle: '',
+                        ),
+                        backgroundColor: Colors.red.shade100,
+                        foregroundColor: Colors.red.shade800,
+                        icon: Icons.delete,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ],
+                  ),
+                  child: Card(
+                    elevation: 3,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    child: ListTile(
+                      title: Text(dept.name, style: Theme.of(context).textTheme.titleMedium),
+                      subtitle: Text('Branch ID: ${dept.branchId}', style: Theme.of(context).textTheme.bodySmall),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
         );
       }),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => showDepartmentFormDialog(),
+        onPressed: showDepartmentFormDialog,
         child: const Icon(Icons.add),
       ),
     );
   }
+
   void showDepartmentFilterBottomSheet() {
     Get.bottomSheet(const DepartmentFilterSheet(), isScrollControlled: true);
   }
+
   void showDepartmentFormDialog({bool isEdit = false, Department? department}) {
-    Get.dialog(DepartmentFormDialog(isEdit: isEdit, department: department), barrierDismissible: false);
+    Get.dialog(
+      DepartmentFormDialog(isEdit: isEdit, department: department),
+      barrierDismissible: false,
+    );
   }
 }
+
+// class DepartmentView extends StatelessWidget {
+//   const DepartmentView({super.key});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     final controller = Get.put(DepartmentController());
+//
+//     return Scaffold(
+//       appBar: AppBar(
+//         title: const Text(AppString.departments),
+//         actions: [
+//           IconButton(
+//             icon: const Icon(Icons.filter_alt),
+//             onPressed: showDepartmentFilterBottomSheet,
+//           )
+//         ],
+//       ),
+//       drawer: const AppDrawer(),
+//       body: Obx(() {
+//         if (controller.isLoading.value) {
+//           return const Center(child: CircularProgressIndicator());
+//         }
+//         if (controller.departmentList.isEmpty) {
+//           return const Center(child: Text(AppString.noDepartments));
+//         }
+//
+//         return ListView.builder(
+//           itemCount: controller.departmentList.length,
+//           itemBuilder: (_, index) {
+//             final dept = controller.departmentList[index];
+//             return DepartmentTile(
+//               department: dept,
+//               onEdit: () => showDepartmentFormDialog(isEdit: true, department: dept),
+//               onDelete: () => DialogsBox.showDeleteSelectedDialog(
+//                 context: context,
+//                 name: dept.name,
+//                 onConfirm: () => controller.deleteDepartment(dept.id),
+//                 onCancel: () => controller.selectedIds.clear(),
+//                 title: AppString.department,
+//                 subtitle: '',
+//               ),
+//             );
+//           },
+//         );
+//       }),
+//       floatingActionButton: FloatingActionButton(
+//         onPressed: showDepartmentFormDialog,
+//         child: const Icon(Icons.add),
+//       ),
+//     );
+//   }
+//
+//   void showDepartmentFilterBottomSheet() {
+//     Get.bottomSheet(const DepartmentFilterSheet(), isScrollControlled: true);
+//   }
+//
+//   void showDepartmentFormDialog({bool isEdit = false, Department? department}) {
+//     Get.dialog(DepartmentFormDialog(isEdit: isEdit, department: department), barrierDismissible: false);
+//   }
+// }
 
 

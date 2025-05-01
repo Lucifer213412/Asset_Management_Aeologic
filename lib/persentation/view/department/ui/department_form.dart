@@ -1,5 +1,6 @@
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/domain/model/department/department_model.dart';
+import 'package:assest_managment/persentation/view/organization/widget/custom_text_field.dart';
 import 'package:assest_managment/persentation/view_model/branch_controller/branch_controller.dart';
 import 'package:assest_managment/persentation/view_model/department_controller/department_controller.dart';
 import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
@@ -7,126 +8,263 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 
-class DepartmentFormDialog extends StatelessWidget {
+// class DepartmentFormDialog extends StatelessWidget {
+//   final bool isEdit;
+//   final Department? department;
+//
+//   const DepartmentFormDialog({super.key, this.isEdit = false, this.department});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     final orgController = Get.put(OrganizationController());
+//     final branchController = Get.put(BranchController());
+//     final deptController = Get.put(DepartmentController());
+//
+//     final nameCtrl = TextEditingController(text: department?.name ?? '');
+//     final selectedOrg = RxnInt();
+//     final selectedBranch = RxnInt();
+//
+//     return FutureBuilder(
+//       future: () async {
+//         if (!isEdit) {
+//           await orgController.fetchData();
+//           if (orgController.organizationList.isNotEmpty) {
+//             selectedOrg.value = orgController.organizationList.first.id;
+//             branchController.selectedOrgId.value = selectedOrg.value;
+//             await branchController.fetchBranches(useFilters: true);
+//           }
+//         } else {
+//           selectedBranch.value = department?.branchId;
+//         }
+//       }(),
+//       builder: (context, snapshot) {
+//         return AlertDialog(
+//           title: Text(isEdit ? AppString.editDepartment : AppString.newDepartment),
+//           content: SingleChildScrollView(
+//             child: Column(
+//               mainAxisSize: MainAxisSize.min,
+//               children: [
+//                 TextField(
+//                   controller: nameCtrl,
+//                   decoration: const InputDecoration(labelText: AppString.nameDepartment),
+//                 ),
+//                 const SizedBox(height: 10),
+//
+//                 if (!isEdit) ...[
+//                   Obx(() => DropdownButtonFormField<int>(
+//                     value: selectedOrg.value,
+//                     decoration: const InputDecoration(labelText: AppString.selectOrganization),
+//                     items: orgController.organizationList.map((org) {
+//                       return DropdownMenuItem(
+//                         value: org.id,
+//                         child: Text(org.name),
+//                       );
+//                     }).toList(),
+//                     onChanged: (val) async {
+//                       selectedOrg.value = val;
+//                       selectedBranch.value = null;
+//                       branchController.selectedOrgId.value = val;
+//                       await branchController.fetchBranches(useFilters: true);
+//                     },
+//                   )),
+//                   const SizedBox(height: 10),
+//
+//                   Obx(() {
+//                     if (branchController.isLoading.value) {
+//                       return const Center(child: CircularProgressIndicator());
+//                     }
+//
+//                     if (branchController.filteredBranches.isEmpty) {
+//                       return const Text(AppString.noBranches, style: TextStyle(color: Colors.red));
+//                     }
+//
+//                     return DropdownButtonFormField<int>(
+//                       value: selectedBranch.value,
+//                       decoration: const InputDecoration(labelText: AppString.selectBranch),
+//                       items: branchController.filteredBranches.map((branch) {
+//                         return DropdownMenuItem(
+//                           value: branch.id,
+//                           child: Text(branch.name),
+//                         );
+//                       }).toList(),
+//                       onChanged: (val) => selectedBranch.value = val,
+//                     );
+//                   }),
+//                 ],
+//               ],
+//             ),
+//           ),
+//           actions: [
+//             TextButton(onPressed: () => Get.back(), child: const Text(AppString.cancel)),
+//             ElevatedButton(
+//               onPressed: () async {
+//                 if (nameCtrl.text.trim().isEmpty) {
+//                   Get.snackbar(AppString.error, AppString.requiredNameDepartment);
+//                   return;
+//                 }
+//
+//                 if (!isEdit) {
+//                   if (selectedOrg.value == null || selectedBranch.value == null) {
+//                     Get.snackbar(AppString.error, AppString.requiredOrganizationBranch);
+//                     return;
+//                   }
+//                   Get.back();
+//                   await deptController.addDepartment(
+//                     nameCtrl.text.trim(),
+//                     selectedBranch.value!,
+//                   );
+//                 } else {
+//                   Get.back();
+//                   await deptController.editDepartment(
+//                     department!.id,
+//                     nameCtrl.text.trim(),
+//                   );
+//                 }
+//
+//               },
+//               child: Text(isEdit ? AppString.update : AppString.create),
+//             ),
+//           ],
+//         );
+//       },
+//     );
+//   }
+// }
+
+class DepartmentFormDialog extends StatefulWidget {
   final bool isEdit;
   final Department? department;
 
   const DepartmentFormDialog({super.key, this.isEdit = false, this.department});
 
   @override
+  State<DepartmentFormDialog> createState() => _DepartmentFormDialogState();
+}
+
+class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
+  final orgController = Get.put(OrganizationController());
+  final branchController = Get.put(BranchController());
+  final deptController = Get.put(DepartmentController());
+
+  final nameCtrl = TextEditingController();
+  final selectedOrg = RxnInt();
+  final selectedBranch = RxnInt();
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeData();
+  }
+
+  Future<void> _initializeData() async {
+    if (widget.isEdit) {
+      nameCtrl.text = widget.department?.name ?? '';
+      selectedBranch.value = widget.department?.branchId;
+    } else {
+      await orgController.fetchData();
+      if (orgController.organizationList.isNotEmpty) {
+        selectedOrg.value = orgController.organizationList.first.id;
+        branchController.selectedOrgId.value = selectedOrg.value;
+        await branchController.fetchBranches(useFilters: true);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final orgController = Get.put(OrganizationController());
-    final branchController = Get.put(BranchController());
-    final deptController = Get.put(DepartmentController());
+    return AlertDialog(
+      title: Text(widget.isEdit ? AppString.editDepartment : AppString.newDepartment),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CustomTextField(
+              controller: nameCtrl,
+              label: AppString.nameDepartment,
+            ),
+            const SizedBox(height: 12),
 
-    final nameCtrl = TextEditingController(text: department?.name ?? '');
-    final selectedOrg = RxnInt();
-    final selectedBranch = RxnInt();
-
-    return FutureBuilder(
-      future: () async {
-        if (!isEdit) {
-          await orgController.fetchData();
-          if (orgController.organizationList.isNotEmpty) {
-            selectedOrg.value = orgController.organizationList.first.id;
-            branchController.selectedOrgId.value = selectedOrg.value;
-            await branchController.fetchBranches(useFilters: true);
-          }
-        } else {
-          selectedBranch.value = department?.branchId;
-        }
-      }(),
-      builder: (context, snapshot) {
-        return AlertDialog(
-          title: Text(isEdit ? AppString.editDepartment : AppString.newDepartment),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameCtrl,
-                  decoration: const InputDecoration(labelText: AppString.nameDepartment),
+            if (!widget.isEdit) ...[
+              Obx(() => DropdownButtonFormField<int>(
+                value: selectedOrg.value,
+                decoration: const InputDecoration(
+                  labelText: AppString.selectOrganization,
                 ),
-                const SizedBox(height: 10),
+                items: orgController.organizationList.map((org) {
+                  return DropdownMenuItem(
+                    value: org.id,
+                    child: Text(org.name),
+                  );
+                }).toList(),
+                onChanged: (val) async {
+                  selectedOrg.value = val;
+                  selectedBranch.value = null;
+                  branchController.selectedOrgId.value = val;
+                  await branchController.fetchBranches(useFilters: true);
+                },
+              )),
+              const SizedBox(height: 12),
 
-                if (!isEdit) ...[
-                  Obx(() => DropdownButtonFormField<int>(
-                    value: selectedOrg.value,
-                    decoration: const InputDecoration(labelText: AppString.selectOrganization),
-                    items: orgController.organizationList.map((org) {
-                      return DropdownMenuItem(
-                        value: org.id,
-                        child: Text(org.name),
-                      );
-                    }).toList(),
-                    onChanged: (val) async {
-                      selectedOrg.value = val;
-                      selectedBranch.value = null;
-                      branchController.selectedOrgId.value = val;
-                      await branchController.fetchBranches(useFilters: true);
-                    },
-                  )),
-                  const SizedBox(height: 10),
-
-                  Obx(() {
-                    if (branchController.isLoading.value) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-
-                    if (branchController.filteredBranches.isEmpty) {
-                      return const Text(AppString.noBranches, style: TextStyle(color: Colors.red));
-                    }
-
-                    return DropdownButtonFormField<int>(
-                      value: selectedBranch.value,
-                      decoration: const InputDecoration(labelText: AppString.selectBranch),
-                      items: branchController.filteredBranches.map((branch) {
-                        return DropdownMenuItem(
-                          value: branch.id,
-                          child: Text(branch.name),
-                        );
-                      }).toList(),
-                      onChanged: (val) => selectedBranch.value = val,
+              Obx(() {
+                if (branchController.isLoading.value) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (branchController.filteredBranches.isEmpty) {
+                  return const Text(
+                    AppString.noBranches,
+                    style: TextStyle(color: Colors.red),
+                  );
+                }
+                return DropdownButtonFormField<int>(
+                  value: selectedBranch.value,
+                  decoration: const InputDecoration(
+                    labelText: AppString.selectBranch,
+                  ),
+                  items: branchController.filteredBranches.map((branch) {
+                    return DropdownMenuItem(
+                      value: branch.id,
+                      child: Text(branch.name),
                     );
-                  }),
-                ],
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Get.back(), child: const Text(AppString.cancel)),
-            ElevatedButton(
-              onPressed: () async {
-                if (nameCtrl.text.trim().isEmpty) {
-                  Get.snackbar(AppString.error, AppString.requiredNameDepartment);
-                  return;
-                }
-
-                if (!isEdit) {
-                  if (selectedOrg.value == null || selectedBranch.value == null) {
-                    Get.snackbar(AppString.error, AppString.requiredOrganizationBranch);
-                    return;
-                  }
-                  Get.back();
-                  await deptController.addDepartment(
-                    nameCtrl.text.trim(),
-                    selectedBranch.value!,
-                  );
-                } else {
-                  Get.back();
-                  await deptController.editDepartment(
-                    department!.id,
-                    nameCtrl.text.trim(),
-                  );
-                }
-
-              },
-              child: Text(isEdit ? AppString.update : AppString.create),
-            ),
+                  }).toList(),
+                  onChanged: (val) => selectedBranch.value = val,
+                );
+              }),
+            ],
           ],
-        );
-      },
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Get.back(),
+          child: Text(
+            AppString.cancel,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Colors.grey),
+          ),
+        ),
+        ElevatedButton(
+          onPressed: _submit,
+          child: Text(widget.isEdit ? AppString.update : AppString.create),
+        ),
+      ],
     );
+  }
+
+  Future<void> _submit() async {
+    if (nameCtrl.text.trim().isEmpty) {
+      Get.snackbar(AppString.error, AppString.requiredNameDepartment);
+      return;
+    }
+    if (!widget.isEdit && (selectedOrg.value == null || selectedBranch.value == null)) {
+      Get.snackbar(AppString.error, AppString.requiredOrganizationBranch);
+      return;
+    }
+
+    Get.back();
+    if (widget.isEdit) {
+      await deptController.editDepartment(widget.department!.id, nameCtrl.text.trim());
+    } else {
+      await deptController.addDepartment(nameCtrl.text.trim(), selectedBranch.value!);
+    }
   }
 }
 

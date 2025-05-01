@@ -1,11 +1,14 @@
+import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/data/service/assest_service.dart';
 import 'package:assest_managment/domain/model/asset/asset_model.dart';
 import 'package:assest_managment/domain/model/create_user/create_user_model.dart';
+import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
+import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 
-class AssetController extends GetxController {
+class AssetController extends BaseController {
   var assetList = <AssetModel>[].obs;
   var isLoading = false.obs;
 
@@ -59,11 +62,43 @@ class AssetController extends GetxController {
     isLoading.value = false;
   }
 
+  void populateFieldsForEdit(AssetModel asset) {
+    nameController.text = asset.name;
+    uniqueIdController.text = asset.uniqueId;
+    brandController.text = asset.brand;
+    serialNumberController.text = asset.serialNumber;
+    descriptionController.text = asset.description;
+    modelController.text = asset.model;
+    selectedStatus.value = asset.status;
+
+
+    selectedBranch.value =
+        branches.firstWhereOrNull((b) => b.id == asset.branchId);
+    onBranchSelected(selectedBranch.value);
+
+    selectedDepartment.value =
+        departments.firstWhereOrNull((d) => d.id == asset.departmentId);
+
+  }
+
+  void clearFormFields() {
+    nameController.clear();
+    uniqueIdController.clear();
+    brandController.clear();
+    modelController.clear();
+    serialNumberController.clear();
+    descriptionController.clear();
+    selectedStatus.value = null;
+    selectedBranch.value = null;
+    selectedDepartment.value = null;
+  }
+
+
   Future<void> addAsset() async {
     if (!formKey.currentState!.validate()) return;
 
     if (selectedStatus.value == null) {
-      Get.snackbar("Error", "Please select a status");
+      showSuccessSnackBar(message: AppString.selectStatus);
       return;
     }
 
@@ -83,41 +118,18 @@ class AssetController extends GetxController {
       serialNumber: serialNumberController.text.trim(),
       status: selectedStatus.value!,
       description: descriptionController.text.trim(),
-      branch: selectedBranch.value!.name,
-      department: selectedDepartment.value!.name,
+      branchId: selectedBranch.value!.id,
+      departmentId: selectedDepartment.value!.id,
     );
 
     await AssetService.addAsset(newAsset);
     assetList.add(newAsset);
-    clearForm();
+    clearFormFields();
     isLoading.value = false;
     Get.back();
     Get.snackbar("Success", "Asset added successfully");
   }
 
-  void clearForm() {
-    nameController.clear();
-    uniqueIdController.clear();
-    brandController.clear();
-    modelController.clear();
-    serialNumberController.clear();
-    descriptionController.clear();
-    selectedStatus.value = null;
-    selectedBranch.value = null;
-    selectedDepartment.value = null;
-  }
-
-  void populateFormForEdit(AssetModel asset) {
-    nameController.text = asset.name;
-    uniqueIdController.text = asset.uniqueId;
-    brandController.text = asset.brand;
-    modelController.text = asset.model;
-    serialNumberController.text = asset.serialNumber;
-    descriptionController.text = asset.description;
-    selectedStatus.value = asset.status;
-    selectedBranch.value = branches.firstWhereOrNull((b) => b.name == asset.branch);
-    selectedDepartment.value = departments.firstWhereOrNull((d) => d.name == asset.department);
-  }
 
   Future<void> deleteAsset(int id) async {
     isLoading.value = true;
@@ -147,22 +159,19 @@ class AssetController extends GetxController {
       serialNumber: serialNumberController.text.trim(),
       status: selectedStatus.value!,
       description: descriptionController.text.trim(),
-      branch: selectedBranch.value!.name,
-      department: selectedDepartment.value!.name,
+      branchId: selectedBranch.value!.id,
+      departmentId: selectedDepartment.value!.id,
     );
 
     await AssetService.updateAsset(updated);
     final index = assetList.indexWhere((a) => a.id == id);
     if (index != -1) assetList[index] = updated;
 
-    clearForm();
+    clearFormFields();
     isLoading.value = false;
     Get.back();
     Get.snackbar("Updated", "Asset updated successfully");
   }
-
-
-
 
   @override
   void onClose() {

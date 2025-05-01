@@ -7,8 +7,8 @@ class AssetModel {
   final String serialNumber;
   final String status;
   final String description;
-  final String branch;
-  final String department;
+  final int branchId;
+  final int departmentId;
 
   AssetModel({
     required this.id,
@@ -19,7 +19,7 @@ class AssetModel {
     required this.serialNumber,
     required this.status,
     required this.description,
-    required this.branch,
-    required this.department,
+    required this.branchId,
+    required this.departmentId,
   });
 }

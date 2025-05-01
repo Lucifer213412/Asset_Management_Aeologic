@@ -1,10 +1,11 @@
 import 'package:assest_managment/data/service/organization_service.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
+import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 
-class OrganizationController extends GetxController {
+class OrganizationController extends BaseController {
   var organizationList = <Organization>[].obs;
   var selectedIds = <int>{}.obs;
   var isLoading = false.obs;
@@ -15,12 +16,25 @@ class OrganizationController extends GetxController {
     super.onInit();
   }
 
+  // Future<void> fetchData() async {
+  //   isLoading.value = true;
+  //   final data = await OrganizationService.fetchOrganizations();
+  //   organizationList.assignAll(data);
+  //   isLoading.value = false;
+  // }
+
   Future<void> fetchData() async {
-    isLoading.value = true;
-    final data = await OrganizationService.fetchOrganizations();
-    organizationList.assignAll(data);
-    isLoading.value = false;
+    try {
+      isLoading.value = true;
+      final data = await OrganizationService.fetchOrganizations();
+      organizationList.assignAll(data);
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to load organizations');
+    } finally {
+      isLoading.value = false;
+    }
   }
+
 
   void addOrganization(String name) {
     final id = DateTime.now().millisecondsSinceEpoch;
@@ -53,34 +67,7 @@ class OrganizationController extends GetxController {
     ) ?? false;
   }
 
-  // void deleteSelected() async {
-  //   bool isConfirmed = await showDeleteConfirmationDialog(
-  //     title: 'Delete Selected Organizations',
-  //     content: 'Are you sure you want to delete all selected organizations?',
-  //   );
-  //
-  //   if (isConfirmed) {
-  //     organizationList.removeWhere((org) => selectedIds.contains(org.id));
-  //     selectedIds.clear();
-  //   } else {
-  //     // Reset selection state if user cancels
-  //     selectedIds.clear();
-  //   }
-  // }
-  // void deleteOrganization(int id, String name) async {
-  //   bool isConfirmed = await showDeleteConfirmationDialog(
-  //     title: 'Delete Organization',
-  //     content: 'Are you sure you want to delete the organization "$name"?',
-  //   );
-  //
-  //   if (isConfirmed) {
-  //     organizationList.removeWhere((org) => org.id == id);
-  //     selectedIds.remove(id);
-  //   } else {
-  //     // Reset selection state if user cancels
-  //     selectedIds.remove(id);
-  //   }
-  // }
+
   Future<void> deleteOrganizationById(int id, ) async {
     organizationList.removeWhere((org) => org.id == id);
     selectedIds.remove(id);

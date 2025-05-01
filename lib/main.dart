@@ -27,6 +27,7 @@ class MyApp extends StatelessWidget {
       minTextAdapt: true,
       splitScreenMode: true,
       child: GetMaterialApp(
+        theme: appTheme,
         debugShowCheckedModeBanner: false,
         getPages: getPages,
         initialRoute: Routes.home,
@@ -35,3 +36,31 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+final ThemeData appTheme = ThemeData(
+  useMaterial3: true,
+  primarySwatch: Colors.blue,
+  scaffoldBackgroundColor: const Color(0xFFF5F8FA),
+  appBarTheme: const AppBarTheme(
+    backgroundColor: Colors.white,
+    foregroundColor: Colors.black87,
+    elevation: 1,
+    titleTextStyle: TextStyle(
+      color: Colors.black87,
+      fontSize: 18,
+      fontWeight: FontWeight.w600,
+    ),
+    iconTheme: IconThemeData(color: Colors.blue),
+  ),
+  elevatedButtonTheme: ElevatedButtonThemeData(
+    style: ElevatedButton.styleFrom(
+      foregroundColor: Colors.white,
+      backgroundColor: Colors.blue.shade600,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      textStyle: const TextStyle(fontWeight: FontWeight.w500),
+    ),
+  ),
+  floatingActionButtonTheme: FloatingActionButtonThemeData(
+    backgroundColor: Colors.blue.shade600,
+    foregroundColor: Colors.white,
+  ),
+);

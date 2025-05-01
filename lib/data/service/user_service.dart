@@ -24,7 +24,7 @@ class UserService {
       password: 'secret321',
       organizationId: 2,
       branchId: 3,
-      departmentId: 2,
+      departmentId: 3,
       userType: 'User',
       status: 'Inactive',
     ),

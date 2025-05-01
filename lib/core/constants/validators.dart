@@ -7,6 +7,7 @@ class Validators {
 
   static String? validatePhone(String? value) {
     if (value == null || value.trim().isEmpty) return 'Enter phone number';
+    if(value.length == 10)return "Enter 10 digit number";
     final phoneRegex = RegExp(r'^\+?\d{10,15}$');
     return phoneRegex.hasMatch(value) ? null : 'Enter valid phone number';
   }
@@ -22,4 +23,16 @@ class Validators {
     if (!RegExp(r'^[a-zA-Z0-9\s]+$').hasMatch(value)) return "Only letters/numbers allowed";
     return null;
   }
+
+  static String? validateInput(String? value, String inputTitle, int length ) {
+    if (value == null || value.trim().isEmpty) return 'Enter $inputTitle';
+    if (value.length < length) return '$inputTitle must be $length+ characters';
+    return null;
+  }
+
+  // static String? validateSerialNumber(String? value) {
+  //   if (value == null || value.trim().isEmpty) return 'Serial Number';
+  //   if (value.length < 6) return 'SerialNumber must be 6+ characters';
+  //   return null;
+  // }
 }

@@ -45,6 +45,7 @@ class AppString {
   ///createUser
   static const String createUser = 'Create User';
   static const String user = 'User';
+  static const String userEmail = 'User Email';
   static const String userName  = 'Username';
   static const String userInfo  = 'UserInfo';
   static const String phone = 'Phone';
@@ -69,6 +70,8 @@ class AppString {
   static const String error = 'Error';
   static const String applyFilter = 'Apply Filter';
   static const String clearFilter = 'Clear Filter';
+  static const String description = 'Description';
+  static const String pleaseDescription = 'Please select description';
 
   ///errorMessages
   static const String enterValidEmail = 'Enter valid email';
@@ -102,4 +105,23 @@ class AppString {
   static const String  deleteSelectAlertMessage = 'Are you sure to delete selected ';
 
 
+  ///assetModule
+  static const String assetInformation = 'Asset Information';
+  static const String assignment = 'Assignment';
+  static const String addAsset = 'Add Asset';
+  static const String editAsset = 'Edit Asset';
+  static const String ucAsset = 'Asset';
+  static const String lcAsset = 'asset';
+  static const String ucAssetName = 'Asset Name';
+  static const String lcAssetName = 'asset name';
+  static const String ucUniqueId = "Unique ID";
+  static const String lcUniqueId = "unique id";
+  static const String ucBrand = "Brand";
+  static const String lcBrand = "brand";
+  static const String lcModel = "model";
+  static const String ucModel = "Model";
+  static const String lcAssetBrand = "asset brand";
+  static const String lcAssetModel = "asset model";
+  static const String ucSerialNumber = "Serial Number";
+  static const String lcSerialNumber = "serial number";
 }
