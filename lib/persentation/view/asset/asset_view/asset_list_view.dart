@@ -1,3 +1,4 @@
+import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
 import 'package:assest_managment/domain/model/asset/asset_model.dart';
@@ -5,52 +6,36 @@ import 'package:assest_managment/persentation/view/asset/add_assest/add_assest_v
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
 import 'package:assest_managment/persentation/view_model/assest_controller/assest_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
+import 'package:assest_managment/core/utils/helper.dart';
 
-class AssetView extends StatefulWidget {
-  AssetView({super.key});
 
-  @override
-  State<AssetView> createState() => _AssetViewState();
-}
+class AssetView extends GetView<AssetController> {
+  const AssetView({super.key});
 
-class _AssetViewState extends State<AssetView> {
-  late final AssetController controller;
-
-  @override
-  void initState() {
-    super.initState();
-    controller = Get.put(AssetController(), permanent: true); // << ensure permanent
-  }
-
-  @override
-  void dispose() {
-    // If you don't use permanent: true, and want to dispose:
-    // Get.delete<UserController>();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Assets"),
+        title: const Text(AppString.lcAssets),
         centerTitle: true,
       ),
       drawer: const AppDrawer(),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return  Center(child:  Helper.platformProgressWidget());
         }
         if (controller.assetList.isEmpty) {
-          return const Center(child: Text("No assets found."));
+          return const Center(child: Text(AppString.noAssetsFound));
         }
         return SlidableAutoCloseBehavior(
           child: ListView.separated(
-            padding: const EdgeInsets.all(16),
+            padding:  EdgeInsets.all(Dimensions.px16.r),
             itemCount: controller.assetList.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            separatorBuilder: (_, __) =>  SizedBox(height: Dimensions.px10.h),
             itemBuilder: (_, index) {
               final asset = controller.assetList[index];
               return Slidable(
@@ -93,16 +78,16 @@ class _AssetViewState extends State<AssetView> {
       backgroundColor: color,
       foregroundColor: iconColor,
       icon: icon,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(Dimensions.px12.r),
     );
   }
 
   Widget _buildAssetCard(BuildContext context, AssetModel asset, int index) {
     return Card(
       elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.px12.r)),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        contentPadding: EdgeInsets.symmetric(horizontal: Dimensions.px16.h, vertical: Dimensions.px10.w),
         leading: CircleAvatar(
           backgroundColor: Colors.blue.shade50,
           child: Text(
@@ -114,7 +99,7 @@ class _AssetViewState extends State<AssetView> {
           ),
         ),
         title: Text(asset.name, style: Theme.of(context).textTheme.titleMedium),
-        subtitle: Text("ID: ${asset.uniqueId}  •  ${asset.status}"),
+        subtitle: Text("${AppString.id} ${asset.uniqueId}  •  ${asset.status}"),
       ),
     );
   }
@@ -123,7 +108,7 @@ class _AssetViewState extends State<AssetView> {
     DialogsBox.showDeleteSelectedDialog(
       context: context,
       name: asset.name,
-      title: 'Asset',
+      title: AppString.ucAsset,
       subtitle: '',
       onConfirm: () {
         Get.back();

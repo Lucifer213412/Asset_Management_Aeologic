@@ -1,22 +1,24 @@
+import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
+import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/domain/model/department/department_model.dart';
 import 'package:assest_managment/persentation/view/department/ui/widget/department_filter.dart';
-import 'package:assest_managment/persentation/view/department/ui/widget/department_tile.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
 import 'package:assest_managment/persentation/view_model/department_controller/department_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
 import 'package:get/get.dart';
 
 import 'department_form.dart';
-class DepartmentView extends StatelessWidget {
+class DepartmentView extends GetView<DepartmentController> {
   const DepartmentView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(DepartmentController());
+   // final controller = Get.put(DepartmentController());
 
     return Scaffold(
       appBar: AppBar(
@@ -31,7 +33,7 @@ class DepartmentView extends StatelessWidget {
       drawer: const AppDrawer(),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return  Center(child: Helper.platformProgressWidget());
         }
         if (controller.departmentList.isEmpty) {
           return const Center(child: Text(AppString.noDepartments));
@@ -55,7 +57,7 @@ class DepartmentView extends StatelessWidget {
                         backgroundColor: Colors.blue.shade100,
                         foregroundColor: Colors.blue.shade800,
                         icon: Icons.edit,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(Dimensions.px12.r),
                       ),
                       SlidableAction(
                         onPressed: (_) => DialogsBox.showDeleteSelectedDialog(
@@ -69,16 +71,26 @@ class DepartmentView extends StatelessWidget {
                         backgroundColor: Colors.red.shade100,
                         foregroundColor: Colors.red.shade800,
                         icon: Icons.delete,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(Dimensions.px12.r),
                       ),
                     ],
                   ),
                   child: Card(
                     elevation: 3,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.px12.r)),
                     child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: Colors.blue.shade50,
+                        child: Text(
+                          '${index + 1}',
+                          style: TextStyle(
+                            color: Colors.blue.shade800,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                       title: Text(dept.name, style: Theme.of(context).textTheme.titleMedium),
-                      subtitle: Text('Branch ID: ${dept.branchId}', style: Theme.of(context).textTheme.bodySmall),
+                      subtitle: Text('${AppString.branchId} ${dept.branchId}', style: Theme.of(context).textTheme.bodySmall),
                     ),
                   ),
                 ),

@@ -1,8 +1,11 @@
+import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/persentation/view_model/branch_controller/branch_controller.dart';
 import 'package:assest_managment/persentation/view_model/department_controller/department_controller.dart';
 import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 
@@ -25,10 +28,10 @@ class DepartmentFilterSheet extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(Dimensions.px16.r),
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius:  BorderRadius.vertical(top: Radius.circular(Dimensions.px16.r)),
       ),
       child: SingleChildScrollView(
         child: Obx(() => Column(
@@ -41,7 +44,7 @@ class DepartmentFilterSheet extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: Dimensions.px20.h),
 
             Row(
               children: [
@@ -66,7 +69,7 @@ class DepartmentFilterSheet extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: Dimensions.px10.w),
                 Expanded(
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
@@ -91,7 +94,7 @@ class DepartmentFilterSheet extends StatelessWidget {
               ],
             ),
 
-            const SizedBox(height: 20),
+            SizedBox(height: Dimensions.px20.h),
 
             DropdownButtonFormField<int>(
               value: selectedOrg.value,
@@ -113,10 +116,10 @@ class DepartmentFilterSheet extends StatelessWidget {
               },
             ),
 
-            const SizedBox(height: 16),
+            SizedBox(height: Dimensions.px16.h),
 
             if (branchController.isLoading.value)
-              const Center(child: CircularProgressIndicator())
+              Center(child: Helper.platformProgressWidget())
             else if (branchController.selectedOrgId.value == null)
               const Text(AppString.pleaseSelectOrganization, style: TextStyle(color: Colors.red))
             else if (branchController.filteredBranches.isEmpty)
@@ -136,9 +139,7 @@ class DepartmentFilterSheet extends StatelessWidget {
                   }).toList(),
                   onChanged: (val) => selectedBranch.value = val,
                 ),
-
-            const SizedBox(height: 30),
-
+            SizedBox(height: Dimensions.px30.h),
             Row(
               children: [
                 Expanded(
@@ -147,7 +148,7 @@ class DepartmentFilterSheet extends StatelessWidget {
                     label: const Text(AppString.applyFilter),
                     onPressed: () {
                       if (selectedOrg.value == null && selectedBranch.value == null && startDate.value == null && endDate.value == null) {
-                        Get.snackbar(AppString.error, 'Please select at least one filter option');
+                        Get.snackbar(AppString.error, AppString.pleaseSelectFilter);
                         return;
                       }
 
@@ -160,7 +161,7 @@ class DepartmentFilterSheet extends StatelessWidget {
                     },
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: Dimensions.px10.w),
                 Expanded(
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.clear),

@@ -9,8 +9,8 @@ class DepartmentService {
     // Dummy static list for now (replace with real API call & query)
     List<Department> allBranches = [
       Department(id: 1, name: "Department A", branchId: 1),
-      Department(id: 2, name: "Department B", branchId: 1),
-      Department(id: 3, name: "Department C", branchId: 1),
+      Department(id: 2, name: "Department B", branchId: 2),
+      Department(id: 3, name: "Department C", branchId: 3),
     ];
 
     return allBranches.where((branch) {

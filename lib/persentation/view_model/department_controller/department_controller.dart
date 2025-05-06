@@ -1,9 +1,10 @@
 import 'package:assest_managment/data/service/deparment_service.dart';
 import 'package:assest_managment/domain/model/department/department_model.dart';
+import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:get/get.dart';
 
 
-class DepartmentController extends GetxController {
+class DepartmentController extends BaseController {
   var departmentList = <Department>[].obs;
   var isLoading = false.obs;
   var selectedIds = <int>{}.obs;

@@ -10,11 +10,11 @@ class BranchService {
 
     // Dummy static list for now (replace with real API call & query)
     List<Branch> allBranches = [
-      Branch(id: 1, name: "Branch A", location: "Delhi", organizationId: 1, createdAt: DateTime(2024, 3, 1),        updatedAt: DateTime.now().subtract(Duration(days: 2)),
+      Branch(id: 1, name: "Branch A", location: "Delhi", organizationId: 1, createdAt: DateTime(2024, 3, 1),        updatedAt: DateTime.now().subtract(const Duration(days: 2)),
       ),
-      Branch(id: 2, name: "Branch B", location: "Mumbai", organizationId: 2, createdAt: DateTime(2024, 4, 5),        updatedAt: DateTime.now().subtract(Duration(days: 2)),
+      Branch(id: 2, name: "Branch B", location: "Mumbai", organizationId: 2, createdAt: DateTime(2024, 4, 5),        updatedAt: DateTime.now().subtract(const Duration(days: 2)),
       ),
-      Branch(id: 3, name: "Branch C", location: "Pune", organizationId: 1, createdAt: DateTime(2024, 4, 8),        updatedAt: DateTime.now().subtract(Duration(days: 2)),
+      Branch(id: 3, name: "Branch C", location: "Pune", organizationId: 1, createdAt: DateTime(2024, 4, 8),        updatedAt: DateTime.now().subtract(const Duration(days: 2)),
       ),
     ];
 

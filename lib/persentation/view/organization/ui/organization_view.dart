@@ -1,10 +1,13 @@
+import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
+import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
 import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
@@ -19,26 +22,26 @@ class OrganizationView extends GetView<OrganizationController> {
       drawer: const AppDrawer(),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return  Center(child: Helper.platformProgressWidget());
         }
 
         if (controller.organizationList.isEmpty) {
-          return const Center(
+          return  Center(
             child: Text(
               AppString.noOrganization,
-              style: TextStyle(fontSize: 16, color: Colors.black54),
+              style: TextStyle(fontSize: Dimensions.px16.sp, color: Colors.black54),
             ),
           );
         }
 
         return SlidableAutoCloseBehavior(
           child: ListView.builder(
-            padding: const EdgeInsets.all(12),
+            padding:  EdgeInsets.all(Dimensions.px12.r),
             itemCount: controller.organizationList.length,
             itemBuilder: (_, index) {
               final org = controller.organizationList[index];
               return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding:  EdgeInsets.symmetric(vertical: Dimensions.px6.w),
                 child: Slidable(
                   key: ValueKey(org.id),
                   endActionPane: ActionPane(
@@ -51,7 +54,7 @@ class OrganizationView extends GetView<OrganizationController> {
                         backgroundColor: Colors.blue.shade100,
                         foregroundColor: Colors.blue.shade800,
                         icon: Icons.edit,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(Dimensions.px12.r),
                       ),
                       SlidableAction(
                         onPressed: (_) {
@@ -73,16 +76,16 @@ class OrganizationView extends GetView<OrganizationController> {
                         backgroundColor: Colors.red.shade100,
                         foregroundColor: Colors.red.shade800,
                         icon: Icons.delete,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(Dimensions.px12.r),
                       ),
                     ],
                   ),
                   child: Card(
                     elevation: 2,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                        borderRadius: BorderRadius.circular(Dimensions.px10.r)),
                     child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      contentPadding:  EdgeInsets.symmetric(horizontal: Dimensions.px16.w, vertical: Dimensions.px10.h),
                       leading: CircleAvatar(
                         backgroundColor: Colors.blue.shade50,
                         child: Text(
@@ -95,8 +98,8 @@ class OrganizationView extends GetView<OrganizationController> {
                       ),
                       title: Text(
                         org.name,
-                        style: const TextStyle(
-                          fontSize: 16,
+                        style:  TextStyle(
+                          fontSize: Dimensions.px16.sp,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -121,7 +124,7 @@ class OrganizationView extends GetView<OrganizationController> {
 
     Get.dialog(
       AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.px12.r)),
         title: Text(isEdit ? AppString.editOrganization : AppString.newOrganization),
         content: Form(
           key: formKey,
@@ -130,7 +133,7 @@ class OrganizationView extends GetView<OrganizationController> {
             validator: Validators.validateName,
             decoration: InputDecoration(
               labelText: AppString.nameOrganization,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.px8.r)),
               filled: true,
               fillColor: Colors.blue.shade50,
             ),

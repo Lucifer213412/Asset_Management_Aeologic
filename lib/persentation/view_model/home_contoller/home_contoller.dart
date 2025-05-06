@@ -17,10 +17,12 @@ class HomeController extends BaseController {
 
     // Mock API response
     var response = [
-      ChartData(category: 'Organization', quantity: 40),
-      ChartData(category: 'User', quantity: 25),
-      ChartData(category: 'Asset', quantity: 60),
-      ChartData(category: 'Branch', quantity: 30),
+      ChartData(category: 'Organization', quantity: 10),
+      ChartData(category: 'Branch', quantity: 20),
+      ChartData(category: 'Department', quantity: 30),
+      ChartData(category: 'User', quantity: 65),
+      ChartData(category: 'Asset', quantity: 90),
+
     ];
 
     chartData.assignAll(response);

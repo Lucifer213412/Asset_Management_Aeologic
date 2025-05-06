@@ -1,6 +1,7 @@
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
+import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/domain/model/create_user/create_user_model.dart';
 import 'package:assest_managment/persentation/view/user_info/widget/custom_text_field.dart';
 import 'package:assest_managment/persentation/view_model/user_info_controller/user_info_controller.dart';
@@ -47,36 +48,36 @@ class _CreateUserPageState extends State<CreateUserPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.isEdit == true ? "Edit User" : AppString.createUser),
+        title: Text(widget.isEdit == true ? AppString.editUser : AppString.createUser),
         centerTitle: true,
         elevation: 0,
       ),
       body: SafeArea(
         child: Obx(() => controller.isLoading.value
-            ? const Center(child: CircularProgressIndicator())
+            ? Center(child: Helper.platformProgressWidget())
             : Form(
           key: _formKey,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(Dimensions.px20.r),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Header
                 Text(
-                  widget.isEdit == true ? "Update user details below" : "Fill in user information",
+                  widget.isEdit == true ? AppString.updateUserDetails : AppString.fillUserInformation,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: Dimensions.px24.h),
 
                 // Section: Basic Info
-                _buildSectionTitle("Basic Information"),
-                const SizedBox(height: 12),
+                _buildSectionTitle(AppString.basicInformation),
+                SizedBox(height: Dimensions.px12.h),
                 CustomInputField(   controller: controller.nameController, label: AppString.userName, inputType:  TextInputType.name, validator: Validators.validateName,),
-                const SizedBox(height: 16),
+                SizedBox(height: Dimensions.px16.h),
                 CustomInputField(   controller: controller.phoneController, label: AppString.phone, inputType:  TextInputType.phone, validator: Validators.validatePhone,),
-                const SizedBox(height: 16),
+                SizedBox(height: Dimensions.px16.h),
                 CustomInputField(   controller: controller.emailController, label: AppString.email, inputType:  TextInputType.emailAddress, validator: Validators.validateEmail,),
-                const SizedBox(height: 16),
+                SizedBox(height: Dimensions.px16.h),
                 Obx(() => CustomInputField( controller:
                   controller.passwordController,label:
                   AppString.password,
@@ -89,11 +90,11 @@ class _CreateUserPageState extends State<CreateUserPage> {
                     onPressed: controller.togglePasswordVisibility,
                   ),
                 )),
-                const SizedBox(height: 32),
+                 SizedBox(height: Dimensions.px32.h),
 
                 // Section: User Type & Status
-                _buildSectionTitle("User Role"),
-                const SizedBox(height: 12),
+                _buildSectionTitle(AppString.userRole),
+                SizedBox(height: Dimensions.px12.h),
                 _buildDropdown<String>(
                   label: AppString.selectUserType,
                   value: controller.selectedUserType.value,
@@ -101,7 +102,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
                   onChanged: (val) => controller.selectedUserType.value = val,
                   validatorMessage: AppString.pleaseSelectUserType,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: Dimensions.px16.h),
                 _buildDropdown<String>(
                   label: AppString.selectStatus,
                   value: controller.selectedStatus.value,
@@ -109,11 +110,11 @@ class _CreateUserPageState extends State<CreateUserPage> {
                   onChanged: (val) => controller.selectedStatus.value = val,
                   validatorMessage: AppString.pleaseSelectStatus,
                 ),
-                const SizedBox(height: 32),
+                SizedBox(height: Dimensions.px32.h),
 
                 // Section: Organization Info
-                _buildSectionTitle("Organization Details"),
-                const SizedBox(height: 12),
+                _buildSectionTitle(AppString.organizationDetails),
+                 SizedBox(height: Dimensions.px12.h),
                 _buildDropdown<Organization>(
                   label: AppString.selectOrganization,
                   value: controller.selectedOrganization.value,
@@ -122,7 +123,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
                   onChanged: controller.onOrganizationSelected,
                   validatorMessage: AppString.pleaseSelectOrganization,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: Dimensions.px16.h),
                 _buildDropdown<Branch>(
                   label: AppString.selectBranch,
                   value: controller.selectedBranch.value,
@@ -131,7 +132,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
                   onChanged: controller.onBranchSelected,
                   validatorMessage: AppString.pleaseSelectBranch,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: Dimensions.px16.h),
                 _buildDropdown<Department>(
                   label: AppString.selectDepartment,
                   value: controller.selectedDepartment.value,
@@ -141,12 +142,12 @@ class _CreateUserPageState extends State<CreateUserPage> {
                   validatorMessage: AppString.pleaseSelectDepartment,
                 ),
 
-                const SizedBox(height: 40),
+                 SizedBox(height: Dimensions.px40.h),
 
                 // Submit Button
                 SizedBox(
                   width: double.infinity,
-                  height: 50,
+                  height: Dimensions.px50.h,
                   child: ElevatedButton.icon(
                     onPressed: () {
                       if (_formKey.currentState!.validate()) {
@@ -169,7 +170,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blueAccent),
+      style: TextStyle(fontSize: Dimensions.px16.sp, fontWeight: FontWeight.bold, color: Colors.blueAccent),
     );
   }
 

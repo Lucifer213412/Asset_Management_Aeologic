@@ -1,8 +1,8 @@
+import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 
 class DialogsBox {
   static Future<void> showDeleteSelectedDialog({
@@ -16,16 +16,16 @@ class DialogsBox {
     Get.dialog(
       barrierDismissible: false,
       AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.px12.r)),
         title: Row(
           children: [
             const Icon(Icons.warning_amber_rounded, color: Colors.redAccent),
-            const SizedBox(width: 8),
+            SizedBox(width: Dimensions.px8.w),
             Expanded(
               child: Text(
                 "${AppString.deleteSelected} $title",
-                style: const TextStyle(
-                  fontSize: 18,
+                style:  TextStyle(
+                  fontSize: Dimensions.px18.sp,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
                 ),
@@ -47,7 +47,7 @@ class DialogsBox {
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red.shade600,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.px8.r)),
             ),
             onPressed: onConfirm,
             child: const Text(AppString.deleteSelected),
@@ -67,7 +67,7 @@ class DialogsBox {
     Get.dialog(
       barrierDismissible: false,
       AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.px12.r)),
         title: Row(
           children: [
             const Icon(Icons.warning_amber_rounded, color: Colors.redAccent),
@@ -98,7 +98,7 @@ class DialogsBox {
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red.shade600,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.px8.r)),
             ),
             onPressed: onConfirm,
             child: const Text(AppString.deleteAllAlert),

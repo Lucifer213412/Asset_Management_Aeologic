@@ -1,10 +1,13 @@
+import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/domain/model/department/department_model.dart';
 import 'package:assest_managment/persentation/view/organization/widget/custom_text_field.dart';
 import 'package:assest_managment/persentation/view_model/branch_controller/branch_controller.dart';
 import 'package:assest_managment/persentation/view_model/department_controller/department_controller.dart';
 import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 
@@ -182,7 +185,7 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
               controller: nameCtrl,
               label: AppString.nameDepartment,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: Dimensions.px12.h),
 
             if (!widget.isEdit) ...[
               Obx(() => DropdownButtonFormField<int>(
@@ -203,11 +206,10 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
                   await branchController.fetchBranches(useFilters: true);
                 },
               )),
-              const SizedBox(height: 12),
-
+              SizedBox(height: Dimensions.px12.h),
               Obx(() {
                 if (branchController.isLoading.value) {
-                  return const Center(child: CircularProgressIndicator());
+                  return  Center(child: Helper.platformProgressWidget());
                 }
                 if (branchController.filteredBranches.isEmpty) {
                   return const Text(

@@ -1,4 +1,6 @@
+import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CustomTextField extends StatelessWidget {
   final TextEditingController controller;
@@ -27,7 +29,7 @@ class CustomTextField extends StatelessWidget {
         counterText: '',
         labelText: label,
         border:
-        OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.px8.r)),
         filled: true,
         fillColor: Colors.blue.shade50,
       ),

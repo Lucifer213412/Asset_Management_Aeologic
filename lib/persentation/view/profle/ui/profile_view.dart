@@ -7,9 +7,9 @@ class ProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return  Scaffold(
-      appBar: AppBar(title: Text("Profile")),
-      drawer: AppDrawer(),
-      body: Center(child: Text("This is the Profile Page", style: TextStyle(fontSize: 18))),
+      appBar: AppBar(title: const Text("Profile")),
+      drawer: const AppDrawer(),
+      body: const Center(child: Text("This is the Profile Page", style: TextStyle(fontSize: 18))),
     );
   }
 }

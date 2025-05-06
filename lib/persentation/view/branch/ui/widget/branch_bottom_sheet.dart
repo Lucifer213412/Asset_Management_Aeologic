@@ -1,6 +1,10 @@
+import 'package:assest_managment/core/constants/dimensions_constant.dart';
+import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/persentation/view_model/branch_controller/branch_controller.dart';
 import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 
@@ -24,32 +28,32 @@ void showBranchFilterBottomSheet() async {
             bottom: MediaQuery.of(context).viewInsets.bottom,
           ),
           child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
+            padding: EdgeInsets.all(Dimensions.px16.r),
+            decoration:   BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(Dimensions.px20.r)),
             ),
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 16),
+                    width: Dimensions.px40.w,
+                    height: Dimensions.px4.h,
+                    margin: EdgeInsets.only(bottom: Dimensions.px16.h),
                     decoration: BoxDecoration(
                       color: Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(Dimensions.px2.r),
                     ),
                   ),
-                  const Text(
-                    "Filter Branches",
+                  Text(
+                    AppString.filterBranches,
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: Dimensions.px18.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: Dimensions.px20.h),
 
                   Row(
                     children: [
@@ -60,7 +64,7 @@ void showBranchFilterBottomSheet() async {
                             backgroundColor: Colors.blue.shade50,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(Dimensions.px8.r),
                             ),
                           ),
                           onPressed: () async {
@@ -74,12 +78,12 @@ void showBranchFilterBottomSheet() async {
                           },
                           child: Text(
                             tempStart == null
-                                ? 'Start Date'
-                                : 'Start: ${formatDate(tempStart!)}',
+                                ? AppString.startDate
+                                : '${AppString.start} ${Helper.formatDate(tempStart!)}',
                           ),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: Dimensions.px10.w),
                       Expanded(
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
@@ -87,7 +91,7 @@ void showBranchFilterBottomSheet() async {
                             backgroundColor: Colors.blue.shade50,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(Dimensions.px8.r),
                             ),
                           ),
                           onPressed: () async {
@@ -101,16 +105,15 @@ void showBranchFilterBottomSheet() async {
                           },
                           child: Text(
                             tempEnd == null
-                                ? 'End Date'
-                                : 'End: ${formatDate(tempEnd!)}',
+                                ? AppString.endDate
+                                : '${AppString.end} ${Helper.formatDate(tempEnd!)}',
                           ),
                         ),
                       ),
                     ],
                   ),
 
-                  const SizedBox(height: 20),
-
+                  SizedBox(height: Dimensions.px20.h),
                   DropdownButtonFormField<int>(
                     value: tempOrg,
                     items: orgController.organizationList
@@ -121,38 +124,38 @@ void showBranchFilterBottomSheet() async {
                         .toList(),
                     onChanged: (val) => setState(() => tempOrg = val),
                     decoration: InputDecoration(
-                      labelText: 'Select Organization',
+                      labelText: AppString.selectOrganization,
                       filled: true,
                       fillColor: Colors.blue.shade50,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(Dimensions.px8.r),
                       ),
                     ),
                   ),
 
-                  const SizedBox(height: 30),
+                  SizedBox(height: Dimensions.px30.h),
 
                   Row(
                     children: [
                       Expanded(
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            padding: EdgeInsets.symmetric(vertical: Dimensions.px14.h),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(Dimensions.px8.r),
                             ),
                           ),
                           icon: const Icon(Icons.filter_alt),
-                          label: const Text("Apply Filter"),
+                          label: const Text(AppString.applyFilter),
                           onPressed: () {
                             if (tempStart == null && tempEnd == null && tempOrg == null) {
                               Get.snackbar(
-                                'No Filters Applied',
-                                'Please select at least one filter option (Start Date, End Date, or Organization).',
+                                AppString.noFilterApplied,
+                                AppString.pleaseSelectFilter,
                                 snackPosition: SnackPosition.BOTTOM,
                                 backgroundColor: Colors.redAccent,
                                 colorText: Colors.white,
-                                margin: const EdgeInsets.all(16),
+                                margin:  EdgeInsets.all(Dimensions.px16.r),
                               );
                               return;
                             }
@@ -165,17 +168,17 @@ void showBranchFilterBottomSheet() async {
                           },
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: Dimensions.px12.w),
                       Expanded(
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            padding:  EdgeInsets.symmetric(vertical: Dimensions.px14.h),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(Dimensions.px8.r),
                             ),
                           ),
                           icon: const Icon(Icons.clear),
-                          label: const Text("Clear"),
+                          label: const Text(AppString.clear),
                           onPressed: () {
                             branchController.clearFilters();
                             Get.back();
@@ -196,6 +199,4 @@ void showBranchFilterBottomSheet() async {
 }
 
 /// Helper for date formatting
-String formatDate(DateTime date) {
-  return "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
-}
+

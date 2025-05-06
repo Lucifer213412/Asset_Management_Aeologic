@@ -33,13 +33,13 @@ void showCreateBranchDialog({bool isEdit = false, Branch? branch}) async {
             mainAxisSize: MainAxisSize.min,
             children: [
               CustomTextField(
-                label: 'Branch Name',
+                label: AppString.nameBranch,
                 controller: nameCtrl,
                 validator: Validators.validateName,
               ),
               const SizedBox(height: 10),
               CustomTextField(
-                label: 'Location',
+                label: AppString.location,
                 controller: locCtrl,
                 validator: Validators.validateName,
               ),
@@ -53,13 +53,13 @@ void showCreateBranchDialog({bool isEdit = false, Branch? branch}) async {
                       .toList(),
                   onChanged: (val) => selectedOrg.value = val,
                   decoration:  InputDecoration(
-                    labelText: 'Select Organization',
+                    labelText: AppString.selectOrganization,
                     fillColor: Colors.blue.shade50,
                     filled: true,
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) =>
-                  value == null ? 'Please select an organization' : null,
+                  value == null ? AppString.pleaseSelectOrganization : null,
                 )),
             ],
           ),

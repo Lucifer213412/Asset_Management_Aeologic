@@ -1,10 +1,10 @@
 import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'core/bindings/global_bindings.dart';
+import 'core/constants/dimensions_constant.dart';
 import 'core/routing/router.dart';
 import 'core/routing/routes.dart';
 
@@ -55,7 +55,7 @@ final ThemeData appTheme = ThemeData(
     style: ElevatedButton.styleFrom(
       foregroundColor: Colors.white,
       backgroundColor: Colors.blue.shade600,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.px8.r)),
       textStyle: const TextStyle(fontWeight: FontWeight.w500),
     ),
   ),

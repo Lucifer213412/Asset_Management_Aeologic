@@ -63,7 +63,7 @@ List<GetPage> getPages = [
       ),
   GetPage(
     name: Routes.assetView,
-    page: () =>   AssetView(),
+    page: () =>   const AssetView(),
     binding: AssetBinding()
   ),
   GetPage(

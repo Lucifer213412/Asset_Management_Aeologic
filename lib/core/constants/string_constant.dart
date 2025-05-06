@@ -7,8 +7,12 @@ class AppString {
   static const String enterPassword = 'Enter password';
 ///homeModule
   static const String home = 'Home';
+  static const String id = 'ID:';
+  static const String dashboard = 'Dashboard';
+  static const String assetOverview = "Asset Overview";
 ///organizationModule
   static const String organization = 'Organization';
+  static const String organizationDetails = 'Organization Details';
   static const String organizations = 'Organizations';
   static const String nameOrganization = 'Organization Name';
   static const String editOrganization = 'Edit Organization';
@@ -24,9 +28,13 @@ class AppString {
   static const String editBranch = 'Edit Branch';
   static const String newBranch= 'New Branch';
   static const String selectBranch = 'Select Branch';
+  static const String filterBranches = 'Filter Branches';
+  static const String location = 'Location';
   static const String noBranch = 'No branch available';
   static const String pleaseSelectBranch = "Please first select branch";
   static const String noBranches = "No branches in selected organization";
+
+
   ///departmentsModule
   static const String department = 'Department';
   static const String departments = 'Departments';
@@ -39,12 +47,17 @@ class AppString {
   static const String filterDepartment = 'Filter Departments';
   static const String noDepartment = 'No Department available';
   static const String noDepartments = "No departments in selected branch";
+  static const String updateUserDetails = "Update user details below";
+  static const String fillUserInformation = "Fill in user information";
   static const String requiredOrganizationBranch = 'Organization and Branch are required';
 
 
   ///createUser
   static const String createUser = 'Create User';
+  static const String editUser = 'Edit User';
+  static const String basicInformation = "Basic Information";
   static const String user = 'User';
+  static const String userRole = 'User Role';
   static const String userEmail = 'User Email';
   static const String userName  = 'Username';
   static const String userInfo  = 'UserInfo';
@@ -69,7 +82,10 @@ class AppString {
   static const String end = 'End:';
   static const String error = 'Error';
   static const String applyFilter = 'Apply Filter';
+  static const String clear= 'Clear';
   static const String clearFilter = 'Clear Filter';
+  static const String noFilterApplied = 'No Filters Applied';
+  static const String pleaseSelectFilter = 'Please select at least one filter option (Start Date, End Date, or Organization).';
   static const String description = 'Description';
   static const String pleaseDescription = 'Please select description';
 
@@ -111,7 +127,10 @@ class AppString {
   static const String addAsset = 'Add Asset';
   static const String editAsset = 'Edit Asset';
   static const String ucAsset = 'Asset';
+  static const String ucAssets = 'Assets';
   static const String lcAsset = 'asset';
+  static const String lcAssets = 'assets';
+  static const String noAssetsFound = 'No assets found';
   static const String ucAssetName = 'Asset Name';
   static const String lcAssetName = 'asset name';
   static const String ucUniqueId = "Unique ID";

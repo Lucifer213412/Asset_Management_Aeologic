@@ -24,7 +24,7 @@ class LoginPage extends StatelessWidget {
       child: Scaffold(
     //    appBar: AppBar(),
           bottomNavigationBar: Obx(() => controller.isLoading.value
-              ? const CircularProgressIndicator()
+              ?  Helper.platformProgressWidget()
               : CustomButton(
             marginLeft: Dimensions.px20.w,
             marginRight: Dimensions.px20.w,

@@ -2,37 +2,37 @@ import 'package:assest_managment/persentation/view_model/drawer_controller/drwae
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class AppDrawer extends StatelessWidget {
+class AppDrawer extends GetView<NavigationController> {
   const AppDrawer({super.key});
-
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<NavigationController>();
-
     return Drawer(
       child: Column(
         children: [
-          const UserAccountsDrawerHeader(
-            accountName: Text("John Doe"),
-            accountEmail: Text("john.doe@example.com"),
-            // currentAccountPicture: CircleAvatar(
-            //   backgroundImage: AssetImage('assets/images/avatar.png'),
-            // ),
-            decoration: BoxDecoration(color: Colors.blue),
+          UserAccountsDrawerHeader(
+            accountName: const Text("John Doe"),
+            accountEmail: const Text("john.doe@example.com"),
+            decoration: BoxDecoration(
+              color: Theme.of(context).primaryColor, // Use primary color from theme
+            ),
+            currentAccountPicture: CircleAvatar(
+              backgroundColor: Theme.of(context).colorScheme.onPrimary,
+              child: const Icon(Icons.person, color: Colors.white),
+            ),
           ),
           Expanded(
             child: ListView(
               children: [
-                _drawerItem(icon: Icons.home, label: 'Home', index: 0, controller: controller),
-                _drawerItem(icon: Icons.business, label: 'Organization', index: 1, controller: controller),
-                _drawerItem(icon: Icons.ac_unit, label: 'Branch', index: 2, controller: controller),
-                _drawerItem(icon: Icons.account_tree, label: 'Department', index: 3, controller: controller),
-                _drawerItem(icon: Icons.person, label: 'User Info', index: 4, controller: controller),
-                _drawerItem(icon: Icons.devices, label: 'Add Asset', index: 5, controller: controller),
+                _drawerItem(icon: Icons.home, label: 'Home', index: 0, theme: Theme.of(context)),
+                _drawerItem(icon: Icons.business, label: 'Organization', index: 1, theme: Theme.of(context)),
+                _drawerItem(icon: Icons.apartment, label: 'Branch', index: 2, theme: Theme.of(context)),
+                _drawerItem(icon: Icons.account_tree, label: 'Department', index: 3, theme: Theme.of(context)),
+                _drawerItem(icon: Icons.person, label: 'User Info', index: 4, theme: Theme.of(context)),
+                _drawerItem(icon: Icons.devices, label: 'Add Asset', index: 5, theme: Theme.of(context)),
                 const Divider(),
                 ListTile(
-                  leading: const Icon(Icons.account_circle),
-                  title: const Text('Profile'),
+                  leading: Icon(Icons.account_circle, color: Theme.of(context).iconTheme.color),
+                  title: Text('Profile', style: Theme.of(context).textTheme.bodyMedium),
                   onTap: () => controller.changePage(6),
                 ),
               ],
@@ -41,7 +41,10 @@ class AppDrawer extends StatelessWidget {
           const Divider(),
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.red),
-            title: const Text("Logout", style: TextStyle(color: Colors.red)),
+            title: Text(
+              "Logout",
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.red),
+            ),
             onTap: controller.logout,
           ),
         ],
@@ -53,12 +56,14 @@ class AppDrawer extends StatelessWidget {
     required IconData icon,
     required String label,
     required int index,
-    required NavigationController controller,
+    required ThemeData theme,
   }) {
     return Obx(() => ListTile(
-      leading: Icon(icon),
-      title: Text(label),
+      leading: Icon(icon, color: theme.iconTheme.color),
+      title: Text(label, style: theme.textTheme.bodyMedium),
       selected: controller.currentIndex.value == index,
+      selectedTileColor: theme.primaryColorLight.withOpacity(0.2),
+      selectedColor: theme.primaryColor,
       onTap: () => controller.changePage(index),
     ));
   }

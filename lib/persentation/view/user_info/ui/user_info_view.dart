@@ -1,8 +1,11 @@
+import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
+import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
 import 'package:assest_managment/persentation/view_model/user_info_controller/user_info_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
@@ -10,28 +13,8 @@ import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 
 import 'create_user_view.dart';
 
-class UserInfoView extends StatefulWidget {
+class UserInfoView extends GetView<UserController> {
    const UserInfoView({super.key});
-
-  @override
-  State<UserInfoView> createState() => _UserInfoViewState();
-}
-
-class _UserInfoViewState extends State<UserInfoView> {
-  late final UserController controller;
-
-  @override
-  void initState() {
-    super.initState();
-    controller = Get.put(UserController(), permanent: true); // << ensure permanent
-  }
-
-  @override
-  void dispose() {
-    // If you don't use permanent: true, and want to dispose:
-    // Get.delete<UserController>();
-    super.dispose();
-  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -39,7 +22,7 @@ class _UserInfoViewState extends State<UserInfoView> {
       drawer: const AppDrawer(),
       body:  Obx((){
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child:  Helper.platformProgressWidget());
         }
 
         if (controller.userList.isEmpty) {
@@ -47,8 +30,8 @@ class _UserInfoViewState extends State<UserInfoView> {
         }
           return SlidableAutoCloseBehavior(
             child: ListView.separated(
-                padding: const EdgeInsets.all(12),
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                padding:  EdgeInsets.all(Dimensions.px12.r),
+                separatorBuilder: (_, __) => SizedBox(height: Dimensions.px10.h),
                 itemCount: controller.userList.length,
                 itemBuilder: (context, index) {
                   final user = controller.userList[index];
@@ -62,7 +45,7 @@ class _UserInfoViewState extends State<UserInfoView> {
                           backgroundColor: Colors.blue.shade100,
                           foregroundColor: Colors.blue.shade800,
                           icon: Icons.edit,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(Dimensions.px12.r),
                         ),
 
                         SlidableAction(
@@ -96,7 +79,7 @@ class _UserInfoViewState extends State<UserInfoView> {
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const SizedBox(height: 4),
+                             SizedBox(height: Dimensions.px4.h),
                             Text(user.email, style: Theme.of(context).textTheme.bodySmall),
                             Text(user.phone, style: Theme.of(context).textTheme.bodySmall),
                           ],

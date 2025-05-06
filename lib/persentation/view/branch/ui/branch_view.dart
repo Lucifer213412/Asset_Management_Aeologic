@@ -1,14 +1,16 @@
+import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
 import 'package:assest_managment/persentation/view/branch/ui/widget/branch_bottom_sheet.dart';
-import 'package:assest_managment/persentation/view/branch/ui/widget/branch_filter.dart';
-import 'package:assest_managment/persentation/view/branch/ui/widget/reusable_button.dart';
+import 'package:assest_managment/persentation/view/branch/ui/widget/branch_create_edit_dialog.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
 import 'package:assest_managment/persentation/view_model/branch_controller/branch_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
+import 'package:assest_managment/core/utils/helper.dart';
+
 
 
 // class BranchPage extends StatelessWidget {
@@ -117,14 +119,12 @@ class BranchPage extends GetView<BranchController> {
 
   @override
   Widget build(BuildContext context) {
-   // final controller = Get.put(BranchController());
-
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppString.branches),
-        actions: [
+        actions: const [
           IconButton(
-            icon: const Icon(Icons.filter_alt),
+            icon: Icon(Icons.filter_alt),
             onPressed: showBranchFilterBottomSheet,
           ),
         ],
@@ -132,7 +132,7 @@ class BranchPage extends GetView<BranchController> {
       drawer: const AppDrawer(),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child:  Helper.platformProgressWidget());
         }
 
         final branches = controller.filteredBranches;
@@ -173,7 +173,7 @@ class BranchPage extends GetView<BranchController> {
                               backgroundColor: Colors.blue.shade100,
                               foregroundColor: Colors.blue.shade800,
                               icon: Icons.edit,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(Dimensions.px12.r),
                             ),
                             SlidableAction(
                               onPressed: (_) {
@@ -195,17 +195,17 @@ class BranchPage extends GetView<BranchController> {
                               backgroundColor: Colors.red.shade100,
                               foregroundColor: Colors.red.shade800,
                               icon: Icons.delete,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(Dimensions.px12.r),
                             ),
                           ],
                         ),
                         child: Card(
                           elevation: 2,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(Dimensions.px10.r),
                           ),
                           child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16,),
+                            contentPadding:  EdgeInsets.symmetric(horizontal: Dimensions.px16.w,),
                             // leading: Checkbox(
                             //   value: controller.selectedIds.contains(b.id),
                             //   onChanged: (_) => controller.toggleSelection(b.id),
@@ -246,9 +246,9 @@ class BranchPage extends GetView<BranchController> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red.shade700,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(Dimensions.px10.r),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    padding: EdgeInsets.symmetric(horizontal: Dimensions.px20.w, vertical: Dimensions.px12.h),
                   ),
                   icon: const Icon(Icons.delete),
                   label: const Text(AppString.deleteSelected),
@@ -275,7 +275,7 @@ class BranchPage extends GetView<BranchController> {
             ? null
             : () => showCreateBranchDialog(),
         child: controller.isLoading.value
-            ? const CircularProgressIndicator(color: Colors.white)
+            ?   Helper.platformProgressWidget()
             : const Icon(Icons.add),
       )),
     );

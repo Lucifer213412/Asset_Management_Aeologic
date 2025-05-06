@@ -1,4 +1,6 @@
+import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class DashboardGrid extends StatelessWidget {
   const DashboardGrid({super.key});
@@ -6,55 +8,78 @@ class DashboardGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      {'label': 'Organization', 'icon': Icons.business, 'color': Colors.indigo},
-      {'label': 'Branch', 'icon': Icons.apartment, 'color': Colors.teal},
-      {'label': 'Department', 'icon': Icons.account_tree, 'color': Colors.blue},
-      {'label': 'User', 'icon': Icons.people, 'color': Colors.deepPurple},
-      {'label': 'Asset', 'icon': Icons.devices, 'color': Colors.orange},
+      {'label': 'Organization', 'icon': Icons.business, 'color': Colors.indigo, 'value': "10"},
+      {'label': 'Branch', 'icon': Icons.apartment, 'color': Colors.teal, 'value': "20"},
+      {'label': 'Department', 'icon': Icons.account_tree, 'color': Colors.blue, 'value': "30"},
+      {'label': 'Users', 'icon': Icons.people, 'color': Colors.deepPurple, 'value': "65"},
+      {'label': 'Assets', 'icon': Icons.devices, 'color': Colors.orange, 'value': "90"},
     ];
 
-    return GridView.count(
+    final screenWidth = MediaQuery.of(context).size.width;
+    final crossAxisCount = screenWidth < 320.w ? 1 : 2;
+
+    return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      crossAxisSpacing: 16,
-      mainAxisSpacing: 16,
-      childAspectRatio: 3 / 2,
-      children: List.generate(items.length, (index) {
+      padding: EdgeInsets.symmetric(horizontal: 12.w),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        crossAxisSpacing: Dimensions.px12.w,
+        mainAxisSpacing: Dimensions.px12.h,
+        childAspectRatio: 1.7,
+      ),
+      itemCount: items.length,
+      itemBuilder: (_, index) {
         final item = items[index];
-
         final String label = item['label'] as String;
+        final String value = item['value'] as String;
         final IconData icon = item['icon'] as IconData;
         final Color color = item['color'] as Color;
 
-        return Card(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          elevation: 3,
+        return Material(
+          color: Colors.white,
+          elevation: 9,
+          shadowColor: Colors.blue.shade50,
+          borderRadius: BorderRadius.circular(Dimensions.px12.r),
           child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
+            padding: EdgeInsets.all(Dimensions.px12.r),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                CircleAvatar(
-                  backgroundColor: color.withOpacity(0.1),
-                  child: Icon(icon, color: color),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black87,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(icon, color: color, size: Dimensions.px24.sp),
+                    SizedBox(width: Dimensions.px8.w),
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: Dimensions.px13.sp,
+                          color: Colors.black87,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
+                  ],
+                ),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: Dimensions.px20.sp,
+                    fontWeight: FontWeight.bold,
+                    color: color,
                   ),
                 ),
               ],
             ),
           ),
         );
-      }),
+      },
     );
   }
 }
+

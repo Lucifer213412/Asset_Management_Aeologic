@@ -1,10 +1,13 @@
+import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
+import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/domain/model/asset/asset_model.dart';
 import 'package:assest_managment/domain/model/create_user/create_user_model.dart';
 import 'package:assest_managment/persentation/view/organization/widget/custom_text_field.dart';
 import 'package:assest_managment/persentation/view_model/assest_controller/assest_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 
@@ -44,41 +47,41 @@ class _AddAssetPageState extends State<AddAssetPage> {
       ),
       body: SafeArea(
         child: Obx(() => controller.isLoading.value
-            ? const Center(child: CircularProgressIndicator())
+            ?  Center(child:  Helper.platformProgressWidget())
             : Form(
           key: controller.formKey,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(Dimensions.px20.r),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildSectionTitle(AppString.assetInformation),
-                const SizedBox(height: 12),
+                SizedBox(height: Dimensions.px12.h),
                 CustomTextField( controller:   controller.nameController,label:  AppString.ucAssetName,validator: (val){ return
                   Validators.validateInput(val, AppString.lcAssetName, 10);
                 }),
-                const SizedBox(height: 12),
+                SizedBox(height: Dimensions.px12.h),
                 CustomTextField(controller:controller.uniqueIdController,label:  AppString.ucUniqueId, validator: (val){ return
                   Validators.validateInput(val, AppString.lcUniqueId, 10);
                 },),
-                const SizedBox(height: 12),
+                 SizedBox(height: Dimensions.px12.h),
                 CustomTextField(controller:controller.brandController,label:  AppString.ucBrand, validator: (val){ return
                   Validators.validateInput(val, AppString.lcBrand, 10);
                 },),
-                const SizedBox(height: 12),
+                SizedBox(height: Dimensions.px12.h),
                 CustomTextField(controller:controller.modelController,label:  AppString.ucModel, validator: (val){ return
                   Validators.validateInput(val, AppString.lcModel, 10);
                 },),
               //
-                const SizedBox(height: 12),
+                SizedBox(height: Dimensions.px12.h),
                 CustomTextField(controller:controller.serialNumberController,label:  AppString.ucSerialNumber, validator: (val){ return
                   Validators.validateInput(val, AppString.lcSerialNumber, 10);
                 },),
               //  _buildTextInput(controller.serialNumberController, "Serial Number", "Please enter serial number"),
-                const SizedBox(height: 24),
+                SizedBox(height: Dimensions.px24.h),
 
                 _buildSectionTitle(AppString.assignment),
-                const SizedBox(height: 12),
+                SizedBox(height: Dimensions.px12.h),
                 _buildDropdown<String>(
                   label: AppString.status,
                   value: controller.selectedStatus.value,
@@ -86,7 +89,7 @@ class _AddAssetPageState extends State<AddAssetPage> {
                   onChanged: (val) => controller.selectedStatus.value = val,
                   validatorMessage: AppString.pleaseSelectStatus,
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: Dimensions.px12.h),
                 _buildDropdown<Branch>(
                   label: AppString.branch,
                   value: controller.selectedBranch.value,
@@ -95,7 +98,7 @@ class _AddAssetPageState extends State<AddAssetPage> {
                   onChanged: controller.onBranchSelected,
                   validatorMessage: AppString.pleaseSelectBranch,
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: Dimensions.px12.h),
                 _buildDropdown<Department>(
                   label: AppString.department,
                   value: controller.selectedDepartment.value,
@@ -104,15 +107,15 @@ class _AddAssetPageState extends State<AddAssetPage> {
                   onChanged: (val) => controller.selectedDepartment.value = val,
                   validatorMessage: AppString.pleaseSelectDepartment,
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: Dimensions.px24.h),
                 CustomTextField(controller:controller.descriptionController,label:  AppString.description,validator: (val){
                   Validators.validateInput(val, AppString.description, 10);
                 } , maxLines: 3),
-                const SizedBox(height: 30),
+                SizedBox(height: Dimensions.px30.h),
 
                 SizedBox(
                   width: double.infinity,
-                  height: 50,
+                  height: Dimensions.px50.h,
                   child: ElevatedButton.icon(
                     onPressed: () {
                       if (controller.formKey.currentState!.validate()) {
@@ -120,7 +123,7 @@ class _AddAssetPageState extends State<AddAssetPage> {
                       }
                     },
                     icon: Icon(widget.isEdit ? Icons.update : Icons.add),
-                    label: Text(widget.isEdit ? "Update Asset" : "Add Asset"),
+                    label: Text(widget.isEdit ? AppString.editAsset : AppString.addAsset),
                   ),
                 )
               ],
@@ -134,7 +137,7 @@ class _AddAssetPageState extends State<AddAssetPage> {
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blueAccent),
+      style: TextStyle(fontSize: Dimensions.px16.sp, fontWeight: FontWeight.bold, color: Colors.blueAccent),
     );
   }
 
