@@ -1,4 +1,5 @@
 import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/service/branch_service.dart';
 import 'package:assest_managment/domain/model/branch/branch_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
@@ -130,8 +131,11 @@ import 'package:get/get.dart';
 // lib/modules/branch/controllers/branch_controller.dart
 
 class BranchController extends BaseController {
+  final BranchService branchService = BranchService();
+  var dummyBranchList = <DummyBranch>[].obs;
   var branchList = <Branch>[].obs;
-  var isLoading = false.obs;
+
+  //var isLoading = false.obs;
   var selectedIds = <int>{}.obs;
 
   // Filters
@@ -142,6 +146,7 @@ class BranchController extends BaseController {
   @override
   void onInit() {
     fetchBranches();
+    getAllBranches();
     super.onInit();
   }
 
@@ -154,9 +159,28 @@ class BranchController extends BaseController {
       organizationId: useFilters ? selectedOrgId.value : null,
     );
 
-    branchList.assignAll(response);
+    dummyBranchList.assignAll(response);
     isLoading.value = false;
   }
+
+  Future<void> getAllBranches() async {
+    showLoader();
+    try {
+      // Fetch user list from the service
+      final BranchResponse branchResponse = await branchService.getBranchesList();
+
+      // Update observable list
+      branchList.value = branchResponse.data;
+
+      AppLogger.log("Fetched ${branchList.length} users successfully.");
+    } catch (e) {
+      AppLogger.logError("Error fetching users: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    } finally {
+      hideLoader();
+    }
+  }
+
 
   void applyFilters() {
     fetchBranches(useFilters: true);
@@ -169,8 +193,8 @@ class BranchController extends BaseController {
     fetchBranches();
   }
 
-  List<Branch> get filteredBranches {
-    return branchList.where((b) {
+  List<DummyBranch> get filteredBranches {
+    return dummyBranchList.where((b) {
       final matchesDate = (startDate.value == null || b.createdAt.isAfter(startDate.value!)) &&
           (endDate.value == null || b.updatedAt.isBefore(endDate.value!));
       final matchesOrg = selectedOrgId.value == null || b.organizationId == selectedOrgId.value;
@@ -182,7 +206,7 @@ class BranchController extends BaseController {
     isLoading.value = true;
     final id = DateTime.now().millisecondsSinceEpoch;
     final now = DateTime.now();
-    final branch = Branch(
+    final branch = DummyBranch(
       id: id,
       name: name,
       location: location,
@@ -191,17 +215,17 @@ class BranchController extends BaseController {
       updatedAt: now,
     );
     await BranchService.saveBranch(branch);
-    branchList.add(branch);
+    dummyBranchList.add(branch);
     showSuccessSnackBar( message: AppString.branchAddSuccessfully);
     isLoading.value = false;
   }
 
   void editBranch(int id, String name, String location) async {
     isLoading.value = true;
-    final index = branchList.indexWhere((b) => b.id == id);
+    final index = dummyBranchList.indexWhere((b) => b.id == id);
     if (index != -1) {
-      final old = branchList[index];
-      final updated = Branch(
+      final old = dummyBranchList[index];
+      final updated = DummyBranch(
         id: old.id,
         name: name,
         location: location,
@@ -210,7 +234,7 @@ class BranchController extends BaseController {
         updatedAt: DateTime.now(),
       );
       await BranchService.saveBranch(updated);
-      branchList[index] = updated;
+      dummyBranchList[index] = updated;
       showSuccessSnackBar( message: AppString.branchEditSuccessfully);
 
     }
@@ -238,12 +262,12 @@ class BranchController extends BaseController {
   // }
 
   Future<void> deleteBranchById(int id) async {
-    branchList.removeWhere((b) => b.id == id);
+    dummyBranchList.removeWhere((b) => b.id == id);
     selectedIds.remove(id);
   }
 
   Future<void> deleteSelectedBranches() async {
-    branchList.removeWhere((b) => selectedIds.contains(b.id));
+    dummyBranchList.removeWhere((b) => selectedIds.contains(b.id));
     selectedIds.clear();
   }
 

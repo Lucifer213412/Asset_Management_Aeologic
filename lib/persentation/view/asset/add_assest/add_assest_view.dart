@@ -3,7 +3,7 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
 import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/domain/model/asset/asset_model.dart';
-import 'package:assest_managment/domain/model/create_user/create_user_model.dart';
+import 'package:assest_managment/domain/model/user/create_user/create_user_model.dart';
 import 'package:assest_managment/persentation/view/organization/widget/custom_text_field.dart';
 import 'package:assest_managment/persentation/view_model/assest_controller/assest_controller.dart';
 import 'package:flutter/material.dart';
@@ -108,7 +108,7 @@ class _AddAssetPageState extends State<AddAssetPage> {
                   validatorMessage: AppString.pleaseSelectDepartment,
                 ),
                 SizedBox(height: Dimensions.px24.h),
-                CustomTextField(controller:controller.descriptionController,label:  AppString.description,validator: (val){
+                CustomTextField(controller:controller.descriptionController,label:  AppString.description,validator: (val){ return
                   Validators.validateInput(val, AppString.description, 10);
                 } , maxLines: 3),
                 SizedBox(height: Dimensions.px30.h),
@@ -141,22 +141,22 @@ class _AddAssetPageState extends State<AddAssetPage> {
     );
   }
 
-  Widget _buildTextInput(
-      TextEditingController controller,
-      String label,
-      String validatorMsg, {
-        int maxLines = 1,
-      }) {
-    return TextFormField(
-      controller: controller,
-      maxLines: maxLines,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-      ),
-      validator: (value) => (value == null || value.trim().isEmpty) ? validatorMsg : null,
-    );
-  }
+  // Widget _buildTextInput(
+  //     TextEditingController controller,
+  //     String label,
+  //     String validatorMsg, {
+  //       int maxLines = 1,
+  //     }) {
+  //   return TextFormField(
+  //     controller: controller,
+  //     maxLines: maxLines,
+  //     decoration: InputDecoration(
+  //       labelText: label,
+  //       border: const OutlineInputBorder(),
+  //     ),
+  //     validator: (value) => (value == null || value.trim().isEmpty) ? validatorMsg : null,
+  //   );
+  // }
 
   Widget _buildDropdown<T>({
     required String label,

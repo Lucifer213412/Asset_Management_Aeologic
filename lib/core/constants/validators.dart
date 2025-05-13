@@ -7,7 +7,7 @@ class Validators {
 
   static String? validatePhone(String? value) {
     if (value == null || value.trim().isEmpty) return 'Enter phone number';
-    if(value.length == 10)return "Enter 10 digit number";
+    if(value.length != 10)return "Enter 10 digit number";
     final phoneRegex = RegExp(r'^\+?\d{10,15}$');
     return phoneRegex.hasMatch(value) ? null : 'Enter valid phone number';
   }

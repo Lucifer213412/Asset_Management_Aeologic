@@ -116,7 +116,7 @@ void showBranchFilterBottomSheet() async {
                   SizedBox(height: Dimensions.px20.h),
                   DropdownButtonFormField<int>(
                     value: tempOrg,
-                    items: orgController.organizationList
+                    items: orgController.dummyOrganizationList
                         .map((org) => DropdownMenuItem(
                       value: org.id,
                       child: Text(org.name),

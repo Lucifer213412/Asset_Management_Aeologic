@@ -1,8 +1,10 @@
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
+
 import 'package:assest_managment/core/utils/helper.dart';
-import 'package:assest_managment/domain/model/create_user/create_user_model.dart';
+import 'package:assest_managment/core/utils/shared_prefs.dart';
+import 'package:assest_managment/domain/model/user/create_user/create_user_model.dart';
 import 'package:assest_managment/persentation/view/user_info/widget/custom_text_field.dart';
 import 'package:assest_managment/persentation/view_model/user_info_controller/user_info_controller.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +12,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 class CreateUserPage extends StatefulWidget {
-  final UserModel? user;
+  final DummyUserModel? user;
   final bool? isEdit;
 
   const CreateUserPage({super.key, this.user, this.isEdit});
@@ -57,6 +59,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
             ? Center(child: Helper.platformProgressWidget())
             : Form(
           key: _formKey,
+       //   autovalidateMode: AutovalidateMode.onUserInteraction,
           child: SingleChildScrollView(
             padding: EdgeInsets.all(Dimensions.px20.r),
             child: Column(
@@ -77,19 +80,19 @@ class _CreateUserPageState extends State<CreateUserPage> {
                 CustomInputField(   controller: controller.phoneController, label: AppString.phone, inputType:  TextInputType.phone, validator: Validators.validatePhone,),
                 SizedBox(height: Dimensions.px16.h),
                 CustomInputField(   controller: controller.emailController, label: AppString.email, inputType:  TextInputType.emailAddress, validator: Validators.validateEmail,),
-                SizedBox(height: Dimensions.px16.h),
-                Obx(() => CustomInputField( controller:
-                  controller.passwordController,label:
-                  AppString.password,
-                  validator:
-                  Validators.validatePassword,
-                  isObscure: controller.isPasswordHidden.value,
-                  inputType: TextInputType.visiblePassword,
-                  suffixIcon: IconButton(
-                    icon: Icon(controller.isPasswordHidden.value ? Icons.visibility_off : Icons.visibility),
-                    onPressed: controller.togglePasswordVisibility,
-                  ),
-                )),
+                // SizedBox(height: Dimensions.px16.h),
+                // Obx(() => CustomInputField( controller:
+                //   controller.passwordController,label:
+                //   AppString.password,
+                //   validator:
+                //   Validators.validatePassword,
+                //   isObscure: controller.isPasswordHidden.value,
+                //   inputType: TextInputType.visiblePassword,
+                //   suffixIcon: IconButton(
+                //     icon: Icon(controller.isPasswordHidden.value ? Icons.visibility_off : Icons.visibility),
+                //     onPressed: controller.togglePasswordVisibility,
+                //   ),
+                // )),
                  SizedBox(height: Dimensions.px32.h),
 
                 // Section: User Type & Status
@@ -149,9 +152,12 @@ class _CreateUserPageState extends State<CreateUserPage> {
                   width: double.infinity,
                   height: Dimensions.px50.h,
                   child: ElevatedButton.icon(
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        widget.isEdit == true ? controller.updateUser(widget.user!) : controller.addUser();
+                    onPressed: () {print("object");
+                    String accessToken = SharedPreference.accessToken();
+print(accessToken);
+                    if (_formKey.currentState!.validate()) {
+                        print("mnmnmnmm");
+                        widget.isEdit == true ? controller.updateUser(widget.user!) : controller.createUser();
                       }
                     },
                     icon: const Icon(Icons.check_circle),

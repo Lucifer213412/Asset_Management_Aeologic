@@ -51,7 +51,9 @@ class CustomIconButton extends StatelessWidget {
             border: Border.all(color: borderColor),
             borderRadius: BorderRadius.circular(borderRadius)),
         child: Center(
-          child: SvgPicture.asset(icon, color: iconColor),
+          child: SvgPicture.asset(icon,
+              colorFilter:  ColorFilter.mode(iconColor ?? Colors.transparent, BlendMode.srcIn),
+          ),
         ),
       ),
     );

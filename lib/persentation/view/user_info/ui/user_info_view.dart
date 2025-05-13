@@ -8,8 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 
 import 'create_user_view.dart';
 
@@ -35,13 +33,14 @@ class UserInfoView extends GetView<UserController> {
                 itemCount: controller.userList.length,
                 itemBuilder: (context, index) {
                   final user = controller.userList[index];
+                  final dummyUser = controller.dummyUserList[index];
                   return Slidable(
                     key: ValueKey(user.id),
                     endActionPane: ActionPane(
                       motion: const ScrollMotion(),
                       children: [
                         SlidableAction(
-                          onPressed: (_) => Get.to(() => CreateUserPage(user: user, isEdit: true)),
+                          onPressed: (_) => Get.to(() => CreateUserPage(user: dummyUser, isEdit: true)),
                           backgroundColor: Colors.blue.shade100,
                           foregroundColor: Colors.blue.shade800,
                           icon: Icons.edit,
@@ -54,7 +53,7 @@ class UserInfoView extends GetView<UserController> {
                             name: user.userName,
                             title: AppString.user,
                             subtitle: '',
-                            onConfirm: () => controller.deleteUser(user.id),
+                            onConfirm: () => controller.deleteUser(dummyUser.id),
                             onCancel: () {},
                           ),
                           backgroundColor: Colors.red,

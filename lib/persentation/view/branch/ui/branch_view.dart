@@ -122,12 +122,12 @@ class BranchPage extends GetView<BranchController> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppString.branches),
-        actions: const [
-          IconButton(
-            icon: Icon(Icons.filter_alt),
-            onPressed: showBranchFilterBottomSheet,
-          ),
-        ],
+        // actions: const [
+        //   IconButton(
+        //     icon: Icon(Icons.filter_alt),
+        //     onPressed: showBranchFilterBottomSheet,
+        //   ),
+        // ],
       ),
       drawer: const AppDrawer(),
       body: Obx(() {
@@ -135,8 +135,9 @@ class BranchPage extends GetView<BranchController> {
           return Center(child:  Helper.platformProgressWidget());
         }
 
-        final branches = controller.filteredBranches;
-        if (branches.isEmpty) {
+        final branches = controller.branchList;
+        final dummyBranches = controller.filteredBranches;
+        if (branches == []) {
           return const Center(child: Text(AppString.noBranch));
         }
 
@@ -156,20 +157,21 @@ class BranchPage extends GetView<BranchController> {
               child: SlidableAutoCloseBehavior(
                 child: ListView.builder(
                   padding:  EdgeInsets.all(12.r),
-                  itemCount: branches.length,
+                  itemCount:  controller.branchList.length,
                   itemBuilder: (_, index) {
                     final b = branches[index];
+                    final bd = dummyBranches[index];
                     return Padding(
                       padding:  EdgeInsets.symmetric(vertical: 2.h),
                       child: Slidable(
-                        key: ValueKey(b.id),
+                        key: ValueKey(bd.id),
                         endActionPane: ActionPane(
                           motion: const DrawerMotion(),
                           extentRatio: 0.45,
                           children: [
                             SlidableAction(
                               onPressed: (_) => showCreateBranchDialog(
-                                  isEdit: true, branch: b),
+                                  isEdit: true, branch: bd),
                               backgroundColor: Colors.blue.shade100,
                               foregroundColor: Colors.blue.shade800,
                               icon: Icons.edit,
@@ -179,10 +181,10 @@ class BranchPage extends GetView<BranchController> {
                               onPressed: (_) {
                                 DialogsBox.showDeleteSelectedDialog(
                                   context: context,
-                                  name: b.name,
+                                  name: bd.name,
                                   onConfirm: () {
                                     Get.back();
-                                    controller.deleteBranchById(b.id);
+                                    controller.deleteBranchById(bd.id);
                                   },
                                   onCancel: () {
                                     controller.selectedIds.clear();
@@ -221,14 +223,14 @@ class BranchPage extends GetView<BranchController> {
                               ),
                             ),
                             title: Text(
-                              b.name,
+                              controller.branchList[index].branchName,
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                             subtitle: Text(
-                              b.location,
+                              controller.branchList[index].branchLocation,
                               style: const TextStyle(color: Colors.black54),
                             ),
                           ),

@@ -143,4 +143,18 @@ class AppString {
   static const String lcAssetModel = "asset model";
   static const String ucSerialNumber = "Serial Number";
   static const String lcSerialNumber = "serial number";
+
+
+  static const String badRequest = 'Bad Request';
+  static const String unauthorized = 'Unauthorized';
+  static const String forbidden = 'Forbidden';
+  static const String notFound = 'Not Found';
+  static const String internalServerError = 'Internal Server Error';
+  static const String badGateAway = 'Bad GateAway';
+  static const String soManyBadRequest = 'So Many Bad Request';
+  static const String noInternet = 'No Internet.';
+  static const String unexpectedErrorOccurred = 'Unexpected Error Occurred';
+  static const String defaultErrorMessage = 'Oops Something Went Wrong';
+  static const String connectionTimeout = 'Connection Timeout';
+  static const String cancelRequest = 'Cancel Request';
 }

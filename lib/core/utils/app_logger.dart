@@ -37,7 +37,7 @@ class AppLogger {
   static Level _logTypeToLogLevel(LogType logType) {
     switch (logType) {
       case LogType.verbose:
-        return Level.verbose;
+        return Level.trace;
 
       case LogType.debug:
         return Level.debug;
@@ -51,10 +51,10 @@ class AppLogger {
         return Level.error;
 
       case LogType.wtf:
-        return Level.wtf;
+        return Level.fatal;
 
       case LogType.nothing:
-        return Level.nothing;
+        return Level.off;
     }
   }
 }

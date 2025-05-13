@@ -1,7 +1,7 @@
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/data/service/assest_service.dart';
 import 'package:assest_managment/domain/model/asset/asset_model.dart';
-import 'package:assest_managment/domain/model/create_user/create_user_model.dart';
+import 'package:assest_managment/domain/model/user/create_user/create_user_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +10,7 @@ import 'package:get/get.dart';
 
 class AssetController extends BaseController {
   var assetList = <AssetModel>[].obs;
-  var isLoading = false.obs;
+ // var isLoading = false.obs;
 
   final nameController = TextEditingController();
   final uniqueIdController = TextEditingController();
@@ -57,9 +57,9 @@ class AssetController extends BaseController {
   }
 
   Future<void> fetchAssets() async {
-    isLoading.value = true;
+    showLoader();
     assetList.value = await AssetService.fetchAssets();
-    isLoading.value = false;
+    hideLoader();
   }
 
   void populateFieldsForEdit(AssetModel asset) {
@@ -107,7 +107,7 @@ class AssetController extends BaseController {
       return;
     }
 
-    isLoading.value = true;
+    showLoader();
 
     final newAsset = AssetModel(
       id: DateTime.now().millisecondsSinceEpoch,
@@ -125,17 +125,17 @@ class AssetController extends BaseController {
     await AssetService.addAsset(newAsset);
     assetList.add(newAsset);
     clearFormFields();
-    isLoading.value = false;
+    hideLoader();
     Get.back();
     Get.snackbar("Success", "Asset added successfully");
   }
 
 
   Future<void> deleteAsset(int id) async {
-    isLoading.value = true;
+    showLoader();
     await AssetService.deleteAsset(id);
     assetList.removeWhere((a) => a.id == id);
-    isLoading.value = false;
+    hideLoader();
     Get.snackbar("Deleted", "Asset removed");
   }
 
@@ -149,7 +149,7 @@ class AssetController extends BaseController {
       return;
     }
 
-    isLoading.value = true;
+    showLoader();
     final updated = AssetModel(
       id: id,
       name: nameController.text.trim(),
@@ -168,7 +168,7 @@ class AssetController extends BaseController {
     if (index != -1) assetList[index] = updated;
 
     clearFormFields();
-    isLoading.value = false;
+    hideLoader();
     Get.back();
     Get.snackbar("Updated", "Asset updated successfully");
   }

@@ -1,4 +1,5 @@
 import 'package:assest_managment/core/routing/routes.dart';
+import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:get/get.dart';
 
@@ -20,6 +21,7 @@ class NavigationController extends BaseController {
 
   void logout() {
     currentIndex.value = 0;
+    SharedPreference().signOut();
     Get.offAllNamed(Routes.loginViewRoute);
     Get.snackbar("Logged Out", "You have been successfully logged out",snackPosition: SnackPosition.BOTTOM);
   }

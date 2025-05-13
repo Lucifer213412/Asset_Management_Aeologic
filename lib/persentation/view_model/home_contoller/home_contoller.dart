@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 
 class HomeController extends BaseController {
   var chartData = <ChartData>[].obs;
-  var isLoading = true.obs;
 
   @override
   void onInit() {
@@ -13,6 +12,7 @@ class HomeController extends BaseController {
   }
 
   void fetchChartData() async {
+    showLoader();
     await Future.delayed(const Duration(seconds: 1)); // Simulating API delay
 
     // Mock API response
@@ -26,6 +26,6 @@ class HomeController extends BaseController {
     ];
 
     chartData.assignAll(response);
-    isLoading.value = false;
+    hideLoader();
   }
 }

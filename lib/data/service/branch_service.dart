@@ -1,7 +1,13 @@
+import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/utils/app_logger.dart';
+import 'package:assest_managment/core/utils/data_state.dart';
+import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/domain/model/branch/branch_model.dart';
+import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
 class BranchService {
-  static Future<List<Branch>> fetchBranches({
+  final AppRepository appRepository = AppRepository();
+  static Future<List<DummyBranch>> fetchBranches({
     DateTime? startDate,
     DateTime? endDate,
     int? organizationId,
@@ -9,12 +15,12 @@ class BranchService {
     await Future.delayed(const Duration(seconds: 1)); // simulate API
 
     // Dummy static list for now (replace with real API call & query)
-    List<Branch> allBranches = [
-      Branch(id: 1, name: "Branch A", location: "Delhi", organizationId: 1, createdAt: DateTime(2024, 3, 1),        updatedAt: DateTime.now().subtract(const Duration(days: 2)),
+    List<DummyBranch> allBranches = [
+      DummyBranch(id: 1, name: "Branch A", location: "Delhi", organizationId: 1, createdAt: DateTime(2024, 3, 1),        updatedAt: DateTime.now().subtract(const Duration(days: 2)),
       ),
-      Branch(id: 2, name: "Branch B", location: "Mumbai", organizationId: 2, createdAt: DateTime(2024, 4, 5),        updatedAt: DateTime.now().subtract(const Duration(days: 2)),
+      DummyBranch(id: 2, name: "Branch B", location: "Mumbai", organizationId: 2, createdAt: DateTime(2024, 4, 5),        updatedAt: DateTime.now().subtract(const Duration(days: 2)),
       ),
-      Branch(id: 3, name: "Branch C", location: "Pune", organizationId: 1, createdAt: DateTime(2024, 4, 8),        updatedAt: DateTime.now().subtract(const Duration(days: 2)),
+      DummyBranch(id: 3, name: "Branch C", location: "Pune", organizationId: 1, createdAt: DateTime(2024, 4, 8),        updatedAt: DateTime.now().subtract(const Duration(days: 2)),
       ),
     ];
 
@@ -30,8 +36,33 @@ class BranchService {
       return matches;
     }).toList();
   }
-  static Future<bool> saveBranch(Branch branch) async {
+  static Future<bool> saveBranch(DummyBranch branch) async {
     await Future.delayed(const Duration(seconds: 1));
     return true; // Simulate success
   }
+  Future<BranchResponse> getBranchesList() async {
+    try {
+      final DataState<BranchResponse> result = await appRepository.getBranchList();
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("getDepartmentList successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("getDepartmentList failed: ${result.error ?? 'Unknown error'}");
+
+        showErrorSnackBar(
+          message: result.error ?? AppString.defaultErrorMessage,
+        );
+        return BranchResponse(data: []);
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in getDepartmentList: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+      return BranchResponse(message:AppString.defaultErrorMessage,data: [] );
+    }
+
+    // 🔧 This ensures the function always returns a List<UserListModel>
+    return BranchResponse(data: []);
+  }
+
 }

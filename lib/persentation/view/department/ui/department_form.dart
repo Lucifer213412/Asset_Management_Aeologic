@@ -165,8 +165,8 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
       selectedBranch.value = widget.department?.branchId;
     } else {
       await orgController.fetchData();
-      if (orgController.organizationList.isNotEmpty) {
-        selectedOrg.value = orgController.organizationList.first.id;
+      if (orgController.dummyOrganizationList.isNotEmpty) {
+        selectedOrg.value = orgController.dummyOrganizationList.first.id;
         branchController.selectedOrgId.value = selectedOrg.value;
         await branchController.fetchBranches(useFilters: true);
       }
@@ -193,7 +193,7 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
                 decoration: const InputDecoration(
                   labelText: AppString.selectOrganization,
                 ),
-                items: orgController.organizationList.map((org) {
+                items: orgController.dummyOrganizationList.map((org) {
                   return DropdownMenuItem(
                     value: org.id,
                     child: Text(org.name),

@@ -1,4 +1,4 @@
-class UserModel {
+class DummyUserModel {
   final int id;
   final String userName;
   final String email;
@@ -10,7 +10,7 @@ class UserModel {
   final String userType;
   final String status;
 
-  UserModel({
+  DummyUserModel({
     required this.id,
     required this.userName,
     required this.email,

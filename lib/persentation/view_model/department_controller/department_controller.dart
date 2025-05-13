@@ -1,12 +1,23 @@
+import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/utils/app_logger.dart';
+import 'package:assest_managment/core/utils/data_state.dart';
+import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/data/service/deparment_service.dart';
 import 'package:assest_managment/domain/model/department/department_model.dart';
+import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:get/get.dart';
 
 
 class DepartmentController extends BaseController {
-  var departmentList = <Department>[].obs;
-  var isLoading = false.obs;
+  final AppRepository appRepository = AppRepository();
+  final DepartmentService departmentService = DepartmentService();
+
+  var dummyDepartmentList = <Department>[].obs;
+    var departmentList = <DepartmentData>[].obs;
+ // final userList = <UserListModel>[].obs;
+
+  //var isLoading = false.obs;
   var selectedIds = <int>{}.obs;
 
   // Filters
@@ -18,6 +29,7 @@ class DepartmentController extends BaseController {
   @override
   void onInit() {
     fetchDepartments();
+    fetchDepartment();
     super.onInit();
   }
 
@@ -29,9 +41,27 @@ class DepartmentController extends BaseController {
     //  organizationId: useFilters ? selectedOrgId.value : null,
       branchId: useFilters ? selectedBranchId.value : null,
     );
-    departmentList.assignAll(response);
+    dummyDepartmentList.assignAll(response);
     isLoading.value = false;
   }
+  Future<void> fetchDepartment() async {
+    showLoader();
+    try {
+      // Fetch user list from the service
+      final DepartmentResponse department = await departmentService.getDepartmentList();
+
+      // Update observable list
+      departmentList.value = department.data;
+
+      AppLogger.log("Fetched ${departmentList.length} users successfully.");
+    } catch (e) {
+      AppLogger.logError("Error fetching users: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    } finally {
+      hideLoader();
+    }
+  }
+
 
   void applyFilters() => fetchDepartments(useFilters: true);
 
@@ -54,15 +84,15 @@ class DepartmentController extends BaseController {
      // updatedAt: now,
     );
     await DepartmentService.saveDepartment(newDepartment);
-    departmentList.add(newDepartment);
+    dummyDepartmentList.add(newDepartment);
     isLoading.value = false;
   }
 
   Future<void> editDepartment(int id, String name) async {
     isLoading.value = true;
-    final index = departmentList.indexWhere((d) => d.id == id);
+    final index = dummyDepartmentList.indexWhere((d) => d.id == id);
     if (index != -1) {
-      final old = departmentList[index];
+      final old = dummyDepartmentList[index];
      final updated = Department(
         id: old.id,
         name: name,
@@ -71,18 +101,18 @@ class DepartmentController extends BaseController {
         // updatedAt: DateTime.now(),
       );
       await DepartmentService.saveDepartment(updated);
-      departmentList[index] = updated;
+      dummyDepartmentList[index] = updated;
     }
     isLoading.value = false;
   }
 
   void deleteDepartment(int id) {
-    departmentList.removeWhere((d) => d.id == id);
+    dummyDepartmentList.removeWhere((d) => d.id == id);
     selectedIds.remove(id);
   }
 
   void deleteSelected() {
-    departmentList.removeWhere((d) => selectedIds.contains(d.id));
+    dummyDepartmentList.removeWhere((d) => selectedIds.contains(d.id));
     selectedIds.clear();
   }
 
@@ -92,7 +122,7 @@ class DepartmentController extends BaseController {
 
   void toggleSelectAll(bool selected) {
     selected
-        ? selectedIds.addAll(departmentList.map((e) => e.id))
+        ? selectedIds.addAll(dummyDepartmentList.map((e) => e.id))
         : selectedIds.clear();
   }
 }

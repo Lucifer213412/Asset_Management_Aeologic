@@ -1,10 +1,20 @@
-import 'package:assest_managment/domain/model/create_user/create_user_model.dart';
+import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/utils/app_logger.dart';
+import 'package:assest_managment/core/utils/data_state.dart';
+import 'package:assest_managment/data/repositories/app_repositery.dart';
+import 'package:assest_managment/domain/model/user/create_user/create_user_model.dart'as user;
+import 'package:assest_managment/domain/model/user/create_user/create_user_request_model.dart';
+import 'package:assest_managment/domain/model/user/create_user/create_user_response_model.dart';
+import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
+import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
 
 class UserService {
+  final AppRepository appRepository = AppRepository();
+
   // Simulated user list
-  static final List<UserModel> _dummyUsers = [
-    UserModel(
+  static final List<user.DummyUserModel> _dummyUsers = [
+    user.DummyUserModel(
       id: 1,
       userName: 'John Doe',
       email: 'john@example.com',
@@ -16,7 +26,7 @@ class UserService {
       userType: 'Admin',
       status: 'Active',
     ),
-    UserModel(
+    user.DummyUserModel(
       id: 2,
       userName: 'Jane Smith',
       email: 'jane@example.com',
@@ -30,24 +40,25 @@ class UserService {
     ),
   ];
 
-  static Future<List<UserModel>> fetchUsers() async {
+
+  static Future<List<user.DummyUserModel>> fetchUsers() async {
     await Future.delayed(const Duration(milliseconds: 800)); // Simulate delay
-    return List<UserModel>.from(_dummyUsers);
+    return List<user.DummyUserModel>.from(_dummyUsers);
   }
+  //
+  // static Future<void> addUser(user.UserModel user) async {
+  //   await Future.delayed(const Duration(milliseconds: 500));
+  //   _dummyUsers.add(user);
+  // }
 
-  static Future<void> addUser(UserModel user) async {
-    await Future.delayed(const Duration(milliseconds: 500));
-    _dummyUsers.add(user);
-  }
-
-  static Future<void> updateUser(UserModel updatedUser) async {
+  static Future<void> updateUser(user.DummyUserModel updatedUser) async {
     await Future.delayed(const Duration(milliseconds: 500));
     final index = _dummyUsers.indexWhere((user) => user.id == updatedUser.id);
     if (index != -1) {
       _dummyUsers[index] = updatedUser;
     }
-  }
 
+  }
   static Future<void> deleteUser(int id) async {
     await Future.delayed(const Duration(milliseconds: 300));
     _dummyUsers.removeWhere((user) => user.id == id);
@@ -60,4 +71,79 @@ class UserService {
   static Future<List<String>> getUserStatuses() async {
     return ['Active', 'Inactive'];
   }
+
+  Future<CreateUserResponse?> createUser(CreateUserRequest data) async {
+    try {
+      final DataState<CreateUserResponse> result = await appRepository.createUser(data);
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("createUser successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("createUser failed: ${result.error ?? 'Unknown error'}");
+
+        // Show user-facing error based on known error types
+        showErrorSnackBar(
+          message: result.data?.message ?? AppString.defaultErrorMessage,
+        );
+        return CreateUserResponse(message:AppString.defaultErrorMessage );
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in createUser: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+      return null;
+    }
+    return CreateUserResponse();
+  }
+
+  // Future<List<UserListModel>> getUserList() async {
+  //   try {
+  //     final DataState<List<UserListModel>> result = await appRepository.getUserList();
+  //
+  //     if (result is DataSuccess && result.data != null) {
+  //       AppLogger.log("createUser successful.");
+  //       return result;
+  //     } else if (result is DataFailed) {
+  //       AppLogger.logError("createUser failed: ${result.error ?? 'Unknown error'}");
+  //
+  //       // Show user-facing error based on known error types
+  //       showErrorSnackBar(
+  //         message: result.data. ?? AppString.defaultErrorMessage,
+  //       );
+  //       return null;
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Unexpected error in createUser: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //     return null;
+  //   }
+  //   return CreateUserResponse();
+  // }
+  Future<List<UserListModel>> getUserList() async {
+    try {
+      final DataState<List<UserListModel>> result = await appRepository.getUserList();
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("getUserList successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("getUserList failed: ${result.error ?? 'Unknown error'}");
+
+        showErrorSnackBar(
+          message: result.error ?? AppString.defaultErrorMessage,
+        );
+        return [];
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in getUserList: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+      return [];
+    }
+
+    // 🔧 This ensures the function always returns a List<UserListModel>
+    return [];
+  }
+
+
+
 }

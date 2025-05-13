@@ -4,7 +4,6 @@ import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'core/bindings/global_bindings.dart';
-import 'core/constants/dimensions_constant.dart';
 import 'core/routing/router.dart';
 import 'core/routing/routes.dart';
 
@@ -12,7 +11,7 @@ import 'core/routing/routes.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await PreferenceManager.init();
+  await SharedPreference.init();
   runApp(const MyApp());
 }
 
@@ -30,8 +29,10 @@ class MyApp extends StatelessWidget {
         theme: appTheme,
         debugShowCheckedModeBanner: false,
         getPages: getPages,
-        initialRoute: Routes.home,
+        initialRoute: SharedPreference.accessToken().isNotEmpty || SharedPreference.refreshToken().isNotEmpty
+            ? Routes.home : Routes.loginViewRoute,
         initialBinding: InitialBindings(),
+
       ),
     );
   }
@@ -51,14 +52,14 @@ final ThemeData appTheme = ThemeData(
     ),
     iconTheme: IconThemeData(color: Colors.blue),
   ),
-  elevatedButtonTheme: ElevatedButtonThemeData(
-    style: ElevatedButton.styleFrom(
-      foregroundColor: Colors.white,
-      backgroundColor: Colors.blue.shade600,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.px8.r)),
-      textStyle: const TextStyle(fontWeight: FontWeight.w500),
-    ),
-  ),
+  // elevatedButtonTheme: ElevatedButtonThemeData(
+  //   style: ElevatedButton.styleFrom(
+  //     foregroundColor: Colors.white,
+  //     backgroundColor: Colors.blue.shade600,
+  //     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.px8)),
+  //     textStyle: const TextStyle(fontWeight: FontWeight.w500),
+  //   ),
+  // ),
   floatingActionButtonTheme: FloatingActionButtonThemeData(
     backgroundColor: Colors.blue.shade600,
     foregroundColor: Colors.white,

@@ -9,7 +9,7 @@ import 'package:assest_managment/persentation/view_model/organization_controller
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-void showCreateBranchDialog({bool isEdit = false, Branch? branch}) async {
+void showCreateBranchDialog({bool isEdit = false, DummyBranch? branch}) async {
   final branchController = Get.put(BranchController());
   final orgController = Get.put(OrganizationController());
 
@@ -18,7 +18,7 @@ void showCreateBranchDialog({bool isEdit = false, Branch? branch}) async {
   final selectedOrg = RxnInt(branch?.organizationId);
   final formKey = GlobalKey<FormState>();
 
-  if (!isEdit && orgController.organizationList.isEmpty) {
+  if (!isEdit && orgController.dummyOrganizationList.isEmpty) {
     await orgController.fetchData();
   }
 
@@ -47,7 +47,7 @@ void showCreateBranchDialog({bool isEdit = false, Branch? branch}) async {
               if (!isEdit)
                 Obx(() => DropdownButtonFormField<int>(
                   value: selectedOrg.value,
-                  items: orgController.organizationList
+                  items: orgController.dummyOrganizationList
                       .map((org) => DropdownMenuItem(
                       value: org.id, child: Text(org.name)))
                       .toList(),

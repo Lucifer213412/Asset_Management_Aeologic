@@ -2,75 +2,220 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-class SharedPreferencesKey {
-  static const String keyUserId = 'userId';
-  static const String keyDeviceId = 'deviceCode';
-  static const String keyClockInCode = 'clockInCode';
-  static const String keyDeviceActivated = 'clockInCode';
+import 'app_logger.dart';
 
-  static const String organizationId = 'organizationId';
-  static const String deviceCode = 'deviceCode';
-  static const String clockInUserName = 'clockInUserName';
-  static const String clockInUserId = 'clockInUserId';
+class SharedPreference {
+  static final Future<SharedPreferences> _prefs =
+  SharedPreferences.getInstance();
+  static SharedPreferences? _prefsInstance;
+  static const String prefUserDetail = "user_detail";
+  static const String prefProfileDetails = "profile_details";
+  static const String prefIsLoggedIn = "is_loggedin";
+  static const String prefIsAppFirstTime = "is_app_first_time";
+  static const String prefsUserId = "user_id";
+  static const String prefsBrandingUserId = "branding_user_id";
+  static const String prefsBrandingUserAccessToken = "branding_user_access_token";
+  static const String prefsUserAccessToken = "user_access_token";
+  static const String prefsUserRefreshToken = "user_refresh_token";
+  static const String prefsIsFirstTimeLogin = "user_first_time_login";
+  static const String prefsUpdateDeviceId = "user_device_id";
+  static const String prefsUpdateDeviceToken = "user_device_token";
+  static const String prefsUserName = "user_name";
+  static const String prefsUserFullName = "user_full_image";
+  static const String prefsUserEarningStars = "user_earning_stars";
+  static const String prefsUserProfileImage = "user_profile_image";
+  static const String prefIsUserVerified = "is_User_Verified";
+  static const String prefIsUserEmail = "user_email";
+  static const String prefIsUserWallet = "user_wallet";
+  static const String prefIsUserMobileNumber = "user_mobile_number";
+  static const String prefIsUserMobileNumberOtp = "user_mobile_number_otp";
+  static const String prefsVideoQualityType = "video_quality_type";
+  static const String prefsUserProfile = "user_profile";
 
-}
-
-class PreferenceManager {
-  PreferenceManager._();
-
-  static late SharedPreferences _prefs;
-
-  static Future<SharedPreferences> init() async =>
-      _prefs = await SharedPreferences.getInstance();
-
-  static Future<bool> setBool(String key, value) async {
-    assert(value != null, 'value passed was null!');
-    return _prefs.setBool(key, value);
+  static Future<void> init() async {
+    _prefsInstance = await _prefs;
   }
 
-  static Future<bool> setDouble(String key, double value)  =>
-      _prefs.setDouble(key, value);
-
-  static Future<bool> setInt(String key, int value)  =>
-      _prefs.setInt(key, value);
-
-  static Future<bool> setString(String key, String value)  =>
-      _prefs.setString(key, value);
-
-  static Future<bool> setStringList(String key, List<String> value)  =>
-      _prefs.setStringList(key, value);
-
-  static Future setJsonData(String key, Map<String, dynamic> jsonMap) async {
-    await _prefs.setString(key, json.encode(jsonMap));
+  static void dispose() {
+    _prefsInstance = null;
+    AppLogger.log("Dispose called");
   }
 
-  static bool getBool(String key) => _prefs.getBool(key) ?? false;
-
-  static double? getDouble(String key) => _prefs.getDouble(key);
-
-  static int? getInt(String key) => _prefs.getInt(key);
-
-  static String? getString(String key) => _prefs.getString(key);
-
-  static List<String>? getStringList(String key) => _prefs.getStringList(key);
-
-  static Future<Map<String, dynamic>> readJson(String key) async {
-    Map<String, dynamic> map = json.decode(_prefs.getString(key) ?? "");
-    return map;
+  static Future<int> getInt(String key, int value) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(key) ?? value;
   }
 
-  static Future<bool> remove(String key) async => _prefs.remove(key);
-
-  static Future<bool> clear() async => _prefs.clear();
-
-  static Future<bool> contains({required String key}) async =>
-      _prefs.containsKey(key);
-
-  static  clearAllPref()  {
-    _prefs.clear();
+  static setInt(String key, int value) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.setInt(key, value);
   }
 
-  static Future clearPref(String key) async {
-    _prefs.remove(key);
+  static setString(String key, String value) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.setString(key, value);
+  }
+
+  static Future<String?> getString(String key) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return prefs.getString(key);
+  }
+
+  static setStringList(String key, List<String> value) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.setStringList(key, value);
+  }
+
+  static Future<List<String>?> getStringList(String key) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return prefs.getStringList(key);
+  }
+
+  static setBool(String key, bool value) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.setBool(key, value);
+  }
+
+  static Future<bool> getBool(String key, bool value) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(key) ?? value;
+  }
+
+  static setDouble(String key, double value) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.setDouble(key, value);
+  }
+
+  static Future<double> getDouble(String key, double value) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return prefs.getDouble(key) ?? value;
+  }
+
+  static Future<bool> clear() async {
+    var instance = await _prefs;
+    return instance.clear();
+  }
+
+  void setIsLoggedIn(bool isLoggedIn) {
+    setBool(prefIsLoggedIn, isLoggedIn);
+  }
+
+  static bool isLoggedIn() {
+    return _prefsInstance!.getBool(prefIsLoggedIn) ?? false;
+  }
+
+  void setUserId(String? userId) {
+    setString(prefsUserId, userId ?? '0');
+  }
+
+  static String? userId() {
+    return _prefsInstance!.getString(prefsUserId);
+  }
+  static String? brandingUserId() {
+    return _prefsInstance!.getString(prefsBrandingUserId);
+  }
+
+  void setBrandingUserId(String? userId) {
+    setString(prefsBrandingUserId, userId ?? "0");
+  }
+
+  void setAccessToken(String accessToken) {
+    setString(prefsUserAccessToken, accessToken);
+  }
+
+  static String accessToken() {
+    return _prefsInstance!.getString(prefsUserAccessToken) ?? '';
+  }
+  void setBrandingAccessToken(String accessToken) {
+    setString(prefsBrandingUserAccessToken, accessToken);
+  }
+
+  static String brandingAccessToken() {
+    return _prefsInstance!.getString(prefsBrandingUserAccessToken) ?? '';
+  }
+
+  void setRefreshToken(String refreshToken) {
+    setString(prefsUserRefreshToken, refreshToken);
+  }
+
+  static String refreshToken() {
+    return _prefsInstance!.getString(prefsUserRefreshToken) ?? '';
+  }
+
+  Future<void> setDeviceToken(String deviceId) async {
+    setString(prefsUpdateDeviceToken, deviceId);
+  }
+
+  static String deviceToken() {
+    return _prefsInstance!.getString(prefsUpdateDeviceToken) ?? '';
+  }
+
+  void setUserName(String? userId) {
+    setString(prefsUserName, userId!);
+  }
+
+  static String? getUserName() {
+    return _prefsInstance!.getString(prefsUserName);
+  }
+
+  void setUserProfileImage(String? userImage) {
+    setString(prefsUserProfileImage, userImage!);
+  }
+
+  static String? userProfileImage() {
+    return _prefsInstance!.getString(prefsUserProfileImage);
+  }
+
+  void setIsUserVerified(bool isUserVerified) {
+    setBool(prefIsUserVerified, isUserVerified);
+  }
+
+  static bool isUserVerified() {
+    return _prefsInstance!.getBool(prefIsUserVerified) ?? false;
+  }
+
+  void setUserEarningStars(String? userEarningStars) {
+    setString(prefsUserEarningStars, userEarningStars!);
+  }
+
+  static String? userEarningStars() {
+    return _prefsInstance!.getString(prefsUserEarningStars);
+  }
+
+  void setUserMobileNumber(String? userMobile) {
+    setString(prefIsUserMobileNumber, userMobile!);
+  }
+
+  static String? getUserMobileNumber() {
+    return _prefsInstance!.getString(prefIsUserMobileNumber);
+  }
+
+  void setUserEmail(String? userEmail) {
+    setString(prefIsUserEmail, userEmail!);
+  }
+
+  static String? getUserEmail() {
+    return _prefsInstance!.getString(prefIsUserEmail);
+  }
+
+  static void setUserWallet(String? userWallet) {
+    setString(prefIsUserWallet, userWallet!);
+  }
+
+  static String? getUserWallet() {
+    return _prefsInstance!.getString(prefIsUserWallet);
+  }
+
+  void signOut() {
+    setIsLoggedIn(false);
+    setAccessToken('');
+    setBrandingAccessToken('');
+    setRefreshToken('');
+    setUserId('0');
+    setBrandingUserId('0');
+    setUserName('');
+    setUserProfileImage('');
+    setUserMobileNumber('');
+    setUserEmail('');
   }
 }

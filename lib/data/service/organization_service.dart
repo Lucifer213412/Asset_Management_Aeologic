@@ -1,13 +1,44 @@
+import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/utils/app_logger.dart';
+import 'package:assest_managment/core/utils/data_state.dart';
+import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
+import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
 
 class OrganizationService {
-  static Future<List<Organization>> fetchOrganizations() async {
+  final AppRepository appRepository = AppRepository();
+  static Future<List<DummyOrganization>> fetchOrganizations() async {
     await Future.delayed(const Duration(seconds: 1));
     return [
-      Organization(id: 1, name: "Google"),
-      Organization(id: 2, name: "Amazon"),
-      Organization(id: 3, name: "Microsoft"),
+      DummyOrganization(id: 1, name: "Google"),
+      DummyOrganization(id: 2, name: "Amazon"),
+      DummyOrganization(id: 3, name: "Microsoft"),
     ];
   }
+  Future<OrganizationResponse> getOrganizationList() async {
+    try {
+      final DataState<OrganizationResponse> result = await appRepository.getOrganizationList();
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("getDepartmentList successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("getDepartmentList failed: ${result.error ?? 'Unknown error'}");
+
+        showErrorSnackBar(
+          message: result.error ?? AppString.defaultErrorMessage,
+        );
+        return OrganizationResponse(data: []);
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in getDepartmentList: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+      return OrganizationResponse(message:AppString.defaultErrorMessage,data: [] );
+    }
+
+    // 🔧 This ensures the function always returns a List<UserListModel>
+    return OrganizationResponse(data: []);
+  }
+
 }

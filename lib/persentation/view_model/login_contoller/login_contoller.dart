@@ -1,5 +1,10 @@
 
 import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/persistence/preferences.dart';
+import 'package:assest_managment/core/utils/app_logger.dart';
+import 'package:assest_managment/core/utils/shared_prefs.dart';
+import 'package:assest_managment/data/service/auth_service.dart';
+import 'package:assest_managment/domain/model/auth/log_in_response_model.dart';
 import 'package:assest_managment/persentation/view/home/ui/home_view.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
@@ -9,10 +14,12 @@ import 'package:get/get.dart';
 
 
 class LoginController extends BaseController {
+  LoginService loginService = LoginService();
+  final SharedPreference _preferences = SharedPreference();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final formKey = GlobalKey<FormState>();
-  final isLoading = false.obs;
+ // final isLoading = false.obs;
 
   final isPasswordHidden = true.obs;
 
@@ -21,52 +28,83 @@ class LoginController extends BaseController {
   }
 
 
+  // Future<void> login() async {
+  //   final email = emailController.text.trim();
+  //   final password = passwordController.text.trim();
+  //
+  //   if (email.isEmpty || !GetUtils.isEmail(email)) {
+  //     showErrorSnackBar( message: AppString.enterValidEmail);
+  //     return;
+  //   }
+  //
+  //   if (password.length < 6) {
+  //     showErrorSnackBar( message: AppString.enterValidPassword);
+  //     return;
+  //   }
+  //
+  //    showLoader();
+  //   try {
+  //      LoginResponse success = await loginService.loginUser(
+  //       emailController.text,
+  //       passwordController.text,
+  //     );
+  //
+  //     hideLoader();
+  //
+  //     if (success.user != null) {
+  //       emailController.clear();
+  //       passwordController.clear();
+  //       Get.offAll(() => const HomeView());
+  //       // Get.snackbar('Success', 'Login Successful',
+  //       //     snackPosition: SnackPosition.BOTTOM,
+  //       //     backgroundColor: Colors.green,
+  //       //     colorText: Colors.white);
+  //     } else {
+  //       showErrorSnackBar( message: AppString.invalidEmailOrPassword);
+  //     }
+  //   } catch (e) {
+  //     showErrorSnackBar( message: e.toString());
+  //   } finally {
+  //     hideLoader();
+  //   }
+  // }
+
   Future<void> login() async {
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
 
     if (email.isEmpty || !GetUtils.isEmail(email)) {
-      showErrorSnackBar( message: AppString.enterValidEmail);
+      showErrorSnackBar(message: AppString.enterValidEmail);
       return;
     }
 
     if (password.length < 6) {
-      showErrorSnackBar( message: AppString.enterValidPassword);
+      showErrorSnackBar(message: AppString.enterValidPassword);
       return;
     }
 
-    isLoading.value = true;
+    showLoader();
 
     try {
-      // final result = await _apiService.login(email, password);
-      //
-      // if (result.containsKey('token')) {
-      //   Get.offAll(() => const HomePage()); // Navigate to HomePage
-      // } else {
-      //   Get.snackbar("Login Failed", "Invalid credentials");
-      // }
-      final success = LoginService.login(
-        emailController.text,
-        passwordController.text,
-      );
+      final LoginResponse? response = await loginService.loginUser(email, password);
 
-      isLoading.value = false;
+      if (response != null && response.tokens?.access?.token != null) {
+         _preferences.setAccessToken(response.tokens!.access!.token!);
+         _preferences.setRefreshToken(response.tokens!.refresh!.token!);
 
-      if (success) {
         emailController.clear();
         passwordController.clear();
+
         Get.offAll(() => const HomeView());
-        // Get.snackbar('Success', 'Login Successful',
-        //     snackPosition: SnackPosition.BOTTOM,
-        //     backgroundColor: Colors.green,
-        //     colorText: Colors.white);
       } else {
-        showErrorSnackBar( message: AppString.invalidEmailOrPassword);
+        // If null or missing token, assume error already shown in service
+        AppLogger.log("Login failed: token missing");
       }
     } catch (e) {
-      showErrorSnackBar( message: e.toString());
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+      AppLogger.logError("Unexpected login error: $e");
     } finally {
-      isLoading.value = false;
+      hideLoader();
     }
   }
 
@@ -79,8 +117,3 @@ class LoginController extends BaseController {
 }
 
 
-class LoginService {
-  static bool login(String email, String password) {
-    return email == "test@gmail.com" && password == "123456";
-  }
-}

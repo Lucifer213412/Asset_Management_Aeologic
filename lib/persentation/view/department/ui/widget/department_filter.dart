@@ -23,7 +23,7 @@ class DepartmentFilterSheet extends StatelessWidget {
     final startDate = Rxn<DateTime>();
     final endDate = Rxn<DateTime>();
 
-    if (orgController.organizationList.isEmpty) {
+    if (orgController.dummyOrganizationList.isEmpty) {
       orgController.fetchData();
     }
 
@@ -102,7 +102,7 @@ class DepartmentFilterSheet extends StatelessWidget {
                 labelText: AppString.selectOrganization,
                 border: OutlineInputBorder(),
               ),
-              items: orgController.organizationList.map((org) {
+              items: orgController.dummyOrganizationList.map((org) {
                 return DropdownMenuItem(
                   value: org.id,
                   child: Text(org.name),
