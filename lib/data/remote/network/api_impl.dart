@@ -127,7 +127,9 @@ class ApiImpl extends ApiServices {
       }
     } on DioException catch (e) {
       AppLogger.log("loginUser error code ${e.response?.statusCode.toString()}");
-      throw (getErrorFromException(e));
+      return DataFailed(
+        error: getErrorFromException(e),
+      );
     }
   }
 
@@ -167,12 +169,13 @@ class ApiImpl extends ApiServices {
     String accessToken = SharedPreference.accessToken();
     AppLogger.log(accessToken);
     try {
-      final response = await dio.get(
+      final response = await dioClient.get(
         ApiUrlsConstant.getCreateUserUrl,
-        options: Options(headers: {
-          'Content-Type': 'application/json',
-          'Authorization': "Bearer $accessToken",
-        }),
+        // options: Options(headers: {
+        //   'Content-Type': 'application/json',
+        //   'Authorization': "Bearer $accessToken",
+        // }
+       // ),
       );
 
       if (response.statusCode == 200 ) {

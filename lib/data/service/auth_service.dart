@@ -47,7 +47,7 @@ import 'package:flutter/foundation.dart';
 //     return LoginResponse.fromJson({});
 //   }
 // }
-class LoginService {
+class AuthService {
   final AppRepository appRepository = AppRepository();
 
   Future<LoginResponse?> loginUser(String userEmailId, String userPassword) async {
@@ -61,14 +61,14 @@ class LoginService {
         AppLogger.logError("Login failed: ${result.error ?? 'Unknown error'}");
 
         // Show user-facing error based on known error types
-        showErrorSnackBar(
-          message: result.error ?? AppString.defaultErrorMessage,
-        );
-        return null;
+        // showErrorSnackBar(
+        //   message: result.error ?? AppString.defaultErrorMessage,
+        // );
+        return LoginResponse();
       }
     } catch (e) {
       AppLogger.logError("Unexpected error in login: $e");
-      showErrorSnackBar(message: AppString.defaultErrorMessage);
+      showErrorSnackBar(message: e.toString());
       return null;
     }
     return LoginResponse();
