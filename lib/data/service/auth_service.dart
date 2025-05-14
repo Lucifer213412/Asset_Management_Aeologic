@@ -68,7 +68,7 @@ class LoginService {
       }
     } catch (e) {
       AppLogger.logError("Unexpected error in login: $e");
-      showErrorSnackBar(message: AppString.defaultErrorMessage);
+      showErrorSnackBar(message: e.toString());
       return null;
     }
     return LoginResponse();

@@ -98,7 +98,7 @@ class LoginController extends BaseController {
         Get.offAll(() => const HomeView());
       } else {
         // If null or missing token, assume error already shown in service
-        AppLogger.log("Login failed: token missing");
+        AppLogger.log("Login failed:  missing");
       }
     } catch (e) {
       showErrorSnackBar(message: AppString.defaultErrorMessage);

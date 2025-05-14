@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -32,7 +33,7 @@ class DioClient {
       connectTimeout: const Duration(milliseconds: Duration.millisecondsPerMinute),
       receiveTimeout: const Duration(milliseconds: Duration.millisecondsPerMinute),
       headers: {
-        'Content-Type': 'application/json; charset=UTF-8',
+        'Content-Type': 'application/json',
       },
     );
 
@@ -70,7 +71,7 @@ class DioClient {
     }
   }
 
-  Future<dynamic> get(
+  Future<Response> get(
       String uri, {
         Map<String, dynamic>? queryParameters,
         Options? options,
@@ -86,13 +87,14 @@ class DioClient {
         cancelToken: cancelToken,
         onReceiveProgress: onReceiveProgress,
       );
-      return response.data;
+      return response;
     } catch (e) {
       _handleError(e);
+      rethrow; // Make sure to rethrow to preserve stack
     }
   }
 
-  Future<dynamic> post(
+  Future<Response> post(
       String uri, {
         dynamic data,
         Map<String, dynamic>? queryParameters,
@@ -112,11 +114,13 @@ class DioClient {
         onSendProgress: onSendProgress,
         onReceiveProgress: onReceiveProgress,
       );
-      return response.data;
-    } catch (e) {
-      _handleError(e);
+      return response; // ✅ Return full response
+    }  on DioException catch  (e) {
+      throw (getErrorFromException(e));
+      /// Make sure to rethrow to preserve stack
     }
   }
+
 
   Future<dynamic> patch(
       String uri, {
@@ -199,6 +203,48 @@ class DioClient {
     options.extra!['skipAuth'] = skipAuth;
     return options;
   }
+  String getErrorFromException(DioException e) {
+    if (e.type == DioExceptionType.receiveTimeout ||
+        e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.sendTimeout) {
+      return AppString.connectionTimeout;
+    } else if (e.type == DioExceptionType.cancel) {
+      return AppString.cancelRequest;
+    } else if (e.type == DioExceptionType.badResponse) {
+      int statusCode = (e).response?.statusCode ?? 0;
+      if (statusCode == 400) {
+        return AppString.badRequest;
+      } else if (statusCode == 401) {
+        return AppString.unauthorized;
+      } else if (statusCode == 403) {
+        return AppString.forbidden;
+      } else if (statusCode == 404) {
+        return AppString.notFound;
+      } else if (statusCode == 500) {
+        return AppString.internalServerError;
+      } else if (statusCode == 502) {
+        return AppString.badGateAway;
+      } else if (statusCode == 429) {
+        return AppString.soManyBadRequest;
+      } else if (statusCode == 426) {
+        return AppString.soManyBadRequest;
+      } else if (statusCode == 503) {
+        return AppString.soManyBadRequest;
+      } else {
+        return AppString.defaultErrorMessage;
+      }
+    } else if (e.type == DioExceptionType.unknown ||
+        e.type == DioExceptionType.connectionError) {
+      if (e.message?.contains("SocketException") ?? true) {
+        return AppString.unexpectedErrorOccurred;
+      } else {
+        return AppString.noInternet;
+      }
+    } else {
+      return AppString.defaultErrorMessage;
+    }
+  }
+
 
   // Error handling helper
   void _handleError(dynamic e) {
