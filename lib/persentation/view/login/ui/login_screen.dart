@@ -14,7 +14,7 @@ import 'package:get/get.dart';
 
 class LoginPage extends StatelessWidget {
   final _formKey = GlobalKey<FormState>();
-  final controller = Get.put(LoginController());
+  final controller = Get.put(AuthController());
 
   LoginPage({super.key});
 

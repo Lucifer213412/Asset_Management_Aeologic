@@ -13,8 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 
-class LoginController extends BaseController {
-  LoginService loginService = LoginService();
+class AuthController extends BaseController {
+  AuthService loginService = AuthService();
   final SharedPreference _preferences = SharedPreference();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
@@ -97,11 +97,13 @@ class LoginController extends BaseController {
 
         Get.offAll(() => const HomeView());
       } else {
+        showErrorSnackBar(message: AppString.defaultErrorMessage);
+
         // If null or missing token, assume error already shown in service
         AppLogger.log("Login failed:  missing");
       }
     } catch (e) {
-      showErrorSnackBar(message: AppString.defaultErrorMessage);
+      showErrorSnackBar(message: e.toString());
       AppLogger.logError("Unexpected login error: $e");
     } finally {
       hideLoader();
