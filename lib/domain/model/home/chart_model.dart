@@ -1,6 +1,6 @@
 class ChartData {
   final String category;
-  final double quantity;
+  final int quantity;
 
   ChartData({required this.category, required this.quantity});
 }

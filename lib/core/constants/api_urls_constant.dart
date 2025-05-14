@@ -12,4 +12,5 @@ class ApiUrlsConstant {
   static String getAllBranchesUrl = "/branch/getAllBranches";
   static String getAllOrganizationsUrl = "/organization/getAllOrganizations";
   static String logOutUrl = "/logout";
+  static String dashboardUrl = "/dashBoard/counts";
 }

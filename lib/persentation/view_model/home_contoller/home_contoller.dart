@@ -1,31 +1,64 @@
+import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/utils/app_logger.dart';
+import 'package:assest_managment/data/service/dashboard_service.dart';
+import 'package:assest_managment/domain/model/dashboard/dashboard_model.dart';
 import 'package:assest_managment/domain/model/home/chart_model.dart';
+import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:get/get.dart';
 
 class HomeController extends BaseController {
+  final DashboardService dashboardService = DashboardService();
   var chartData = <ChartData>[].obs;
-
+  var dashboardData =Rxn<DashboardData>();
   @override
   void onInit() {
-    fetchChartData();
+    getDashboard();
     super.onInit();
   }
 
-  void fetchChartData() async {
+  Future<void> getDashboard() async {
     showLoader();
-    await Future.delayed(const Duration(seconds: 1)); // Simulating API delay
+    try {
+      // Fetch user list from the service
+      final DashboardResponse dashboardResponse = await dashboardService.getDashboard();
 
-    // Mock API response
-    var response = [
-      ChartData(category: 'Organization', quantity: 10),
-      ChartData(category: 'Branch', quantity: 20),
-      ChartData(category: 'Department', quantity: 30),
-      ChartData(category: 'User', quantity: 65),
-      ChartData(category: 'Asset', quantity: 90),
+      // Update observable list
+      dashboardData.value = dashboardResponse.data;
+        var response = [
+          ChartData(category: 'Organization', quantity: dashboardResponse.data?.organizations ?? 0 ),
+          ChartData(category: 'Branch', quantity: dashboardResponse.data?.branches ?? 0),
+          ChartData(category: 'Department', quantity: dashboardResponse.data?.departments ?? 0),
+          ChartData(category: 'User', quantity: dashboardResponse.data?.users ?? 0),
+          ChartData(category: 'Asset', quantity: dashboardResponse.data?.assets ?? 0),
 
-    ];
+        ];
 
-    chartData.assignAll(response);
-    hideLoader();
+        chartData.assignAll(response);
+
+      AppLogger.log("Fetched ${dashboardData} users successfully.");
+    } catch (e) {
+      AppLogger.logError("Error fetching users: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    } finally {
+      hideLoader();
+    }
   }
+  // void fetchChartData() async {
+  //   showLoader();
+  //   await Future.delayed(const Duration(seconds: 1)); // Simulating API delay
+  //
+  //   // Mock API response
+  //   var response = [
+  //     ChartData(category: 'Organization', quantity: 10),
+  //     ChartData(category: 'Branch', quantity: 20),
+  //     ChartData(category: 'Department', quantity: 30),
+  //     ChartData(category: 'User', quantity: 65),
+  //     ChartData(category: 'Asset', quantity: 90),
+  //
+  //   ];
+  //
+  //   chartData.assignAll(response);
+  //   hideLoader();
+  // }
 }

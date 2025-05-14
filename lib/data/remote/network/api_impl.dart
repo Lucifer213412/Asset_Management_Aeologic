@@ -10,6 +10,7 @@ import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/domain/model/auth/log_in_response_model.dart';
 import 'package:assest_managment/domain/model/branch/branch_model.dart';
+import 'package:assest_managment/domain/model/dashboard/dashboard_model.dart';
 import 'package:assest_managment/domain/model/department/department_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_request_model.dart';
@@ -96,7 +97,7 @@ class ApiImpl extends ApiServices {
     'password': password,
     });
 
-      var response = await dioClient.post(
+      var response = await dio.post(
         ApiUrlsConstant.logInUrl,
         options: Options(headers: <String, String>{
           'Content-type': 'application/json',
@@ -407,6 +408,42 @@ class ApiImpl extends ApiServices {
       // AppLogger.logError("Dio Exception in createUser: $error");
       // return DataFailed(error: error, errorCode: e.response?.statusCode);
       AppLogger.log("getOrganizationList error code ${e.response?.statusCode.toString()}");
+      throw (getErrorFromException(e));
+    }
+  }
+
+  @override
+  Future<DataState<DashboardResponse>> getDashboard() async {
+    String accessToken = SharedPreference.accessToken();
+    try {
+      final response = await dio.get(
+        ApiUrlsConstant.dashboardUrl,
+        options: Options(headers: {
+          'Content-Type': 'application/json',
+          'Authorization': "Bearer $accessToken",
+        }),
+      );
+
+      if (response.statusCode == 200 ) {
+        AppLogger.log("DashboardList response: ${response.data}");
+
+        // List<OrganizationResponse> organizationList = (response.data as List)
+        //     .map((e) => OrganizationResponse.fromJson(e as Map<String, dynamic>))
+        //     .toList();
+
+        return DataSuccess(DashboardResponse.fromJson(response.data));
+      } else {
+        AppLogger.logError("DashboardList Error: ${response.statusCode} ${response.statusMessage}");
+        return DataFailed(
+          error: response.data['message'] ?? AppString.defaultErrorMessage,
+          errorCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      // final error = getErrorFromException(e);
+      // AppLogger.logError("Dio Exception in createUser: $error");
+      // return DataFailed(error: error, errorCode: e.response?.statusCode);
+      AppLogger.log("DashboardList error code ${e.response?.statusCode.toString()}");
       throw (getErrorFromException(e));
     }
   }
