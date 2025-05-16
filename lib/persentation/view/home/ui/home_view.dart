@@ -26,7 +26,7 @@ class HomeView extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-          //    const DashboardGrid(),
+              const DashboardGrid(),
               SizedBox(height: Dimensions.px20.h),
                Text(
                 AppString.assetOverview,
@@ -37,7 +37,7 @@ class HomeView extends StatelessWidget {
                 ),
               ),
               SizedBox(height: Dimensions.px10.h),
-             // const HomeChart(), // no more controller lookup needed
+              const HomeChart(), // no more controller lookup needed
             ],
           ),
         ),

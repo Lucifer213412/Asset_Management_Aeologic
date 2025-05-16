@@ -1,0 +1,152 @@
+class AssetResponse {
+  final int? status;
+  final bool? success;
+  final String? message;
+  final List<AssetListData>? data;
+  final int? totalData;
+  final int? page;
+  final int? limit;
+  final int? totalPages;
+  final String? mode;
+
+  AssetResponse({
+    this.status,
+    this.success,
+    this.message,
+    this.data,
+    this.totalData,
+    this.page,
+    this.limit,
+    this.totalPages,
+    this.mode,
+  });
+
+  factory AssetResponse.fromJson(Map<String, dynamic> json) {
+    return AssetResponse(
+      status: json['status'],
+      success: json['success'],
+      message: json['message'],
+      data: (json['data'] as List<dynamic>?)
+          ?.map((e) => AssetListData.fromJson(e))
+          .toList(),
+      totalData: json['totalData'],
+      page: json['page'],
+      limit: json['limit'],
+      totalPages: json['totalPages'],
+      mode: json['mode'],
+    );
+  }
+}
+
+class AssetListData {
+  final String? id;
+  final String? assetName;
+  final String? description;
+  final String? uniqueId;
+  final String? brand;
+  final String? model;
+  final String? serialNumber;
+  final String? purchaseDate;
+  final String? cost;
+  final String? warrantyEndDate;
+  final String? status;
+  final String? createdAt;
+  final String? updatedAt;
+  final Company? company;
+  final Branch? branch;
+  final Department? department;
+
+  AssetListData({
+    this.id,
+    this.assetName,
+    this.description,
+    this.uniqueId,
+    this.brand,
+    this.model,
+    this.serialNumber,
+    this.purchaseDate,
+    this.cost,
+    this.warrantyEndDate,
+    this.status,
+    this.createdAt,
+    this.updatedAt,
+    this.company,
+    this.branch,
+    this.department,
+  });
+
+  factory AssetListData.fromJson(Map<String, dynamic> json) {
+    return AssetListData(
+      id: json['id'],
+      assetName: json['assetName'],
+      description: json['description'],
+      uniqueId: json['uniqueId'],
+      brand: json['brand'],
+      model: json['model'],
+      serialNumber: json['serialNumber'],
+      purchaseDate: json['purchaseDate'],
+      cost: json['cost'],
+      warrantyEndDate: json['warrantyEndDate'],
+      status: json['status'],
+      createdAt: json['createdAt'],
+      updatedAt: json['updatedAt'],
+      company: json['company'] != null ? Company.fromJson(json['company']) : null,
+      branch: json['branch'] != null ? Branch.fromJson(json['branch']) : null,
+      department: json['department'] != null ? Department.fromJson(json['department']) : null,
+    );
+  }
+}
+
+class Company {
+  final String? id;
+  final String? organizationName;
+
+  Company({
+    this.id,
+    this.organizationName,
+  });
+
+  factory Company.fromJson(Map<String, dynamic> json) {
+    return Company(
+      id: json['id'],
+      organizationName: json['organizationName'],
+    );
+  }
+}
+
+class Branch {
+  final String? id;
+  final String? branchName;
+  final String? branchLocation;
+
+  Branch({
+    this.id,
+    this.branchName,
+    this.branchLocation,
+  });
+
+  factory Branch.fromJson(Map<String, dynamic> json) {
+    return Branch(
+      id: json['id'],
+      branchName: json['branchName'],
+      branchLocation: json['branchLocation'],
+    );
+  }
+}
+
+class Department {
+  final String? id;
+  final String? departmentName;
+
+  Department({
+    this.id,
+    this.departmentName,
+  });
+
+  factory Department.fromJson(Map<String, dynamic> json) {
+    return Department(
+      id: json['id'],
+      departmentName: json['departmentName'],
+    );
+  }
+}

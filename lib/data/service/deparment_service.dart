@@ -54,6 +54,8 @@ class DepartmentService {
     return DepartmentResponse(data: []);
   }
 
+
+
   static Future<bool> saveDepartment(Department branch) async {
     await Future.delayed(const Duration(seconds: 1));
     return true; // Simulate success

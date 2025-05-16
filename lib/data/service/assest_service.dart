@@ -1,6 +1,13 @@
+import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/utils/app_logger.dart';
+import 'package:assest_managment/core/utils/data_state.dart';
+import 'package:assest_managment/data/repositories/app_repositery.dart';
+import 'package:assest_managment/domain/model/asset/asset_list_response_model.dart';
 import 'package:assest_managment/domain/model/asset/asset_model.dart';
+import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
 class AssetService {
+  final AppRepository appRepository = AppRepository();
   static final List<AssetModel> _dummyAssets = [
     AssetModel(
       id: 1,
@@ -52,5 +59,27 @@ class AssetService {
     final index = _dummyAssets.indexWhere((a) => a.id == updatedAsset.id);
     if (index != -1) _dummyAssets[index] = updatedAsset;
   }
+  Future<AssetResponse> getAssetList() async {
+    try {
+      final DataState<AssetResponse> result = await appRepository.getAssetList();
 
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("getAssetList successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("getAssetList failed: ${result.error ?? 'Unknown error'}");
+
+        showErrorSnackBar(
+          message: result.error ?? AppString.defaultErrorMessage,
+        );
+        return AssetResponse();
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in getAssetList: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+      return AssetResponse(message: AppString.defaultErrorMessage);
+    }
+
+    return AssetResponse();
+  }
 }

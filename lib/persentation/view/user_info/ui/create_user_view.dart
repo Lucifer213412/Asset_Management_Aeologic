@@ -4,6 +4,9 @@ import 'package:assest_managment/core/constants/validators.dart';
 
 import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
+import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
+import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
+import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_model.dart';
 import 'package:assest_managment/persentation/view/user_info/widget/custom_text_field.dart';
 import 'package:assest_managment/persentation/view_model/user_info_controller/user_info_controller.dart';
@@ -118,29 +121,29 @@ class _CreateUserPageState extends State<CreateUserPage> {
                 // Section: Organization Info
                 _buildSectionTitle(AppString.organizationDetails),
                  SizedBox(height: Dimensions.px12.h),
-                _buildDropdown<Organization>(
+                _buildDropdown<OrganizationList>(
                   label: AppString.selectOrganization,
                   value: controller.selectedOrganization.value,
-                  items: controller.organizations,
-                  display: (org) => org.name,
+                  items: controller.organizationList,
+                  display: (org) => org.organizationName,
                   onChanged: controller.onOrganizationSelected,
                   validatorMessage: AppString.pleaseSelectOrganization,
                 ),
                 SizedBox(height: Dimensions.px16.h),
-                _buildDropdown<Branch>(
+                _buildDropdown<BranchByOrg>(
                   label: AppString.selectBranch,
                   value: controller.selectedBranch.value,
-                  items: controller.filteredBranches,
-                  display: (branch) => branch.name,
+                  items: controller.branchList,
+                  display: (branch) => branch.branchName  ?? 'No Data',
                   onChanged: controller.onBranchSelected,
                   validatorMessage: AppString.pleaseSelectBranch,
                 ),
                 SizedBox(height: Dimensions.px16.h),
-                _buildDropdown<Department>(
+                _buildDropdown<DepartmentsByBranch>(
                   label: AppString.selectDepartment,
                   value: controller.selectedDepartment.value,
-                  items: controller.filteredDepartments,
-                  display: (dept) => dept.name,
+                  items: controller.departmentList,
+                  display: (dept) => dept.departmentName ?? "No Data",
                   onChanged: (val) => controller.selectedDepartment.value = val,
                   validatorMessage: AppString.pleaseSelectDepartment,
                 ),

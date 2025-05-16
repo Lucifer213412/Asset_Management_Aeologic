@@ -1,6 +1,7 @@
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
+import 'package:assest_managment/domain/model/asset/asset_list_response_model.dart';
 import 'package:assest_managment/domain/model/asset/asset_model.dart';
 import 'package:assest_managment/persentation/view/asset/add_assest/add_assest_view.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
@@ -28,18 +29,19 @@ class AssetView extends GetView<AssetController> {
         if (controller.isLoading.value) {
           return  Center(child:  Helper.platformProgressWidget());
         }
-        if (controller.assetList.isEmpty) {
+        if (controller.assetData.value?.message == "No Assets found" ) {
           return const Center(child: Text(AppString.noAssetsFound));
         }
         return SlidableAutoCloseBehavior(
           child: ListView.separated(
             padding:  EdgeInsets.all(Dimensions.px16.r),
-            itemCount: controller.assetList.length,
+            itemCount: controller.assetData.value?.data?.length ?? 0,
             separatorBuilder: (_, __) =>  SizedBox(height: Dimensions.px10.h),
             itemBuilder: (_, index) {
-              final asset = controller.assetList[index];
+              final dummyAsset = controller.assetList[index];
+              //final asset = controller.assetList[index];
               return Slidable(
-                key: ValueKey(asset.id),
+                key: ValueKey(dummyAsset.id),
                 endActionPane: ActionPane(
                   motion: const ScrollMotion(),
                   children: [
@@ -48,18 +50,18 @@ class AssetView extends GetView<AssetController> {
                       iconColor: Colors.blue.shade800,
                       icon: Icons.edit,
                       onPressed: (_) {
-                        Get.to(() => AddAssetPage(isEdit: true, asset: asset));
+                        Get.to(() => AddAssetPage(isEdit: true, asset: dummyAsset));
                       },
                     ),
                     _buildSlidableAction(
                       color: Colors.red.shade100,
                       iconColor: Colors.red,
                       icon: Icons.delete,
-                      onPressed: (_) => _confirmDelete(context, asset),
+                      onPressed: (_) => _confirmDelete(context, dummyAsset),
                     ),
                   ],
                 ),
-                child: _buildAssetCard(context, asset, index),
+                child: _buildAssetCard(context, controller.assetData.value?.data?[index], index),
               );
             },
           ),
@@ -82,7 +84,7 @@ class AssetView extends GetView<AssetController> {
     );
   }
 
-  Widget _buildAssetCard(BuildContext context, AssetModel asset, int index) {
+  Widget _buildAssetCard(BuildContext context, AssetListData? asset, int index) {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.px12.r)),
@@ -98,8 +100,8 @@ class AssetView extends GetView<AssetController> {
             ),
           ),
         ),
-        title: Text(asset.name, style: Theme.of(context).textTheme.titleMedium),
-        subtitle: Text("${AppString.id} ${asset.uniqueId}  •  ${asset.status}"),
+        title: Text(asset?.assetName  ??"", style: Theme.of(context).textTheme.titleMedium),
+        subtitle: Text("${AppString.id} ${asset?.uniqueId}  •  ${asset?.status}"),
       ),
     );
   }

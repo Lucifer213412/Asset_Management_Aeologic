@@ -6,11 +6,12 @@ class ApiUrlsConstant {
 
   static String logInUrl = "/auth/login";
   static String getCreateUserUrl = "/users";
-  static String getDepartmentListUrl = "/users";
-  static String getBranchesUrl = "/users";
+  static String getDepartmentByBranchIdUrl = "/department"; //
+  static String getBranchesByOrgIdUrl = "/branch"; //
   static String getAllDepartmentsUrl = "/department/getAllDepartments";
   static String getAllBranchesUrl = "/branch/getAllBranches";
   static String getAllOrganizationsUrl = "/organization/getAllOrganizations";
   static String logOutUrl = "/logout";
   static String dashboardUrl = "/dashBoard/counts";
+  static String assetListUrl = "/asset/getAllAssets";
 }

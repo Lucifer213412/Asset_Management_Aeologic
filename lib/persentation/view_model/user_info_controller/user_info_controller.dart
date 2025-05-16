@@ -1,6 +1,10 @@
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
+import 'package:assest_managment/data/service/organization_service.dart';
 import 'package:assest_managment/data/service/user_service.dart';
+import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
+import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
+import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_request_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_response_model.dart';
@@ -15,8 +19,11 @@ class UserController extends BaseController {
   final dummyUserList = <DummyUserModel>[].obs;
   final userList = <UserListModel>[].obs;
   final createUserList = <CreateUserRequest?>[].obs;
-  UserService userService = UserService();
- // final isLoading = false.obs;
+  final UserService userService = UserService();
+  final OrganizationService organizationService = OrganizationService();
+
+
+  // final isLoading = false.obs;
 
   // Form Controllers
   final nameController = TextEditingController();
@@ -25,40 +32,54 @@ class UserController extends BaseController {
   final passwordController = TextEditingController();
 
   // Static Dropdown Data
-  final organizations = <Organization>[
-    Organization(id: 1, name: 'Org A'),
-    Organization(id: 2, name: 'Org B'),
-  ].obs;
+  // final organizations = <Organization>[
+  //   Organization(id: 1, name: 'Org A'),
+  //   Organization(id: 2, name: 'Org B'),
+  // ].obs;
+  //
+  // final branches = <Branch>[
+  //   Branch(id: 1, name: 'Branch A1', organizationId: 1),
+  //   Branch(id: 2, name: 'Branch A2', organizationId: 1),
+  //   Branch(id: 3, name: 'Branch B1', organizationId: 2),
+  // ].obs;
+  //
+  // final departments = <Department>[
+  //   Department(id: 1, name: 'Dept A1', branchId: 1),
+  //   Department(id: 2, name: 'Dept A2', branchId: 2),
+  //   Department(id: 3, name: 'Dept B1', branchId: 3),
+  // ].obs;
 
-  final branches = <Branch>[
-    Branch(id: 1, name: 'Branch A1', organizationId: 1),
-    Branch(id: 2, name: 'Branch A2', organizationId: 1),
-    Branch(id: 3, name: 'Branch B1', organizationId: 2),
-  ].obs;
 
-  final departments = <Department>[
-    Department(id: 1, name: 'Dept A1', branchId: 1),
-    Department(id: 2, name: 'Dept A2', branchId: 2),
-    Department(id: 3, name: 'Dept B1', branchId: 3),
-  ].obs;
+//  final branches = <Branch>[].obs;
+  var organizationList = <OrganizationList>[].obs;
+  var branchList = <BranchByOrg>[].obs;
+  var departmentList = <DepartmentsByBranch>[].obs;
+  //final departments = <Department>[].obs;
+
 
   final userTypes = ["Super Admin", "Admin", "User"];
   final statusList = ["Active", "Inactive"];
 
   // Selected Dropdowns
-  final selectedOrganization = Rxn<Organization>();
-  final selectedBranch = Rxn<Branch>();
-  final selectedDepartment = Rxn<Department>();
+  final selectedOrganization = Rxn<OrganizationList>();
+  final selectedBranch = Rxn<BranchByOrg>();
+  final selectedDepartment = Rxn<DepartmentsByBranch>();
   final selectedUserType = RxnString();
   final selectedStatus = RxnString();
 
   final isPasswordHidden = true.obs;
 
+  var departmentListByBranchId = Rxn<DepartmentResponseByBranchID>();
+  var branchListByOrgId = Rxn<BranchResponseByOrgId>();
   @override
   void onInit() {
     super.onInit();
     fetchUsers();
+    getAllOrganizations();
+    fetchBranchByOrgId("681994769ab3e53a054425b5");
+    fetchDepartmentByBranchId("681d7e7788e471265c2ff676");
   }
+
 
   @override
   void onClose() {
@@ -106,22 +127,84 @@ class UserController extends BaseController {
   }
 
   // Handle Dropdown Changes
-  void onOrganizationSelected(Organization? org) {
+  void onOrganizationSelected(OrganizationList? org) {
     selectedOrganization.value = org;
     selectedBranch.value = null;
     selectedDepartment.value = null;
+
   }
 
-  void onBranchSelected(Branch? branch) {
+  // void onOrganizationSelected(Organization? org) async {
+  //   selectedOrganization.value = org;
+  //   selectedBranch.value = null;
+  //   selectedDepartment.value = null;
+  //
+  //   if (org != null) {
+  //     await fetchBranchByOrgId(org.id.toString());
+  //     branches.value = branchListByOrgId.value?.data ?? [];
+  //   }
+  // }
+  Future<void> getAllOrganizations() async {
+    showLoader();
+    try {
+      // Fetch user list from the service
+      final OrganizationResponse organizationResponse = await organizationService.getOrganizationList();
+
+      // Update observable list
+      organizationList.value = organizationResponse.data;
+
+      AppLogger.log("Fetched ${organizationList.length} users successfully.");
+    } catch (e) {
+      AppLogger.logError("Error fetching users: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    } finally {
+      hideLoader();
+    }
+  }
+
+
+
+  void onBranchSelected(BranchByOrg? branch) {
     selectedBranch.value = branch;
     selectedDepartment.value = null;
   }
 
-  List<Branch> get filteredBranches =>
-      branches.where((b) => b.organizationId == selectedOrganization.value?.id).toList();
+  // void onBranchSelected(Branch? branch) async {
+  //   selectedBranch.value = branch;
+  //   selectedDepartment.value = null;
+  //
+  //   if (branch != null) {
+  //     await fetchDepartmentByBranchId(branch.id.toString());
+  //     departments.value = departmentListByBranchId.value?.data ?? [];
+  //   }
+  // }
 
-  List<Department> get filteredDepartments =>
-      departments.where((d) => d.branchId == selectedBranch.value?.id).toList();
+
+  // List<BranchByOrg> get filteredBranches =>
+  //     branches.where((b) => b.organizationId == selectedOrganization.value?.id).toList();
+  //
+  // List<Department> get filteredDepartments =>
+  //     departments.where((d) => d.branchId == selectedBranch.value?.id).toList();
+
+
+  //Dynamic
+  // List<Branch> get filteredBranches => branches;
+  // List<Department> get filteredDepartments => departments;
+  CreateUserRequest _createUser() {
+    return CreateUserRequest(
+      //  id: id ?? DateTime.now().millisecondsSinceEpoch,
+      userName: nameController.text.trim(),
+      email: emailController.text.trim(),
+      phone: phoneController.text.trim(),
+      // password: passwordController.text.trim(),
+      companyId: selectedOrganization.value!.id.toString(),
+      branchId: selectedBranch.value!.id.toString(),
+      departmentId: selectedDepartment.value!.id.toString(),
+      userRole: selectedUserType.value!,
+      status: selectedStatus.value!,
+    );
+  }
+
 
   // CRUD Operations
   Future<void> createUser() async {
@@ -155,6 +238,31 @@ class UserController extends BaseController {
     }
 
   }
+  bool _validateForm({required bool isEdit}) {
+    if (!GetUtils.isEmail(emailController.text.trim())) {
+      showErrorSnackBar(message: AppString.invalidEmail);
+      return false;
+    }
+
+    // if (!isEdit && passwordController.text.length < 6) {
+    //   showErrorSnackBar(message: AppString.enterValidPassword);
+    //   return false;
+    // }
+
+    if (selectedOrganization.value == null ||
+        selectedBranch.value == null ||
+        selectedDepartment.value == null ||
+        selectedUserType.value == null ||
+        selectedStatus.value == null) {
+      showErrorSnackBar(message: AppString.completeAllDetails);
+      return false;
+    }
+
+    return true;
+  }
+
+
+
 
   Future<void> updateUser(DummyUserModel oldUser) async {
     if (!_validateForm(isEdit: true)) return;
@@ -182,6 +290,47 @@ class UserController extends BaseController {
     showSuccessSnackBar(message: AppString.userDeletedSuccessfully);
   }
 
+  //OrganizationByBranchId
+  Future<void> fetchDepartmentByBranchId(String branchId) async {
+    showLoader();
+    try {
+      // final result = await appRepository.getDepartmentListByBranchID(branchId);
+      // if (result is DataSuccess) {
+      //   departmentListByBranchId.value = result.data;
+      //   AppLogger.log("Fetched ${departmentListByBranchId.length} departments for branch $branchId.");
+      // } else {
+      //   showErrorSnackBar(message: result.error.toString());
+      //   AppLogger.logError("Error: ${result.error}");
+      // }
+      final DepartmentResponseByBranchID departments = await userService.getDepartmentByBranchId(branchId);
+      departmentList.value = departments.data ?? [];
+
+      AppLogger.log("Fetched departments for branch $branchId.");
+    } catch (e) {
+      AppLogger.logError("Exception: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    } finally {
+      hideLoader();
+    }
+  }
+
+  //BranchByOrgId
+  Future<void> fetchBranchByOrgId(String orgId) async {
+    showLoader();
+    try {
+      final BranchResponseByOrgId branches = await userService.getBranchByOrgId(orgId);
+      branchList.value = branches.data ?? [];
+
+      AppLogger.log("Fetched branches for org $orgId.");
+    } catch (e) {
+      AppLogger.logError("Exception: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    } finally {
+      hideLoader();
+  }
+
+
+}
   void populateFieldsForEdit(DummyUserModel user) {
     nameController.text = user.userName;
     emailController.text = user.email;
@@ -189,43 +338,21 @@ class UserController extends BaseController {
     passwordController.text = user.password;
 
     selectedOrganization.value =
-        organizations.firstWhereOrNull((org) => org.id == user.organizationId);
+        organizationList.firstWhereOrNull((org) => org.id == user.organizationId.toString());
     onOrganizationSelected(selectedOrganization.value);
 
     selectedBranch.value =
-        branches.firstWhereOrNull((b) => b.id == user.branchId);
+        branchList.firstWhereOrNull((b) => b.id == user.branchId.toString());
     onBranchSelected(selectedBranch.value);
 
     selectedDepartment.value =
-        departments.firstWhereOrNull((d) => d.id == user.departmentId);
+        departmentList.firstWhereOrNull((d) => d.id == user.departmentId.toString());
 
     selectedUserType.value = user.userType;
     selectedStatus.value = user.status;
   }
 
   // Helpers
-  bool _validateForm({required bool isEdit}) {
-    if (!GetUtils.isEmail(emailController.text.trim())) {
-      showErrorSnackBar(message: AppString.invalidEmail);
-      return false;
-    }
-
-    // if (!isEdit && passwordController.text.length < 6) {
-    //   showErrorSnackBar(message: AppString.enterValidPassword);
-    //   return false;
-    // }
-
-    if (selectedOrganization.value == null ||
-        selectedBranch.value == null ||
-        selectedDepartment.value == null ||
-        selectedUserType.value == null ||
-        selectedStatus.value == null) {
-      showErrorSnackBar(message: AppString.completeAllDetails);
-      return false;
-    }
-
-    return true;
-  }
 
   DummyUserModel _createUserModel({int? id}) {
     return DummyUserModel(
@@ -234,24 +361,10 @@ class UserController extends BaseController {
       email: emailController.text.trim(),
       phone: phoneController.text.trim(),
       password: passwordController.text.trim(),
-      organizationId: selectedOrganization.value!.id,
-      branchId: selectedBranch.value!.id,
-      departmentId: selectedDepartment.value!.id,
+      organizationId: 0,
+      branchId: 0,
+      departmentId:0,
       userType: selectedUserType.value!,
-      status: selectedStatus.value!,
-    );
-  }
-  CreateUserRequest _createUser() {
-    return CreateUserRequest(
-    //  id: id ?? DateTime.now().millisecondsSinceEpoch,
-      userName: nameController.text.trim(),
-      email: emailController.text.trim(),
-      phone: phoneController.text.trim(),
-     // password: passwordController.text.trim(),
-      companyId: selectedOrganization.value!.id.toString(),
-      branchId: selectedBranch.value!.id.toString(),
-      departmentId: selectedDepartment.value!.id.toString(),
-      userRole: selectedUserType.value!,
       status: selectedStatus.value!,
     );
   }

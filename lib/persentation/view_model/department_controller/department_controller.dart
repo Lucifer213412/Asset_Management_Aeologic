@@ -3,6 +3,7 @@ import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/data/service/deparment_service.dart';
+import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart' as department;
 import 'package:assest_managment/domain/model/department/department_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
@@ -15,6 +16,8 @@ class DepartmentController extends BaseController {
 
   var dummyDepartmentList = <Department>[].obs;
     var departmentList = <DepartmentData>[].obs;
+    var departmentListByBranchId = Rxn<department.DepartmentResponseByBranchID>();
+  //var departmentListByBranchId = <DepartmentsByBranch>[].obs;
  // final userList = <UserListModel>[].obs;
 
   //var isLoading = false.obs;
@@ -30,9 +33,9 @@ class DepartmentController extends BaseController {
   void onInit() {
     fetchDepartments();
     fetchDepartment();
+    //fetchDepartmentByBranchId("123");
     super.onInit();
   }
-
   Future<void> fetchDepartments({bool useFilters = false}) async {
     isLoading.value = true;
     final response = await DepartmentService.fetchDepartment(

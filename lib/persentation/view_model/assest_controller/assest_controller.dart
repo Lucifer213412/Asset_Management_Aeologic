@@ -1,5 +1,7 @@
 import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/service/assest_service.dart';
+import 'package:assest_managment/domain/model/asset/asset_list_response_model.dart' as asset;
 import 'package:assest_managment/domain/model/asset/asset_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
@@ -10,6 +12,8 @@ import 'package:get/get.dart';
 
 class AssetController extends BaseController {
   var assetList = <AssetModel>[].obs;
+  final  AssetService assetService = AssetService();
+  var assetData =Rxn<asset.AssetResponse>();
  // var isLoading = false.obs;
 
   final nameController = TextEditingController();
@@ -54,13 +58,33 @@ class AssetController extends BaseController {
   void onInit() {
     super.onInit();
     fetchAssets();
+    getAssetList();
   }
 
   Future<void> fetchAssets() async {
-    showLoader();
+   // showLoader();
     assetList.value = await AssetService.fetchAssets();
-    hideLoader();
+   // hideLoader();
   }
+
+  Future<void> getAssetList() async {
+    showLoader();
+    try {
+      // Fetch asset list from the service
+      final asset.AssetResponse assets = await assetService.getAssetList();
+
+      // Assign the fetched assets to the observable list
+      assetData(assets);
+
+      AppLogger.log("Fetched assets successfully.");
+    } catch (e) {
+      AppLogger.logError("Error fetching asset list: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    } finally {
+      hideLoader();
+    }
+  }
+
 
   void populateFieldsForEdit(AssetModel asset) {
     nameController.text = asset.name;
