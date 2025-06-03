@@ -1,8 +1,6 @@
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
-import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/persentation/view_model/home_contoller/home_contoller.dart';
-import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
@@ -19,11 +17,11 @@ class DashboardGrid extends GetView<HomeController> {
 
     return Obx(() {
       final items = [
-        {'label': 'Organization', 'icon': Icons.business, 'color': Colors.indigo, 'value': controller.dashboardData.value?.organizations.toString() ?? "0"},
-        {'label': 'Branch', 'icon': Icons.apartment, 'color': Colors.teal, 'value': controller.dashboardData.value?.branches.toString() ?? "0"},
-        {'label': 'Department', 'icon': Icons.account_tree, 'color': Colors.blue, 'value': controller.dashboardData.value?.departments.toString() ?? "0"},
-        {'label': 'Users', 'icon': Icons.people, 'color': Colors.deepPurple, 'value': controller.dashboardData.value?.users.toString() ?? "0"},
-        {'label': 'Assets', 'icon': Icons.devices, 'color': Colors.orange, 'value': controller.dashboardData.value?.assets.toString() ?? "0"},
+        {'label': 'Organization', 'icon': Icons.business, 'color': Colors.indigo, 'value': controller.dashboardData.value?.counts?.organizations.toString() ?? "0"},
+        {'label': 'Branch', 'icon': Icons.apartment, 'color': Colors.teal, 'value': controller.dashboardData.value?.counts?.branches.toString() ?? "0"},
+        {'label': 'Department', 'icon': Icons.account_tree, 'color': Colors.blue, 'value': controller.dashboardData.value?.counts?.departments.toString() ?? "0"},
+        {'label': 'Users', 'icon': Icons.people, 'color': Colors.deepPurple, 'value': controller.dashboardData.value?.counts?.users.toString() ?? "0"},
+        {'label': 'Assets', 'icon': Icons.devices, 'color': Colors.orange, 'value': controller.dashboardData.value?.counts?.assets.toString() ?? "0"},
       ];
 
       if (controller.isLoading.value) {

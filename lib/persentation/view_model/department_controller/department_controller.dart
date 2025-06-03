@@ -1,6 +1,5 @@
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
-import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/data/service/deparment_service.dart';
 import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart' as department;

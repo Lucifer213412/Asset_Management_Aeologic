@@ -1,6 +1,5 @@
 
 import 'package:assest_managment/core/constants/string_constant.dart';
-import 'package:assest_managment/core/persistence/preferences.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/data/service/auth_service.dart';
@@ -88,10 +87,9 @@ class AuthController extends BaseController {
     try {
       final LoginResponse? response = await loginService.loginUser(email, password);
 
-      if (response != null && response.tokens?.access?.token != null) {
-         _preferences.setAccessToken(response.tokens!.access!.token!);
-         _preferences.setRefreshToken(response.tokens!.refresh!.token!);
-
+      if (response != null && response.data?.tokens?.access?.token != null) {
+         _preferences.setAccessToken(response.data?.tokens?.access?.token ?? "") ;
+         _preferences.setRefreshToken(response.data?.tokens?.access?.token ?? "");
         emailController.clear();
         passwordController.clear();
 

@@ -1,11 +1,35 @@
 class LoginResponse {
-  final User? user;
-  final Tokens? tokens;
+  final int? statusCode;
+  final String? message;
+  final LoginData? data;
 
-  LoginResponse({this.user, this.tokens});
+  LoginResponse({this.statusCode, this.message, this.data});
 
   factory LoginResponse.fromJson(Map<String, dynamic> json) {
     return LoginResponse(
+      statusCode: json['statusCode'],
+      message: json['message'],
+      data: json['data'] != null ? LoginData.fromJson(json['data']) : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'statusCode': statusCode,
+      'message': message,
+      'data': data?.toJson(),
+    };
+  }
+}
+
+class LoginData {
+  final User? user;
+  final Tokens? tokens;
+
+  LoginData({this.user, this.tokens});
+
+  factory LoginData.fromJson(Map<String, dynamic> json) {
+    return LoginData(
       user: json['user'] != null ? User.fromJson(json['user']) : null,
       tokens: json['tokens'] != null ? Tokens.fromJson(json['tokens']) : null,
     );
@@ -29,6 +53,8 @@ class User {
   final String? userRole;
   final String? status;
   final bool? isEmailVerified;
+  final bool? deleted;
+  final String? deletedAt;
   final String? createdAt;
   final String? updatedAt;
   final String? branchId;
@@ -45,6 +71,8 @@ class User {
     this.userRole,
     this.status,
     this.isEmailVerified,
+    this.deleted,
+    this.deletedAt,
     this.createdAt,
     this.updatedAt,
     this.branchId,
@@ -63,6 +91,8 @@ class User {
       userRole: json['userRole'],
       status: json['status'],
       isEmailVerified: json['isEmailVerified'],
+      deleted: json['deleted'],
+      deletedAt: json['deletedAt'],
       createdAt: json['createdAt'],
       updatedAt: json['updatedAt'],
       branchId: json['branchId'],
@@ -82,6 +112,8 @@ class User {
       'userRole': userRole,
       'status': status,
       'isEmailVerified': isEmailVerified,
+      'deleted': deleted,
+      'deletedAt': deletedAt,
       'createdAt': createdAt,
       'updatedAt': updatedAt,
       'branchId': branchId,

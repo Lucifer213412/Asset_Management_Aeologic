@@ -10,7 +10,7 @@ class DashboardService{
       try {
         final DataState<DashboardResponse> result = await appRepository.getDashboard();
 
-        if (result is DataSuccess && result.data != null) {
+        if ( result.data?.status == 200) {
           AppLogger.log("getDepartmentList successful.");
           return result.data!;
         } else if (result is DataFailed) {

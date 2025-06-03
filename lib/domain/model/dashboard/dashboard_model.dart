@@ -1,5 +1,5 @@
 class DashboardResponse {
-  final String? status;
+  final int? status;
   final String? message;
   final DashboardData? data;
 
@@ -11,24 +11,51 @@ class DashboardResponse {
 
   factory DashboardResponse.fromJson(Map<String, dynamic> json) {
     return DashboardResponse(
-      status: json['status'] as String?,
+      status: json['status'] as int?,
       message: json['message'] as String?,
       data: json['data'] != null
           ? DashboardData.fromJson(json['data'] as Map<String, dynamic>)
           : null,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'status': status,
+      'message': message,
+      'data': data?.toJson(),
+    };
+  }
 }
 
-
 class DashboardData {
+  final DashboardCounts? counts;
+
+  DashboardData({this.counts});
+
+  factory DashboardData.fromJson(Map<String, dynamic> json) {
+    return DashboardData(
+      counts: json['counts'] != null
+          ? DashboardCounts.fromJson(json['counts'] as Map<String, dynamic>)
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'counts': counts?.toJson(),
+    };
+  }
+}
+
+class DashboardCounts {
   final int? users;
   final int? organizations;
   final int? branches;
   final int? departments;
   final int? assets;
 
-  DashboardData({
+  DashboardCounts({
     this.users,
     this.organizations,
     this.branches,
@@ -36,8 +63,8 @@ class DashboardData {
     this.assets,
   });
 
-  factory DashboardData.fromJson(Map<String, dynamic> json) {
-    return DashboardData(
+  factory DashboardCounts.fromJson(Map<String, dynamic> json) {
+    return DashboardCounts(
       users: json['users'] as int?,
       organizations: json['organizations'] as int?,
       branches: json['branches'] as int?,
@@ -45,5 +72,14 @@ class DashboardData {
       assets: json['assets'] as int?,
     );
   }
-}
 
+  Map<String, dynamic> toJson() {
+    return {
+      'users': users,
+      'organizations': organizations,
+      'branches': branches,
+      'departments': departments,
+      'assets': assets,
+    };
+  }
+}

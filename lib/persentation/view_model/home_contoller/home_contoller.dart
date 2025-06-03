@@ -26,11 +26,11 @@ class HomeController extends BaseController {
       // Update observable list
       dashboardData.value = dashboardResponse.data;
         var response = [
-          ChartData(category: 'Organization', quantity: dashboardResponse.data?.organizations ?? 0 ),
-          ChartData(category: 'Branch', quantity: dashboardResponse.data?.branches ?? 0),
-          ChartData(category: 'Department', quantity: dashboardResponse.data?.departments ?? 0),
-          ChartData(category: 'User', quantity: dashboardResponse.data?.users ?? 0),
-          ChartData(category: 'Asset', quantity: dashboardResponse.data?.assets ?? 0),
+          ChartData(category: 'Organization', quantity: dashboardResponse.data?.counts?.organizations ?? 0 ),
+          ChartData(category: 'Branch', quantity: dashboardResponse.data?.counts?.branches ?? 0),
+          ChartData(category: 'Department', quantity: dashboardResponse.data?.counts?.departments ?? 0),
+          ChartData(category: 'User', quantity: dashboardResponse.data?.counts?.users ?? 0),
+          ChartData(category: 'Asset', quantity: dashboardResponse.data?.counts?.assets ?? 0),
 
         ];
 

@@ -1,7 +1,7 @@
 class ApiUrlsConstant {
   static String baseUrl =
       ///localServer
-      "http://ec2-3-93-185-33.compute-1.amazonaws.com:3000/api/v1";
+      "https://us-central1-asset-management-83e3b.cloudfunctions.net/ams_api/api/v1";
 
 
   static String logInUrl = "/auth/login";

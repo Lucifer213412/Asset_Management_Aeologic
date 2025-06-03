@@ -249,7 +249,7 @@ class DioClient {
   // Error handling helper
   void _handleError(dynamic e) {
     if (e is SocketException) {
-      throw SocketException("No Internet connection.");
+      throw const SocketException("No Internet connection.");
     } else if (e is FormatException) {
       throw const FormatException("Unable to process the data.");
     } else if (e is DioError) {
