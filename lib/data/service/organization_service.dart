@@ -29,16 +29,17 @@ class OrganizationService {
         showErrorSnackBar(
           message: result.error ?? AppString.defaultErrorMessage,
         );
-        return OrganizationResponse(data: []);
+        return OrganizationResponse(organizations: [ ]);
+
       }
     } catch (e) {
       AppLogger.logError("Unexpected error in getDepartmentList: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
-      return OrganizationResponse(message:AppString.defaultErrorMessage,data: [] );
+      return OrganizationResponse(message:AppString.defaultErrorMessage,organizations: [] );
     }
 
     // 🔧 This ensures the function always returns a List<UserListModel>
-    return OrganizationResponse(data: []);
+    return OrganizationResponse(organizations: []);
   }
 
 }

@@ -41,7 +41,7 @@ class OrganizationController extends BaseController {
       final OrganizationResponse organizationResponse = await organizationService.getOrganizationList();
 
       // Update observable list
-      organizationList.value = organizationResponse.data;
+      organizationList.value = organizationResponse.organizations;
 
       AppLogger.log("Fetched ${organizationList.length} users successfully.");
     } catch (e) {

@@ -151,7 +151,7 @@ class UserController extends BaseController {
       final OrganizationResponse organizationResponse = await organizationService.getOrganizationList();
 
       // Update observable list
-      organizationList.value = organizationResponse.data;
+      organizationList.value = organizationResponse.organizations;
 
       AppLogger.log("Fetched ${organizationList.length} users successfully.");
     } catch (e) {
@@ -291,21 +291,37 @@ class UserController extends BaseController {
   }
 
   //OrganizationByBranchId
+  // Future<void> fetchDepartmentByBranchId(String branchId) async {
+  //   showLoader();
+  //   try {
+  //     // final result = await appRepository.getDepartmentListByBranchID(branchId);
+  //     // if (result is DataSuccess) {
+  //     //   departmentListByBranchId.value = result.data;
+  //     //   AppLogger.log("Fetched ${departmentListByBranchId.length} departments for branch $branchId.");
+  //     // } else {
+  //     //   showErrorSnackBar(message: result.error.toString());
+  //     //   AppLogger.logError("Error: ${result.error}");
+  //     // }
+  //     final DepartmentResponseByBranchID departments = await userService.getDepartmentByBranchId(branchId);
+  //     departmentList.value = departments.data ?? [];
+  //
+  //     AppLogger.log("Fetched departments for branch $branchId.");
+  //   } catch (e) {
+  //     AppLogger.logError("Exception: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   } finally {
+  //     hideLoader();
+  //   }
+  // }
+
   Future<void> fetchDepartmentByBranchId(String branchId) async {
     showLoader();
     try {
-      // final result = await appRepository.getDepartmentListByBranchID(branchId);
-      // if (result is DataSuccess) {
-      //   departmentListByBranchId.value = result.data;
-      //   AppLogger.log("Fetched ${departmentListByBranchId.length} departments for branch $branchId.");
-      // } else {
-      //   showErrorSnackBar(message: result.error.toString());
-      //   AppLogger.logError("Error: ${result.error}");
-      // }
-      final DepartmentResponseByBranchID departments = await userService.getDepartmentByBranchId(branchId);
-      departmentList.value = departments.data ?? [];
+      final DepartmentResponseByBranchID response = await userService.getDepartmentByBranchId(branchId);
 
-      AppLogger.log("Fetched departments for branch $branchId.");
+      departmentList.value = response.data?.departments ?? [];
+
+      AppLogger.log("Fetched ${departmentList.length} departments for branch $branchId.");
     } catch (e) {
       AppLogger.logError("Exception: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
@@ -314,23 +330,45 @@ class UserController extends BaseController {
     }
   }
 
+
   //BranchByOrgId
+//   Future<void> fetchBranchByOrgId(String orgId) async {
+//     showLoader();
+//     try {
+//       final BranchResponseByOrgId branches = await userService.getBranchByOrgId(orgId);
+//       branchList.value = branches.data ?? [];
+//
+//       AppLogger.log("Fetched branches for org $orgId.");
+//     } catch (e) {
+//       AppLogger.logError("Exception: $e");
+//       showErrorSnackBar(message: AppString.defaultErrorMessage);
+//     } finally {
+//       hideLoader();
+//   }
+//
+//
+// }
   Future<void> fetchBranchByOrgId(String orgId) async {
     showLoader();
     try {
-      final BranchResponseByOrgId branches = await userService.getBranchByOrgId(orgId);
-      branchList.value = branches.data ?? [];
+      final BranchResponseByOrgId branchesResponse = await userService.getBranchByOrgId(orgId);
 
-      AppLogger.log("Fetched branches for org $orgId.");
+      if (branchesResponse.success == true && branchesResponse.data?.branches != null) {
+        branchList.value = branchesResponse.data!.branches!;
+        AppLogger.log("Fetched ${branchList.length} branches for org $orgId.");
+      } else {
+        AppLogger.log("No branches found for org $orgId.");
+        branchList.clear();
+      }
     } catch (e) {
-      AppLogger.logError("Exception: $e");
+      AppLogger.logError("Exception in fetchBranchByOrgId: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
+      branchList.clear();
     } finally {
       hideLoader();
+    }
   }
 
-
-}
   void populateFieldsForEdit(DummyUserModel user) {
     nameController.text = user.userName;
     emailController.text = user.email;

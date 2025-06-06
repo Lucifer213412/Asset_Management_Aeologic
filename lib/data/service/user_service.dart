@@ -145,34 +145,94 @@ class UserService {
     // 🔧 This ensures the function always returns a List<UserListModel>
     return [];
   }
+  // Future<DepartmentResponseByBranchID> getDepartmentByBranchId(String branchId) async {
+  //   try {
+  //     final DataState<DepartmentResponseByBranchID> result =
+  //     await appRepository.getDepartmentListByBranchID(branchId);
+  //
+  //     if (result is DataSuccess && result.data != null) {
+  //       AppLogger.log("Departments Fetched successful for branchId: $branchId.");
+  //       return result.data!;
+  //     } else if (result is DataFailed) {
+  //       AppLogger.logError("Departments Fetched failed: ${result.error ?? 'Unknown error'}");
+  //
+  //       showErrorSnackBar(
+  //         message: result.error ?? AppString.defaultErrorMessage,
+  //       );
+  //       return DepartmentResponseByBranchID(data: []);
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Unexpected error in getDepartmentByBranchId: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //     return DepartmentResponseByBranchID(message: AppString.defaultErrorMessage, data: []);
+  //   }
+  //
+  //   return DepartmentResponseByBranchID(data: []);
+  // }
   Future<DepartmentResponseByBranchID> getDepartmentByBranchId(String branchId) async {
     try {
       final DataState<DepartmentResponseByBranchID> result =
       await appRepository.getDepartmentListByBranchID(branchId);
 
       if (result is DataSuccess && result.data != null) {
-        AppLogger.log("Departments Fetched successful for branchId: $branchId.");
+        AppLogger.log("Departments fetched successfully for branchId: $branchId.");
         return result.data!;
       } else if (result is DataFailed) {
-        AppLogger.logError("Departments Fetched failed: ${result.error ?? 'Unknown error'}");
+        AppLogger.logError("Fetching departments failed: ${result.error ?? 'Unknown error'}");
 
         showErrorSnackBar(
           message: result.error ?? AppString.defaultErrorMessage,
         );
-        return DepartmentResponseByBranchID(data: []);
+        return DepartmentResponseByBranchID(
+          success: false,
+          message: result.error ?? AppString.defaultErrorMessage,
+          data: DepartmentDataWrapper(departments: [], pagination: null),
+        );
       }
     } catch (e) {
       AppLogger.logError("Unexpected error in getDepartmentByBranchId: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
-      return DepartmentResponseByBranchID(message: AppString.defaultErrorMessage, data: []);
+      return DepartmentResponseByBranchID(
+        success: false,
+        message: AppString.defaultErrorMessage,
+        data: DepartmentDataWrapper(departments: [], pagination: null),
+      );
     }
 
-    return DepartmentResponseByBranchID(data: []);
+    return DepartmentResponseByBranchID(
+      success: false,
+      message: AppString.defaultErrorMessage,
+      data: DepartmentDataWrapper(departments: [], pagination: null),
+    );
   }
 
+  // Future<BranchResponseByOrgId> getBranchByOrgId(String orgId) async {
+  //   try {
+  //
+  //     final DataState<BranchResponseByOrgId> result =
+  //     await appRepository.getBranchListByOrgID(orgId);
+  //
+  //     if (result is DataSuccess && result.data != null) {
+  //       AppLogger.log("getBranchByOrgId successful for orgId: $orgId.");
+  //       return result.data!;
+  //     } else if (result is DataFailed) {
+  //       AppLogger.logError("getBranchByOrgId failed: ${result.error ?? 'Unknown error'}");
+  //
+  //       showErrorSnackBar(
+  //         message: result.error ?? AppString.defaultErrorMessage,
+  //       );
+  //       return BranchResponseByOrgId(data: []);
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Unexpected error in getBranchByOrgId: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //     return BranchResponseByOrgId(message: AppString.defaultErrorMessage, data: []);
+  //   }
+  //
+  //   return BranchResponseByOrgId(data: []);
+  // }
   Future<BranchResponseByOrgId> getBranchByOrgId(String orgId) async {
     try {
-
       final DataState<BranchResponseByOrgId> result =
       await appRepository.getBranchListByOrgID(orgId);
 
@@ -185,16 +245,34 @@ class UserService {
         showErrorSnackBar(
           message: result.error ?? AppString.defaultErrorMessage,
         );
-        return BranchResponseByOrgId(data: []);
+        return BranchResponseByOrgId(
+          status: 400,
+          success: false,
+          message: result.error ?? AppString.defaultErrorMessage,
+          data: BranchDataWrapper(branches: [], pagination: PaginationBranch()),
+        );
       }
     } catch (e) {
       AppLogger.logError("Unexpected error in getBranchByOrgId: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
-      return BranchResponseByOrgId(message: AppString.defaultErrorMessage, data: []);
+      return BranchResponseByOrgId(
+        status: 500,
+        success: false,
+        message: AppString.defaultErrorMessage,
+        data: BranchDataWrapper(branches: [], pagination: PaginationBranch()),
+      );
     }
 
-    return BranchResponseByOrgId(data: []);
+    return BranchResponseByOrgId(
+      status: 500,
+      success: false,
+      message: AppString.defaultErrorMessage,
+      data: BranchDataWrapper(branches: [], pagination: PaginationBranch(
+
+      )),
+    );
   }
+
 
 
 }
