@@ -128,9 +128,7 @@ class ApiImpl extends ApiServices {
       }
     } on DioException catch (e) {
       AppLogger.log("loginUser error code ${e.response?.statusCode.toString()}");
-      return DataFailed(
-        error: getErrorFromException(e),
-      );
+      throw (getErrorFromException(e));
     }
   }
 
