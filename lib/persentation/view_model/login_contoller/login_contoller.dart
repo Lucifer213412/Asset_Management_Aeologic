@@ -95,7 +95,7 @@ class AuthController extends BaseController {
 
         Get.offAll(() => const HomeView());
       } else {
-        showErrorSnackBar(message: AppString.defaultErrorMessage);
+        showErrorSnackBar(message:response?.message ?? AppString.defaultErrorMessage );
 
         // If null or missing token, assume error already shown in service
         AppLogger.log("Login failed:  missing");
