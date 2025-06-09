@@ -1,3 +1,69 @@
+class UserListResponse {
+  final bool? success;
+  final String? message;
+  final UserListData? data;
+
+  UserListResponse({
+    this.success,
+    this.message,
+    this.data,
+  });
+
+  factory UserListResponse.fromJson(Map<String, dynamic> json) {
+    return UserListResponse(
+      success: json['success'] as bool?,
+      message: json['message'] as String?,
+      data: json['data'] != null ? UserListData.fromJson(json['data']) : null,
+    );
+  }
+}
+
+class UserListData {
+  final List<UserListModel>? users;
+  final UserPagination? pagination;
+
+  UserListData({
+    this.users,
+    this.pagination,
+  });
+
+  factory UserListData.fromJson(Map<String, dynamic> json) {
+    return UserListData(
+      users: (json['users'] as List?)?.map((x) => UserListModel.fromJson(x)).toList(),
+      pagination: json['pagination'] != null
+          ? UserPagination.fromJson(json['pagination'])
+          : null,
+    );
+  }
+}
+
+class UserPagination {
+  final int? totalData;
+  final int? page;
+  final int? limit;
+  final int? totalPages;
+  final String? mode;
+
+  UserPagination({
+    this.totalData,
+    this.page,
+    this.limit,
+    this.totalPages,
+    this.mode,
+  });
+
+  factory UserPagination.fromJson(Map<String, dynamic> json) {
+    return UserPagination(
+      totalData: json['totalData'] as int?,
+      page: json['page'] as int?,
+      limit: json['limit'] as int?,
+      totalPages: json['totalPages'] as int?,
+      mode: json['mode'] as String?,
+    );
+  }
+}
+
+// Keep this as it is (existing model):
 class UserListModel {
   final String id;
   final String email;
@@ -52,22 +118,6 @@ class UserListModel {
           : null,
     );
   }
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'email': email,
-    'userName': userName,
-    'phone': phone,
-    'image': image,
-    'status': status,
-    'userRole': userRole,
-    'isEmailVerified': isEmailVerified,
-    'createdAt': createdAt.toIso8601String(),
-    'updatedAt': updatedAt.toIso8601String(),
-    'company': company?.toJson(),
-    'branch': branch?.toJson(),
-    'department': department?.toJson(),
-  };
 }
 
 class Company {
@@ -85,11 +135,6 @@ class Company {
       organizationName: json['organizationName'] as String,
     );
   }
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'organizationName': organizationName,
-  };
 }
 
 class UserBranch {
@@ -107,11 +152,6 @@ class UserBranch {
       branchName: json['branchName'] as String,
     );
   }
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'branchName': branchName,
-  };
 }
 
 class UserDepartment {
@@ -129,9 +169,4 @@ class UserDepartment {
       departmentName: json['departmentName'] as String,
     );
   }
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'departmentName': departmentName,
-  };
 }

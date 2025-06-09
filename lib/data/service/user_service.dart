@@ -123,11 +123,12 @@ class UserService {
   // }
   Future<List<UserListModel>> getUserList() async {
     try {
-      final DataState<List<UserListModel>> result = await appRepository.getUserList();
+      final DataState<UserListResponse> result = await appRepository.getUserList();
 
       if (result is DataSuccess && result.data != null) {
-        AppLogger.log("getUserList successful.");
-        return result.data!;
+        final users = result.data?.data?.users ?? [];
+        AppLogger.log("getUserList successful. Users count: ${users.length}");
+        return users;
       } else if (result is DataFailed) {
         AppLogger.logError("getUserList failed: ${result.error ?? 'Unknown error'}");
 
@@ -142,9 +143,9 @@ class UserService {
       return [];
     }
 
-    // 🔧 This ensures the function always returns a List<UserListModel>
     return [];
   }
+
   // Future<DepartmentResponseByBranchID> getDepartmentByBranchId(String branchId) async {
   //   try {
   //     final DataState<DepartmentResponseByBranchID> result =

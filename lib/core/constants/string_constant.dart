@@ -68,6 +68,8 @@ class AppString {
   static const String selectUserType = 'Select User Type';
   static const String pleaseSelectUserType = 'Please select user type';
 
+  //noUser
+  static const String noUsers = 'No User available';
 
   ///globalModule
   static const String selectAll = 'Select All';

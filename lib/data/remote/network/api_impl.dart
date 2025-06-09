@@ -166,27 +166,63 @@ class ApiImpl extends ApiServices {
     }
   }
   @override
-  Future<DataState<List<UserListModel>>> getUserList() async {
+  // Future<DataState<UserListResponse>> getUserList() async {
+  //   String accessToken = SharedPreference.accessToken();
+  //   AppLogger.log(accessToken);
+  //   try {
+  //     final response = await dioClient.get(
+  //       ApiUrlsConstant.getCreateUserUrl,
+  //       // options: Options(headers: {
+  //       //   'Content-Type': 'application/json',
+  //       //   'Authorization': "Bearer $accessToken",
+  //       // }
+  //      // ),
+  //     );
+  //
+  //     if (response.statusCode == 200 ) {
+  //             AppLogger.log("getUser response: ${response.data}");
+  //
+  //             List<UserListModel> users = (response.data as List)
+  //                 .map((e) => UserListModel.fromJson(e as Map<String, dynamic>))
+  //                 .toList();
+  //
+  //             return DataSuccess();
+  //     } else {
+  //       AppLogger.logError("Get User Error: ${response.statusCode} ${response.statusMessage}");
+  //       return DataFailed(
+  //         error: response.data['message'] ?? AppString.defaultErrorMessage,
+  //         errorCode: response.statusCode,
+  //       );
+  //     }
+  //   } on DioException catch (e) {
+  //     // final error = getErrorFromException(e);
+  //     // AppLogger.logError("Dio Exception in createUser: $error");
+  //     // return DataFailed(error: error, errorCode: e.response?.statusCode);
+  //     AppLogger.log("get User error code ${e.response?.statusCode.toString()}");
+  //     throw (getErrorFromException(e));
+  //   }
+  // }
+
+  Future<DataState<UserListResponse>> getUserList() async {
     String accessToken = SharedPreference.accessToken();
     AppLogger.log(accessToken);
+
     try {
       final response = await dioClient.get(
         ApiUrlsConstant.getCreateUserUrl,
-        // options: Options(headers: {
-        //   'Content-Type': 'application/json',
-        //   'Authorization': "Bearer $accessToken",
-        // }
-       // ),
+        options: Options(headers: {
+          'Content-Type': 'application/json',
+          'Authorization': "Bearer $accessToken",
+        }),
       );
 
-      if (response.statusCode == 200 ) {
-              AppLogger.log("getUser response: ${response.data}");
+      if (response.statusCode == 200) {
+        AppLogger.log("getUser response: ${response.data}");
 
-              List<UserListModel> users = (response.data as List)
-                  .map((e) => UserListModel.fromJson(e as Map<String, dynamic>))
-                  .toList();
+        // Parse full response object
+        final userListResponse = UserListResponse.fromJson(response.data);
 
-              return DataSuccess(users);
+        return DataSuccess(userListResponse);
       } else {
         AppLogger.logError("Get User Error: ${response.statusCode} ${response.statusMessage}");
         return DataFailed(
@@ -195,14 +231,16 @@ class ApiImpl extends ApiServices {
         );
       }
     } on DioException catch (e) {
-      // final error = getErrorFromException(e);
-      // AppLogger.logError("Dio Exception in createUser: $error");
-      // return DataFailed(error: error, errorCode: e.response?.statusCode);
-      AppLogger.log("get User error code ${e.response?.statusCode.toString()}");
-      throw (getErrorFromException(e));
+      AppLogger.log("getUser Dio error code: ${e.response?.statusCode}");
+      return DataFailed(
+        error: getErrorFromException(e),
+        errorCode: e.response?.statusCode,
+      );
     }
   }
- // @override
+
+
+  // @override
   // Future<DataState<List<UserListModel>>> getUserList() async {
   //   String accessToken = SharedPreference.accessToken();
   //

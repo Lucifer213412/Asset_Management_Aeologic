@@ -20,7 +20,7 @@ class AppRepository {
           String userEmailId, String password, ) =>
       _apiImpl.loginUser(userEmailId, password);
   Future<DataState<CreateUserResponse>> createUser(CreateUserRequest data) => _apiImpl.createUser(data);
-  Future<DataState<List<UserListModel>>> getUserList() => _apiImpl.getUserList();
+  Future<DataState<UserListResponse>> getUserList() => _apiImpl.getUserList();
   Future<DataState<BranchResponse>> getBranchList() => _apiImpl.getBranchList();
   Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId) => _apiImpl.getBranchListByOrgID(orgId);
   Future<DataState<DepartmentResponse>> getDepartmentList() => _apiImpl.getDepartmentList();

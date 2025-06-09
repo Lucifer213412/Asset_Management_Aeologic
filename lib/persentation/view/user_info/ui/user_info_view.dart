@@ -24,7 +24,7 @@ class UserInfoView extends GetView<UserController> {
         }
 
         if (controller.userList.isEmpty) {
-          return  const Center(child: Text(AppString.noOrganization));
+          return  const Center(child: Text(AppString.noUsers));
         }
           return SlidableAutoCloseBehavior(
             child: ListView.separated(
