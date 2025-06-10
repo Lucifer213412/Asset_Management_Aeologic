@@ -62,7 +62,7 @@ class AuthService {
         // showErrorSnackBar(
         //   message: result.error ?? AppString.defaultErrorMessage,
         // );
-        return LoginResponse();
+        return LoginResponse(message: result.error);
       }
     } catch (e) {
       AppLogger.logError("Unexpected error in login: $e");

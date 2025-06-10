@@ -67,6 +67,14 @@ class ApiImpl extends ApiServices {
   ));
 
   String getErrorFromException(DioException e) {
+    // If response exists and contains a message, prefer that
+    final serverMessage = e.response?.data?['message'];
+    final statusCode = e.response?.statusCode ?? 0;
+
+    if (serverMessage != null && statusCode < 500) {
+      return serverMessage.toString(); // Prefer API-provided message
+    }
+
     if (e.type == DioExceptionType.receiveTimeout ||
         e.type == DioExceptionType.connectionTimeout ||
         e.type == DioExceptionType.sendTimeout) {
@@ -74,42 +82,38 @@ class ApiImpl extends ApiServices {
     } else if (e.type == DioExceptionType.cancel) {
       return AppString.cancelRequest;
     } else if (e.type == DioExceptionType.badResponse) {
-      int statusCode = (e).response?.statusCode ?? 0;
-      if (statusCode == 400) {
-        return AppString.badRequest;
-      } else if (statusCode == 401) {
-        return AppString.unauthorized;
-      } else if (statusCode == 403) {
-        return AppString.forbidden;
-      } else if (statusCode == 404) {
-        return AppString.notFound;
-      }
-      else if (statusCode == 409) {
-        return "All ready exist";
-      }
-      else if (statusCode == 500) {
-        return AppString.internalServerError;
-      } else if (statusCode == 502) {
-        return AppString.badGateAway;
-      } else if (statusCode == 429) {
-        return AppString.soManyBadRequest;
-      } else if (statusCode == 426) {
-        return AppString.soManyBadRequest;
-      } else if (statusCode == 503) {
-        return AppString.soManyBadRequest;
-      } else {
-        return AppString.defaultErrorMessage;
+      // Static fallback messages for 5xx and others
+      switch (statusCode) {
+        case 400:
+          return AppString.badRequest;
+        case 401:
+          return AppString.unauthorized;
+        case 403:
+          return AppString.forbidden;
+        case 404:
+          return AppString.notFound;
+        case 409:
+          return "Already exists";
+        case 500:
+          return AppString.internalServerError;
+        case 502:
+        case 503:
+        case 429:
+        case 426:
+          return AppString.soManyBadRequest;
+        default:
+          return AppString.defaultErrorMessage;
       }
     } else if (e.type == DioExceptionType.unknown ||
         e.type == DioExceptionType.connectionError) {
-      if (e.message?.contains("SocketException") ?? true) {
-        return AppString.unexpectedErrorOccurred;
-      } else {
+      if (e.message?.contains("SocketException") ?? false) {
         return AppString.noInternet;
+      } else {
+        return AppString.unexpectedErrorOccurred;
       }
-    } else {
-      return AppString.defaultErrorMessage;
     }
+
+    return AppString.defaultErrorMessage;
   }
 
   @override
@@ -121,7 +125,7 @@ class ApiImpl extends ApiServices {
         'password': password,
       });
 
-      var response = await dio.post(
+      var response = await dioClient.post(
         ApiUrlsConstant.logInUrl,
         options: Options(headers: <String, String>{
           'Content-type': 'application/json',

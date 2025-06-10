@@ -153,6 +153,7 @@ class OrganizationView extends GetView<OrganizationController> {
                     ? controller.updateOrganization(
                    int.parse( org!.id), nameController.text.trim())
                     : controller.addOrganization(nameController.text.trim());
+                nameController.clear();
                 Get.back();
               }
             },

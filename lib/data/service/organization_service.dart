@@ -2,6 +2,7 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
+import 'package:assest_managment/domain/model/organization/create_organization_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
@@ -40,6 +41,27 @@ class OrganizationService {
 
     // 🔧 This ensures the function always returns a List<UserListModel>
     return OrganizationResponse(organizations: []);
+  }
+
+  Future<CreateOrganizationResponse> createOrganization(String organizationName) async {
+    try {
+      final DataState<CreateOrganizationResponse> result = await appRepository.createOrganization(organizationName);
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("createOrganization successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("createOrganization failed: ${result.error ?? 'Unknown error'}");
+
+        // Show user-facing error based on known error types
+        return CreateOrganizationResponse(message: result.error ?? AppString.defaultErrorMessage);
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in createOrganization: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+      return CreateOrganizationResponse(message: e.toString());
+    }
+    return CreateOrganizationResponse();
   }
 
 }

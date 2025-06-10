@@ -35,6 +35,7 @@ class DioClient {
       headers: {
         'Content-Type': 'application/json',
       },
+      receiveDataWhenStatusError: true, validateStatus: (status) => true,
     );
 
     // Add custom interceptors
