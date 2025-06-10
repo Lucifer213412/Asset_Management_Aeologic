@@ -96,25 +96,25 @@ class DepartmentFilterSheet extends StatelessWidget {
 
             SizedBox(height: Dimensions.px20.h),
 
-            DropdownButtonFormField<int>(
-              value: selectedOrg.value,
-              decoration: const InputDecoration(
-                labelText: AppString.selectOrganization,
-                border: OutlineInputBorder(),
-              ),
-              items: orgController.dummyOrganizationList.map((org) {
-                return DropdownMenuItem(
-                  value: org.id,
-                  child: Text(org.name),
-                );
-              }).toList(),
-              onChanged: (val) async {
-                selectedOrg.value = val;
-                selectedBranch.value = null;
-                branchController.selectedOrgId.value = val as String?;
-                await branchController.fetchBranches(useFilters: true);
-              },
-            ),
+            // DropdownButtonFormField<String>(
+            //   value: selectedOrg.value,
+            //   decoration: const InputDecoration(
+            //     labelText: AppString.selectOrganization,
+            //     border: OutlineInputBorder(),
+            //   ),
+            //   items: orgController.organizationList.map((org) {
+            //     return DropdownMenuItem(
+            //       value: org.id,
+            //       child: Text(org.name),
+            //     );
+            //   }).toList(),
+            //   onChanged: (val) async {
+            //     selectedOrg.value = val;
+            //     selectedBranch.value = null;
+            //     branchController.selectedOrgId.value = val as String?;
+            //     await branchController.getBranchListByOrgID(branchController.selectedOrgId.value ?? '');
+            //   },
+            // ),
 
             SizedBox(height: Dimensions.px16.h),
 

@@ -169,7 +169,7 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
       if (orgController.organizationList.isNotEmpty) {
         selectedOrg.value = orgController.organizationList.first.id;
         branchController.selectedOrgId.value = selectedOrg.value;
-        await branchController.getAllBranches();
+        await branchController.getBranchListByOrgID(  branchController.selectedOrgId.value ?? "");
     }
     }
   }
@@ -216,7 +216,7 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
                     selectedOrg.value = val;
                     selectedBranch.value = null;
                     branchController.selectedOrgId.value = val;
-                    await branchController.getAllBranches();
+                    await branchController.getBranchListByOrgID(  branchController.selectedOrgId.value ?? '');
                   },
                 );
               }),
@@ -227,7 +227,7 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
                 if (branchController.isLoading.value && orgController.organizationList.isNotEmpty) {
                   return  Center(child: Helper.platformProgressWidget());
                 }
-                if (branchController.branchList.isEmpty && orgController.organizationList.isNotEmpty && selectedOrg.value != null) {
+                if (branchController.branchListByOrgId.isEmpty && orgController.organizationList.isNotEmpty && selectedOrg.value != null) {
                   return const Text(
                     AppString.noBranches,
                     style: TextStyle(color: Colors.red),
@@ -238,7 +238,7 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
                   decoration: const InputDecoration(
                     labelText: AppString.selectBranch,
                   ),
-                  items: branchController.branchList.map((branch) {
+                  items: branchController.branchListByOrgId.map((branch) {
                     return DropdownMenuItem<String>(
                       value: branch.id.toString(),
                       child: Text(branch.branchName ?? ''),

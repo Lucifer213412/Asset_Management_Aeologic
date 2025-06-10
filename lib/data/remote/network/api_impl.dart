@@ -83,7 +83,11 @@ class ApiImpl extends ApiServices {
         return AppString.forbidden;
       } else if (statusCode == 404) {
         return AppString.notFound;
-      } else if (statusCode == 500) {
+      }
+      else if (statusCode == 409) {
+        return "All ready exist";
+      }
+      else if (statusCode == 500) {
         return AppString.internalServerError;
       } else if (statusCode == 502) {
         return AppString.badGateAway;

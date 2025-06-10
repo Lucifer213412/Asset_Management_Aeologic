@@ -1,6 +1,8 @@
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
+import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/service/branch_service.dart';
+import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/branch/branch_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
@@ -134,6 +136,7 @@ class BranchController extends BaseController {
   final BranchService branchService = BranchService();
   var dummyBranchList = <DummyBranch>[].obs;
   var branchList = <Branch>[].obs;
+  var branchListByOrgId = <BranchByOrg>[].obs;
 
   //var isLoading = false.obs;
   var selectedIds = <int>{}.obs;
@@ -307,4 +310,23 @@ class BranchController extends BaseController {
   void toggleSelectAll(bool selected) {
     selected ? selectedIds.addAll(filteredBranches.map((e) => e.id)) : selectedIds.clear();
   }
+
+  Future<void> getBranchListByOrgID(String orgId) async {
+    showLoader();
+    try {
+      // Fetch user list from the service
+      final BranchResponseByOrgId branchResponse = await branchService.getBranchListByOrgID(orgId);
+
+      // Update observable list
+      branchListByOrgId.value = branchResponse.data?.branches ?? [];
+
+      AppLogger.log("Fetched ${branchListByOrgId.length} branches successfully.");
+    } catch (e) {
+      AppLogger.logError("Error fetching users: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    } finally {
+      hideLoader();
+    }
+  }
+
 }

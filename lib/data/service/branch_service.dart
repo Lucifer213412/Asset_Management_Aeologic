@@ -2,6 +2,7 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
+import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/branch/branch_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
@@ -62,6 +63,30 @@ class BranchService {
     }
 
     return BranchResponse();
+  }
+
+  Future<BranchResponseByOrgId> getBranchListByOrgID(String orgId) async {
+    try {
+      final DataState<BranchResponseByOrgId> result = await appRepository.getBranchListByOrgID(orgId);
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("getBranchList successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("getBranchList failed: ${result.error ?? 'Unknown error'}");
+
+        showErrorSnackBar(
+          message: result.error ?? AppString.defaultErrorMessage,
+        );
+        return BranchResponseByOrgId( );
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in getBranchList: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+      return BranchResponseByOrgId(message:e.toString(), );
+    }
+
+    return BranchResponseByOrgId();
   }
 
 }

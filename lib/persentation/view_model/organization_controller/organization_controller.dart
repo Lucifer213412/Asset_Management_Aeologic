@@ -60,7 +60,7 @@ class OrganizationController extends BaseController {
   }
 
   void updateOrganization(int id, String newName) {
-    final index = dummyOrganizationList.indexWhere((org) => org.id == id.toString());
+    final index = dummyOrganizationList.indexWhere((org) => org.id == id);
     if (index != -1) {
       dummyOrganizationList[index] = DummyOrganization(id: id, name: newName);
     }
