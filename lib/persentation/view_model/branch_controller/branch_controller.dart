@@ -141,7 +141,7 @@ class BranchController extends BaseController {
   // Filters
   Rxn<DateTime> startDate = Rxn<DateTime>();
   Rxn<DateTime> endDate = Rxn<DateTime>();
-  Rxn<int> selectedOrgId = Rxn<int>();
+  Rxn<String> selectedOrgId = Rxn<String>();
 
   @override
   void onInit() {
@@ -156,7 +156,7 @@ class BranchController extends BaseController {
     final response = await BranchService.fetchBranches(
       startDate: useFilters ? startDate.value : null,
       endDate: useFilters ? endDate.value : null,
-      organizationId: useFilters ? selectedOrgId.value : null,
+      organizationId: useFilters ? int.parse(selectedOrgId.value ?? '') : null,
     );
 
     dummyBranchList.assignAll(response);
@@ -170,9 +170,9 @@ class BranchController extends BaseController {
       final BranchResponse branchResponse = await branchService.getBranchesList();
 
       // Update observable list
-      branchList.value = branchResponse.data;
+      branchList.value = branchResponse.data?.branches ?? [];
 
-      AppLogger.log("Fetched ${branchList.length} users successfully.");
+      AppLogger.log("Fetched ${branchList.length} branches successfully.");
     } catch (e) {
       AppLogger.logError("Error fetching users: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
@@ -202,7 +202,7 @@ class BranchController extends BaseController {
     }).toList();
   }
 
-  void addBranch(String name, String location, int orgId) async {
+  void addBranch(String name, String location, String orgId) async {
     isLoading.value = true;
     final id = DateTime.now().millisecondsSinceEpoch;
     final now = DateTime.now();
@@ -210,7 +210,7 @@ class BranchController extends BaseController {
       id: id,
       name: name,
       location: location,
-      organizationId: orgId,
+      organizationId: int.parse(orgId),
       createdAt: now,
       updatedAt: now,
     );

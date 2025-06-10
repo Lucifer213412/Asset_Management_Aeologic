@@ -18,7 +18,7 @@ void showBranchFilterBottomSheet() async {
 
   DateTime? tempStart = branchController.startDate.value;
   DateTime? tempEnd = branchController.endDate.value;
-  int? tempOrg = branchController.selectedOrgId.value;
+  String? tempOrg = branchController.selectedOrgId.value;
 
   Get.bottomSheet(
     StatefulBuilder(
@@ -115,14 +115,14 @@ void showBranchFilterBottomSheet() async {
 
                   SizedBox(height: Dimensions.px20.h),
                   DropdownButtonFormField<int>(
-                    value: tempOrg,
+                    value: int.parse(tempOrg ?? '0'),
                     items: orgController.dummyOrganizationList
                         .map((org) => DropdownMenuItem(
                       value: org.id,
                       child: Text(org.name),
                     ))
                         .toList(),
-                    onChanged: (val) => setState(() => tempOrg = val),
+                    onChanged: (val) => setState(() => tempOrg = val as String?),
                     decoration: InputDecoration(
                       labelText: AppString.selectOrganization,
                       filled: true,

@@ -45,24 +45,23 @@ class BranchService {
       final DataState<BranchResponse> result = await appRepository.getBranchList();
 
       if (result is DataSuccess && result.data != null) {
-        AppLogger.log("getDepartmentList successful.");
+        AppLogger.log("getBranchList successful.");
         return result.data!;
       } else if (result is DataFailed) {
-        AppLogger.logError("getDepartmentList failed: ${result.error ?? 'Unknown error'}");
+        AppLogger.logError("getBranchList failed: ${result.error ?? 'Unknown error'}");
 
         showErrorSnackBar(
           message: result.error ?? AppString.defaultErrorMessage,
         );
-        return BranchResponse(data: []);
+        return BranchResponse( );
       }
     } catch (e) {
-      AppLogger.logError("Unexpected error in getDepartmentList: $e");
+      AppLogger.logError("Unexpected error in getBranchList: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
-      return BranchResponse(message:AppString.defaultErrorMessage,data: [] );
+      return BranchResponse(message:e.toString(), );
     }
 
-    // 🔧 This ensures the function always returns a List<UserListModel>
-    return BranchResponse(data: []);
+    return BranchResponse();
   }
 
 }

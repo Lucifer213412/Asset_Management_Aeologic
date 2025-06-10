@@ -42,16 +42,16 @@ class DepartmentService {
         showErrorSnackBar(
           message: result.error ?? AppString.defaultErrorMessage,
         );
-        return DepartmentResponse(data: []);
+        return DepartmentResponse();
       }
     } catch (e) {
       AppLogger.logError("Unexpected error in getDepartmentList: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
-      return DepartmentResponse(message:AppString.defaultErrorMessage,data: [] );
+      return DepartmentResponse(message:e.toString() );
     }
 
     // 🔧 This ensures the function always returns a List<UserListModel>
-    return DepartmentResponse(data: []);
+    return DepartmentResponse();
   }
 
 

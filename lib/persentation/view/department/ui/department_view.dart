@@ -23,12 +23,12 @@ class DepartmentView extends GetView<DepartmentController> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppString.departments),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.filter_alt_outlined),
-            onPressed: showDepartmentFilterBottomSheet,
-          ),
-        ],
+        // actions: [
+        //   IconButton(
+        //     icon: const Icon(Icons.filter_alt_outlined),
+        //     onPressed: showDepartmentFilterBottomSheet,
+        //   ),
+        // ],
       ),
       drawer: const AppDrawer(),
       body: Obx(() {
@@ -43,7 +43,7 @@ class DepartmentView extends GetView<DepartmentController> {
           child: ListView.builder(
             itemCount: controller.departmentList.length,
             itemBuilder: (context, index) {
-              final dummyDept = controller.dummyDepartmentList[index];
+           //   final dummyDept = controller.dummyDepartmentList[index];
               final dept = controller.departmentList[index];
 
               return Padding(
@@ -54,7 +54,7 @@ class DepartmentView extends GetView<DepartmentController> {
                     motion: const ScrollMotion(),
                     children: [
                       SlidableAction(
-                        onPressed: (_) => showDepartmentFormDialog(isEdit: true, department: dummyDept),
+                        onPressed: (_) => showDepartmentFormDialog(isEdit: true, department: dept),
                         backgroundColor: Colors.blue.shade100,
                         foregroundColor: Colors.blue.shade800,
                         icon: Icons.edit,
@@ -63,8 +63,8 @@ class DepartmentView extends GetView<DepartmentController> {
                       SlidableAction(
                         onPressed: (_) => DialogsBox.showDeleteSelectedDialog(
                           context: context,
-                          name: dummyDept.name,
-                          onConfirm: () => controller.deleteDepartment(dummyDept.id),
+                          name: dept.departmentName ?? '',
+                          onConfirm: () => controller.deleteDepartment(int.parse(dept.id ?? '')),
                           onCancel: () => controller.selectedIds.clear(),
                           title: AppString.department,
                           subtitle: '',
@@ -90,8 +90,8 @@ class DepartmentView extends GetView<DepartmentController> {
                           ),
                         ),
                       ),
-                      title: Text(dept.departmentName, style: Theme.of(context).textTheme.titleMedium),
-                      subtitle: Text('${AppString.branchId} ${dept.branch.branchName}', style: Theme.of(context).textTheme.bodySmall),
+                      title: Text(dept.departmentName ?? '', style: Theme.of(context).textTheme.titleMedium),
+                      subtitle: Text('${AppString.branchId} ${dept.branch?.branchName ?? ''}', style: Theme.of(context).textTheme.bodySmall),
                     ),
                   ),
                 ),
@@ -111,7 +111,7 @@ class DepartmentView extends GetView<DepartmentController> {
     Get.bottomSheet(const DepartmentFilterSheet(), isScrollControlled: true);
   }
 
-  void showDepartmentFormDialog({bool isEdit = false, Department? department}) {
+  void showDepartmentFormDialog({bool isEdit = false, DepartmentData? department}) {
     Get.dialog(
       DepartmentFormDialog(isEdit: isEdit, department: department),
       barrierDismissible: false,

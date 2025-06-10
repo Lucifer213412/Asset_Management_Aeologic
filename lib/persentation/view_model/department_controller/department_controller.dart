@@ -36,7 +36,7 @@ class DepartmentController extends BaseController {
     super.onInit();
   }
   Future<void> fetchDepartments({bool useFilters = false}) async {
-    isLoading.value = true;
+   // isLoading.value = true;
     final response = await DepartmentService.fetchDepartment(
      // startDate: useFilters ? startDate.value : null,
      // endDate: useFilters ? endDate.value : null,
@@ -44,7 +44,7 @@ class DepartmentController extends BaseController {
       branchId: useFilters ? selectedBranchId.value : null,
     );
     dummyDepartmentList.assignAll(response);
-    isLoading.value = false;
+  //  isLoading.value = false;
   }
   Future<void> fetchDepartment() async {
     showLoader();
@@ -53,7 +53,7 @@ class DepartmentController extends BaseController {
       final DepartmentResponse department = await departmentService.getDepartmentList();
 
       // Update observable list
-      departmentList.value = department.data;
+      departmentList.value = department.data?.departments ?? [];
 
       AppLogger.log("Fetched ${departmentList.length} users successfully.");
     } catch (e) {

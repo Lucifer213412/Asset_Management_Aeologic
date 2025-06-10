@@ -111,7 +111,7 @@ class DepartmentFilterSheet extends StatelessWidget {
               onChanged: (val) async {
                 selectedOrg.value = val;
                 selectedBranch.value = null;
-                branchController.selectedOrgId.value = val;
+                branchController.selectedOrgId.value = val as String?;
                 await branchController.fetchBranches(useFilters: true);
               },
             ),

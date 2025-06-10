@@ -9,17 +9,17 @@ import 'package:assest_managment/persentation/view_model/organization_controller
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-void showCreateBranchDialog({bool isEdit = false, DummyBranch? branch}) async {
+void showCreateBranchDialog({bool isEdit = false, Branch? branch}) async {
   final branchController = Get.put(BranchController());
   final orgController = Get.put(OrganizationController());
 
-  final nameCtrl = TextEditingController(text: branch?.name ?? '');
-  final locCtrl = TextEditingController(text: branch?.location ?? '');
-  final selectedOrg = RxnInt(branch?.organizationId);
+  final nameCtrl = TextEditingController(text: branch?.branchName ?? '');
+  final locCtrl = TextEditingController(text: branch?.branchLocation ?? '');
+  final selectedOrg = RxnString(branch?.company?.id ?? '');
   final formKey = GlobalKey<FormState>();
 
-  if (!isEdit && orgController.dummyOrganizationList.isEmpty) {
-    await orgController.fetchData();
+  if (!isEdit && orgController.organizationList.isEmpty) {
+    await orgController.getAllOrganizations();
   }
 
   Get.dialog(
@@ -45,22 +45,25 @@ void showCreateBranchDialog({bool isEdit = false, DummyBranch? branch}) async {
               ),
               const SizedBox(height: 10),
               if (!isEdit)
-                Obx(() => DropdownButtonFormField<int>(
-                  value: selectedOrg.value,
-                  items: orgController.dummyOrganizationList
-                      .map((org) => DropdownMenuItem(
-                      value: org.id, child: Text(org.name)))
+                Obx(() => DropdownButtonFormField<String>(
+                  value: selectedOrg.value!.isEmpty ? null : selectedOrg.value,
+                  items: orgController.organizationList
+                      .map((org) => DropdownMenuItem<String>(
+                    value: org.id,
+                    child: Text(org.organizationName),
+                  ))
                       .toList(),
-                  onChanged: (val) => selectedOrg.value = val,
-                  decoration:  InputDecoration(
+                  onChanged: (val) => selectedOrg.value = val ?? '',
+                  decoration: InputDecoration(
                     labelText: AppString.selectOrganization,
                     fillColor: Colors.blue.shade50,
                     filled: true,
                     border: const OutlineInputBorder(),
                   ),
                   validator: (value) =>
-                  value == null ? AppString.pleaseSelectOrganization : null,
+                  value == null || value.isEmpty ? AppString.pleaseSelectOrganization : null,
                 )),
+
             ],
           ),
         ),
@@ -75,10 +78,10 @@ void showCreateBranchDialog({bool isEdit = false, DummyBranch? branch}) async {
             if (formKey.currentState!.validate()) {
               if (isEdit) {
                 branchController.editBranch(
-                    branch!.id, nameCtrl.text.trim(), locCtrl.text.trim());
+                    int.parse(branch?.company?.id ?? ''), nameCtrl.text.trim(), locCtrl.text.trim());
               } else {
                 branchController.addBranch(
-                    nameCtrl.text.trim(), locCtrl.text.trim(), selectedOrg.value!);
+                    nameCtrl.text.trim(), locCtrl.text.trim(), selectedOrg.value.toString());
               }
               Get.back();
             }

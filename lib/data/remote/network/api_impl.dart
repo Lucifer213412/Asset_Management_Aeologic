@@ -225,7 +225,7 @@ class ApiImpl extends ApiServices {
 
     try {
       final response = await dioClient.get(
-        ApiUrlsConstant.getCreateUserUrl,
+        "${ApiUrlsConstant.getCreateUserUrl}/?page=1&limit=10",
         options: Options(headers: {
           'Content-Type': 'application/json',
           'Authorization': "Bearer $accessToken",

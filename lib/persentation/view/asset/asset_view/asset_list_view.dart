@@ -21,7 +21,7 @@ class AssetView extends GetView<AssetController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppString.lcAssets),
+        title: const Text(AppString.ucAssets),
         centerTitle: true,
       ),
       drawer: const AppDrawer(),

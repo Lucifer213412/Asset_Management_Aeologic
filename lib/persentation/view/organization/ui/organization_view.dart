@@ -39,19 +39,19 @@ class OrganizationView extends GetView<OrganizationController> {
             padding:  EdgeInsets.all(Dimensions.px12.r),
             itemCount: controller.organizationList.length,
             itemBuilder: (_, index) {
-              final dummyOrg = controller.dummyOrganizationList[index];
+             // final dummyOrg = controller.dummyOrganizationList[index];
               final org = controller.organizationList[index];
               return Padding(
                 padding:  EdgeInsets.symmetric(vertical: Dimensions.px6.w),
                 child: Slidable(
-                  key: ValueKey(dummyOrg.id),
+                  key: ValueKey(org.id),
                   endActionPane: ActionPane(
                     motion: const DrawerMotion(),
                     extentRatio: 0.45,
                     children: [
                       SlidableAction(
                         onPressed: (_) => showCreateOrganizationDialog(
-                            context: context, isEdit: true, org: dummyOrg),
+                            context: context, isEdit: true, org: org),
                         backgroundColor: Colors.blue.shade100,
                         foregroundColor: Colors.blue.shade800,
                         icon: Icons.edit,
@@ -61,10 +61,10 @@ class OrganizationView extends GetView<OrganizationController> {
                         onPressed: (_) {
                           DialogsBox.showDeleteSelectedDialog(
                             context: context,
-                            name: dummyOrg.name,
+                            name: org.organizationName,
                             onConfirm: () {
                               Get.back();
-                              controller.deleteOrganizationById(dummyOrg.id);
+                              controller.deleteOrganizationById(1);
                             },
                             onCancel: () {
                               controller.selectedIds.clear();
@@ -119,8 +119,8 @@ class OrganizationView extends GetView<OrganizationController> {
     );
   }
 
-  void showCreateOrganizationDialog({required BuildContext context, bool isEdit = false, DummyOrganization? org}) {
-    final nameController = TextEditingController(text: org?.name);
+  void showCreateOrganizationDialog({required BuildContext context, bool isEdit = false, OrganizationList? org}) {
+    final nameController = TextEditingController(text: org?.organizationName);
     final formKey = GlobalKey<FormState>();
 
     Get.dialog(
@@ -151,7 +151,7 @@ class OrganizationView extends GetView<OrganizationController> {
               if (formKey.currentState!.validate()) {
                 isEdit
                     ? controller.updateOrganization(
-                    org!.id, nameController.text.trim())
+                   int.parse( org!.id), nameController.text.trim())
                     : controller.addOrganization(nameController.text.trim());
                 Get.back();
               }

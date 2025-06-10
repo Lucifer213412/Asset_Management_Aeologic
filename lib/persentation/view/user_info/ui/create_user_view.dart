@@ -8,6 +8,7 @@ import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart'
 import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_model.dart';
+import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
 import 'package:assest_managment/persentation/view/user_info/widget/custom_text_field.dart';
 import 'package:assest_managment/persentation/view_model/user_info_controller/user_info_controller.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +16,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 class CreateUserPage extends StatefulWidget {
-  final DummyUserModel? user;
+  final UserListModel? user;
   final bool? isEdit;
 
   const CreateUserPage({super.key, this.user, this.isEdit});
@@ -29,16 +30,18 @@ class _CreateUserPageState extends State<CreateUserPage> {
   final _formKey = GlobalKey<FormState>();
 
   @override
-  void initState() {
+  void initState()  {
     super.initState();
     controller = Get.find<UserController>();
 
     // Handle editing scenario
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
     if (widget.user != null && widget.isEdit == true) {
-      controller.populateFieldsForEdit(widget.user!);
+     await controller.populateFieldsForEdit(widget.user!);
     } else {
       controller.clearFields();
     }
+  });
   }
 
   @override

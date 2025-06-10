@@ -159,18 +159,18 @@ class BranchPage extends GetView<BranchController> {
                   itemCount:  controller.branchList.length,
                   itemBuilder: (_, index) {
                     final b = branches[index];
-                    final bd = dummyBranches[index];
+                  //  final bd = dummyBranches[index];
                     return Padding(
                       padding:  EdgeInsets.symmetric(vertical: 2.h),
                       child: Slidable(
-                        key: ValueKey(bd.id),
+                        key: ValueKey(b.id),
                         endActionPane: ActionPane(
                           motion: const DrawerMotion(),
                           extentRatio: 0.45,
                           children: [
                             SlidableAction(
                               onPressed: (_) => showCreateBranchDialog(
-                                  isEdit: true, branch: bd),
+                                  isEdit: true, branch: b),
                               backgroundColor: Colors.blue.shade100,
                               foregroundColor: Colors.blue.shade800,
                               icon: Icons.edit,
@@ -180,10 +180,10 @@ class BranchPage extends GetView<BranchController> {
                               onPressed: (_) {
                                 DialogsBox.showDeleteSelectedDialog(
                                   context: context,
-                                  name: bd.name,
+                                  name: b.branchName ?? '',
                                   onConfirm: () {
                                     Get.back();
-                                    controller.deleteBranchById(bd.id);
+                                    controller.deleteBranchById(1);
                                   },
                                   onCancel: () {
                                     controller.selectedIds.clear();
@@ -222,14 +222,14 @@ class BranchPage extends GetView<BranchController> {
                               ),
                             ),
                             title: Text(
-                              controller.branchList[index].branchName,
+                              controller.branchList[index].branchName ?? '',
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                             subtitle: Text(
-                              controller.branchList[index].branchLocation,
+                              controller.branchList[index].branchLocation ?? '',
                               style: const TextStyle(color: Colors.black54),
                             ),
                           ),

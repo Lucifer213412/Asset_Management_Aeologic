@@ -33,14 +33,14 @@ class UserInfoView extends GetView<UserController> {
                 itemCount: controller.userList.length,
                 itemBuilder: (context, index) {
                   final user = controller.userList[index];
-                  final dummyUser = controller.dummyUserList[index];
+              //    final dummyUser = controller.dummyUserList[index];
                   return Slidable(
                     key: ValueKey(user.id),
                     endActionPane: ActionPane(
                       motion: const ScrollMotion(),
                       children: [
                         SlidableAction(
-                          onPressed: (_) => Get.to(() => CreateUserPage(user: dummyUser, isEdit: true)),
+                          onPressed: (_) => Get.to(() => CreateUserPage(user: user, isEdit: true)),
                           backgroundColor: Colors.blue.shade100,
                           foregroundColor: Colors.blue.shade800,
                           icon: Icons.edit,
@@ -53,7 +53,7 @@ class UserInfoView extends GetView<UserController> {
                             name: user.userName,
                             title: AppString.user,
                             subtitle: '',
-                            onConfirm: () => controller.deleteUser(dummyUser.id),
+                            onConfirm: () => controller.deleteUser(int.parse(user.id)),
                             onCancel: () {},
                           ),
                           backgroundColor: Colors.red,

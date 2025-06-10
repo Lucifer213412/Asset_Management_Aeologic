@@ -9,8 +9,8 @@ import 'package:get/get.dart';
 
 class OrganizationController extends BaseController {
   final OrganizationService organizationService = OrganizationService();
-  var dummyOrganizationList = <DummyOrganization>[].obs;
-  var organizationList = <OrganizationList>[].obs;
+   var dummyOrganizationList = <DummyOrganization>[].obs;
+   var organizationList = <OrganizationList>[].obs;
 
   var selectedIds = <int>{}.obs;
   //var isLoading = false.obs;
@@ -27,7 +27,7 @@ class OrganizationController extends BaseController {
     try {
     //  isLoading.value = true;
       final data = await OrganizationService.fetchOrganizations();
-      dummyOrganizationList.assignAll(data);
+    //  dummyOrganizationList.assignAll(data);
     } catch (e) {
       Get.snackbar('Error', 'Failed to load organizations');
     } finally {
@@ -60,7 +60,7 @@ class OrganizationController extends BaseController {
   }
 
   void updateOrganization(int id, String newName) {
-    final index = dummyOrganizationList.indexWhere((org) => org.id == id);
+    final index = dummyOrganizationList.indexWhere((org) => org.id == id.toString());
     if (index != -1) {
       dummyOrganizationList[index] = DummyOrganization(id: id, name: newName);
     }
