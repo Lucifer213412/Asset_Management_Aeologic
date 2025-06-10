@@ -1,31 +1,117 @@
-
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/remote/network/api_impl.dart';
-import 'package:assest_managment/domain/model/asset/asset_list_response_model.dart';
+import 'package:assest_managment/domain/model/asset/create_asset/create_asset_request_model.dart';
+import 'package:assest_managment/domain/model/asset/create_asset/create_asset_response_model.dart';
+import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
+import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
+import 'package:assest_managment/domain/model/asset/update_asset/update_asset_by_id_model.dart';
 import 'package:assest_managment/domain/model/auth/log_in_response_model.dart';
+import 'package:assest_managment/domain/model/branch/branch_by_id_model.dart';
 import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/branch/branch_model.dart';
+import 'package:assest_managment/domain/model/branch/create_branch_request_model.dart';
+import 'package:assest_managment/domain/model/branch/create_branch_response_model.dart';
+import 'package:assest_managment/domain/model/branch/update_branch/update_branch_by_id_model.dart';
+import 'package:assest_managment/domain/model/branch/update_branch_request_model.dart';
 import 'package:assest_managment/domain/model/dashboard/dashboard_model.dart';
+import 'package:assest_managment/domain/model/department/create_department_request_model.dart';
+import 'package:assest_managment/domain/model/department/create_department_response_model.dart';
 import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
+import 'package:assest_managment/domain/model/department/department_by_id_model.dart';
 import 'package:assest_managment/domain/model/department/department_model.dart';
+import 'package:assest_managment/domain/model/department/update_department/update_department_by_id_model.dart';
+import 'package:assest_managment/domain/model/organization/create_organization_model.dart';
+import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
+import 'package:assest_managment/domain/model/organization/update_organization/update_organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_request_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_response_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
+import 'package:assest_managment/domain/model/user/update_user/update_user_by_id_model.dart';
 
 class AppRepository {
   final ApiImpl _apiImpl = ApiImpl();
 
-  Future<DataState<LoginResponse>> loginUser(
-          String userEmailId, String password, ) =>
+  // Auth
+  Future<DataState<LoginResponse>> loginUser(String userEmailId, String password) =>
       _apiImpl.loginUser(userEmailId, password);
-  Future<DataState<CreateUserResponse>> createUser(CreateUserRequest data) => _apiImpl.createUser(data);
+
+  // User
+  Future<DataState<CreateUserResponse>> createUser(CreateUserRequest data) =>
+      _apiImpl.createUser(data);
   Future<DataState<UserListResponse>> getUserList() => _apiImpl.getUserList();
+  Future<DataState<UserListResponse>> getAllUsers() => _apiImpl.getAllUsers();
+  Future<DataState<UserListModel>> getUserById(String id) =>
+      _apiImpl.getUserById(id);
+  Future<DataState<void>> deleteUserById(String id) =>
+      _apiImpl.deleteUserById(id);
+  Future<DataState<void>> bulkDeleteUsers(List<String> ids) =>
+      _apiImpl.bulkDeleteUsers(ids);
+  Future<DataState<UpdateUserResponse>> updateUserById(String id, CreateUserRequest data) =>
+      _apiImpl.updateUserById(id, data);
+  Future<DataState<void>> createBulkUserByExcelFile(String filePath) =>
+      _apiImpl.createBulkUserByExcelFile(filePath);
+
+  // Branch
   Future<DataState<BranchResponse>> getBranchList() => _apiImpl.getBranchList();
-  Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId) => _apiImpl.getBranchListByOrgID(orgId);
-  Future<DataState<DepartmentResponse>> getDepartmentList() => _apiImpl.getDepartmentList();
-  Future<DataState<DepartmentResponseByBranchID>> getDepartmentListByBranchID(String branchId) => _apiImpl.getDepartmentListByBranchID(branchId);
-  Future<DataState<OrganizationResponse>> getOrganizationList() => _apiImpl.getOrganizationList();
-  Future<DataState<DashboardResponse>> getDashboard() => _apiImpl.getDashboard();
+  Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId) =>
+      _apiImpl.getBranchListByOrgID(orgId);
+  Future<DataState<BranchByIdModel>> getBranchById(String id) =>
+      _apiImpl.getBranchById(id);
+  Future<DataState<CreateBranchResponse>> createBranch(CreateBranchRequestModel data) =>
+      _apiImpl.createBranch(data);
+  Future<DataState<void>> deleteBranchById(String id) =>
+      _apiImpl.deleteBranchById(id);
+  Future<DataState<void>> bulkDeleteBranches(List<String> ids) =>
+      _apiImpl.bulkDeleteBranches(ids);
+  Future<DataState<UpdateBranchResponse>> updateBranchById(String id, UpdateBranchRequest data) =>
+      _apiImpl.updateBranchById(id, data);
+
+  // Department
+  Future<DataState<DepartmentResponse>> getDepartmentList() =>
+      _apiImpl.getDepartmentList();
+  Future<DataState<DepartmentResponseByBranchID>> getDepartmentListByBranchID(String branchId) =>
+      _apiImpl.getDepartmentListByBranchID(branchId);
+  Future<DataState<DepartmentByIdModel>> getDepartmentById(String id) =>
+      _apiImpl.getDepartmentById(id);
+  Future<DataState<CreateDepartmentResponse>> createDepartment(CreateDepartmentRequest data) =>
+      _apiImpl.createDepartment(data);
+  Future<DataState<void>> deleteDepartmentById(String id) =>
+      _apiImpl.deleteDepartmentById(id);
+  Future<DataState<void>> bulkDeleteDepartments(List<String> ids) =>
+      _apiImpl.bulkDeleteDepartments(ids);
+  Future<DataState<UpdateDepartmentResponse>> updateDepartmentById(String id, String departmentName) =>
+      _apiImpl.updateDepartmentById(id, departmentName);
+
+  // Organization
+  Future<DataState<OrganizationResponse>> getOrganizationList() =>
+      _apiImpl.getOrganizationList();
+  Future<DataState<OrganizationByIdModel>> getOrganizationById(String id) =>
+      _apiImpl.getOrganizationById(id);
+  Future<DataState<CreateOrganizationResponse>> createOrganization(String organizationName) =>
+      _apiImpl.createOrganization(organizationName);
+  Future<DataState<void>> deleteOrganizationById(String id) =>
+      _apiImpl.deleteOrganizationById(id);
+  Future<DataState<void>> bulkDeleteOrganizations(List<String> ids) =>
+      _apiImpl.bulkDeleteOrganizations(ids);
+  Future<DataState<UpdateOrganizationResponse>> updateOrganizationById(String id, String organizationName) =>
+      _apiImpl.updateOrganizationById(id, organizationName);
+
+  // Asset
   Future<DataState<AssetResponse>> getAssetList() => _apiImpl.getAssetList();
+  Future<DataState<CreateAssetResponse>> createAsset(CreateAssetRequest data) =>
+      _apiImpl.createAsset(data);
+  Future<DataState<void>> deleteAssetById(String id, DeleteAssetRequest data) =>
+      _apiImpl.deleteAssetById(id, data);
+  Future<DataState<void>> bulkDeleteAssets(List<String> ids) =>
+      _apiImpl.bulkDeleteAssets(ids);
+  Future<DataState<UpdateAssetResponse>> updateAssetById(String id, CreateAssetRequest data) =>
+      _apiImpl.updateAssetById(id, data);
+
+  // Dashboard
+  Future<DataState<DashboardResponse>> getDashboard() => _apiImpl.getDashboard();
+
+  // Other
+  Future<DataState<List<int>>> downloadExcelTemplate() =>
+      _apiImpl.downloadExcelTemplate();
 }

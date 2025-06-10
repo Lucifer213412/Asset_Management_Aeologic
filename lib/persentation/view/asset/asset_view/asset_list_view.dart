@@ -1,8 +1,8 @@
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
-import 'package:assest_managment/domain/model/asset/asset_list_response_model.dart';
-import 'package:assest_managment/domain/model/asset/asset_model.dart';
+import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
+import 'package:assest_managment/domain/model/asset/getAsset/asset_model.dart';
 import 'package:assest_managment/persentation/view/asset/add_assest/add_assest_view.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
 import 'package:assest_managment/persentation/view_model/assest_controller/assest_controller.dart';

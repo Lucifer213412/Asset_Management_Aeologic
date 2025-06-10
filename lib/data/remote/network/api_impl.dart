@@ -8,14 +8,19 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
-import 'package:assest_managment/domain/model/asset/asset_list_response_model.dart';
-import 'package:assest_managment/domain/model/asset/create_asset_request_model.dart';
+import 'package:assest_managment/domain/model/asset/create_asset/create_asset_request_model.dart';
+import 'package:assest_managment/domain/model/asset/create_asset/create_asset_response_model.dart';
+import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
+import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_response_model.dart';
+import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
+import 'package:assest_managment/domain/model/asset/update_asset/update_asset_by_id_model.dart';
 import 'package:assest_managment/domain/model/auth/log_in_response_model.dart';
 import 'package:assest_managment/domain/model/branch/branch_by_id_model.dart';
 import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/branch/branch_model.dart';
 import 'package:assest_managment/domain/model/branch/create_branch_request_model.dart';
 import 'package:assest_managment/domain/model/branch/create_branch_response_model.dart';
+import 'package:assest_managment/domain/model/branch/update_branch/update_branch_by_id_model.dart';
 import 'package:assest_managment/domain/model/branch/update_branch_request_model.dart';
 import 'package:assest_managment/domain/model/dashboard/dashboard_model.dart';
 import 'package:assest_managment/domain/model/department/create_department_request_model.dart';
@@ -23,12 +28,16 @@ import 'package:assest_managment/domain/model/department/create_department_respo
 import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
 import 'package:assest_managment/domain/model/department/department_by_id_model.dart';
 import 'package:assest_managment/domain/model/department/department_model.dart';
+import 'package:assest_managment/domain/model/department/update_department/update_department_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/create_organization_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
+import 'package:assest_managment/domain/model/organization/update_organization/update_organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_request_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_response_model.dart';
+import 'package:assest_managment/domain/model/standard_response/standard_delete_response_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
+import 'package:assest_managment/domain/model/user/update_user/update_user_by_id_model.dart';
 import 'package:dio/dio.dart';
 import 'api_services.dart';
 import 'client/dio_client.dart';
@@ -564,7 +573,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> bulkDeleteAssets(List<String> ids) async {
+  Future<DataState<StandardDeleteResponse>> bulkDeleteAssets(List<String> ids) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.delete(
@@ -596,7 +605,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> bulkDeleteBranches(List<String> ids) async {
+  Future<DataState<StandardDeleteResponse>> bulkDeleteBranches(List<String> ids) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.delete(
@@ -628,7 +637,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> bulkDeleteDepartments(List<String> ids) async {
+  Future<DataState<StandardDeleteResponse>> bulkDeleteDepartments(List<String> ids) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.delete(
@@ -661,7 +670,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> bulkDeleteOrganizations(List<String> ids) async {
+  Future<DataState<StandardDeleteResponse>> bulkDeleteOrganizations(List<String> ids) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.delete(
@@ -695,7 +704,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> bulkDeleteUsers(List<String> ids) async {
+  Future<DataState<StandardDeleteResponse>> bulkDeleteUsers(List<String> ids) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.delete(
@@ -727,7 +736,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> deleteAssetById(String id) async {
+  Future<DataState<StandardDeleteResponse>> deleteAssetById(String id, DeleteAssetRequest data) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.delete(
@@ -759,7 +768,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> deleteBranchById(String id) async {
+  Future<DataState<StandardDeleteResponse>> deleteBranchById(String id) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.delete(
@@ -791,7 +800,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> deleteDepartmentById(String id) async {
+  Future<DataState<StandardDeleteResponse>> deleteDepartmentById(String id) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.delete(
@@ -823,7 +832,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> deleteOrganizationById(String id) async {
+  Future<DataState<StandardDeleteResponse>> deleteOrganizationById(String id) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.delete(
@@ -855,7 +864,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> deleteUserById(String id) async {
+  Future<DataState<StandardDeleteResponse>> deleteUserById(String id) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.delete(
@@ -886,7 +895,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> updateAssetById(String id,
+  Future<DataState<UpdateAssetResponse>> updateAssetById(String id,
       CreateAssetRequest data) async {
     String accessToken = SharedPreference.accessToken();
     try {
@@ -920,7 +929,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> updateBranchById(String id,
+  Future<DataState<UpdateBranchResponse>> updateBranchById(String id,
       UpdateBranchRequest data) async {
     String accessToken = SharedPreference.accessToken();
     try {
@@ -954,7 +963,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> updateDepartmentById(String id,
+  Future<DataState<UpdateDepartmentResponse>> updateDepartmentById(String id,
       String departmentName) async {
     String accessToken = SharedPreference.accessToken();
     try {
@@ -988,7 +997,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> updateOrganizationById(String id,
+  Future<DataState<UpdateOrganizationResponse>> updateOrganizationById(String id,
       String organizationName) async {
     String accessToken = SharedPreference.accessToken();
     try {
@@ -1022,7 +1031,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> updateUserById(String id,
+  Future<DataState<UpdateUserResponse>> updateUserById(String id,
       CreateUserRequest data) async {
     String accessToken = SharedPreference.accessToken();
     try {
@@ -1055,7 +1064,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<void>> createAsset(CreateAssetRequest data) async {
+  Future<DataState<CreateAssetResponse>> createAsset(CreateAssetRequest data) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.post(
