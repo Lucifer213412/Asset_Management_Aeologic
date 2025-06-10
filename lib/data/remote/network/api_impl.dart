@@ -11,7 +11,6 @@ import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/domain/model/asset/create_asset/create_asset_request_model.dart';
 import 'package:assest_managment/domain/model/asset/create_asset/create_asset_response_model.dart';
 import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
-import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_response_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
 import 'package:assest_managment/domain/model/asset/update_asset/update_asset_by_id_model.dart';
 import 'package:assest_managment/domain/model/auth/log_in_response_model.dart';
@@ -23,13 +22,14 @@ import 'package:assest_managment/domain/model/branch/create_branch_response_mode
 import 'package:assest_managment/domain/model/branch/update_branch/update_branch_by_id_model.dart';
 import 'package:assest_managment/domain/model/branch/update_branch_request_model.dart';
 import 'package:assest_managment/domain/model/dashboard/dashboard_model.dart';
-import 'package:assest_managment/domain/model/department/create_department_request_model.dart';
-import 'package:assest_managment/domain/model/department/create_department_response_model.dart';
+import 'package:assest_managment/domain/model/department/create_department/create_department_request_model.dart';
+import 'package:assest_managment/domain/model/department/create_department/create_department_response_model.dart';
 import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
 import 'package:assest_managment/domain/model/department/department_by_id_model.dart';
 import 'package:assest_managment/domain/model/department/department_model.dart';
 import 'package:assest_managment/domain/model/department/update_department/update_department_by_id_model.dart';
-import 'package:assest_managment/domain/model/organization/create_organization_model.dart';
+import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
+import 'package:assest_managment/domain/model/organization/create_organization/create_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/organization/update_organization/update_organization_by_id_model.dart';
@@ -1206,16 +1206,14 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<CreateOrganizationResponse>> createOrganization(String organizationName) async {
+  Future<DataState<CreateOrganizationResponse>> createOrganization(CreateOrganizationRequest data) async {
     String accessToken = SharedPreference.accessToken();
     String url = ApiUrlsConstant.createOrganizationUrl;
 
     try {
       final response = await dioClient.post(
         url,
-        data: {
-          "organizationName": organizationName,
-        },
+        data: data,
         options: Options(
           headers: {
             'Content-Type': 'application/json',

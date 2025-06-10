@@ -4,6 +4,8 @@ import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/service/branch_service.dart';
 import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/branch/branch_model.dart';
+import 'package:assest_managment/domain/model/branch/create_branch_request_model.dart';
+import 'package:assest_managment/domain/model/branch/create_branch_response_model.dart' as model;
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:get/get.dart';
@@ -209,16 +211,33 @@ class BranchController extends BaseController {
     isLoading.value = true;
     final id = DateTime.now().millisecondsSinceEpoch;
     final now = DateTime.now();
-    final branch = DummyBranch(
-      id: id,
-      name: name,
-      location: location,
-      organizationId: int.parse(orgId),
-      createdAt: now,
-      updatedAt: now,
-    );
-    await BranchService.saveBranch(branch);
-    dummyBranchList.add(branch);
+    showLoader();
+    try {
+      final CreateBranchRequestModel createBranchRequestModel = CreateBranchRequestModel(branchName: name, branchLocation: location, companyId: orgId);
+      final model.CreateBranchResponse? response = await branchService.createBranch(createBranchRequestModel);
+      if (response != null) {
+        getAllBranches(); // Refresh list
+        Get.back();
+        showSuccessSnackBar(message: response.message ?? "");
+      } else {
+        showErrorSnackBar(message: response?.message ?? "");
+      }
+    } catch (e) {
+      AppLogger.logError("Create branch error: $e");
+      showErrorSnackBar(message: e.toString());
+    } finally {
+      hideLoader();
+    }
+    // final branch = DummyBranch(
+    //   id: id,
+    //   name: name,
+    //   location: location,
+    //   organizationId: int.parse(orgId),
+    //   createdAt: now,
+    //   updatedAt: now,
+    // );
+    // await BranchService.saveBranch(branch);
+    // dummyBranchList.add(branch);
     showSuccessSnackBar( message: AppString.branchAddSuccessfully);
     isLoading.value = false;
   }

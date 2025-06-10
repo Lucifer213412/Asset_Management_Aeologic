@@ -1,7 +1,8 @@
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/service/organization_service.dart';
-import 'package:assest_managment/domain/model/organization/create_organization_model.dart';
+import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
+import 'package:assest_managment/domain/model/organization/create_organization/create_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
@@ -59,7 +60,8 @@ class OrganizationController extends BaseController {
     showLoader();
     try {
       // Fetch user list from the service
-      final CreateOrganizationResponse createOrganizationResponse = await organizationService.createOrganization(name);
+      final CreateOrganizationRequest createOrganizationRequest = CreateOrganizationRequest(organizationName: name);
+      final CreateOrganizationResponse createOrganizationResponse = await organizationService.createOrganization(createOrganizationRequest);
 
       // Update observable list
       if (createOrganizationResponse.statusCode == 200 || createOrganizationResponse.statusCode == 201) {

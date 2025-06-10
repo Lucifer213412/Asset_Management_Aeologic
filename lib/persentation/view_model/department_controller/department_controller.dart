@@ -2,6 +2,8 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/data/service/deparment_service.dart';
+import 'package:assest_managment/domain/model/department/create_department/create_department_request_model.dart';
+import 'package:assest_managment/domain/model/department/create_department/create_department_response_model.dart' as depResponse;
 import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart' as department;
 import 'package:assest_managment/domain/model/department/department_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
@@ -78,15 +80,32 @@ class DepartmentController extends BaseController {
   Future<void> addDepartment(String name, int branchId) async {
     isLoading.value = true;
     final now = DateTime.now();
-    final newDepartment = Department(
-      id: now.millisecondsSinceEpoch,
-      name: name,
-      branchId: branchId,
-    //  createdAt: now,
-     // updatedAt: now,
-    );
-    await DepartmentService.saveDepartment(newDepartment);
-    dummyDepartmentList.add(newDepartment);
+    showLoader();
+    try {
+      final CreateDepartmentRequest createDepartmentRequest = CreateDepartmentRequest(departmentName: name, branchId: branchId.toString());
+      final depResponse.CreateDepartmentResponse? response = await departmentService.createDepartment(createDepartmentRequest);
+      if (response != null) {
+        fetchDepartment(); // Refresh list
+        Get.back();
+        showSuccessSnackBar(message: response.message ?? "");
+      } else {
+        showErrorSnackBar(message: response?.message ?? "");
+      }
+    } catch (e) {
+      AppLogger.logError("Create branch error: $e");
+      showErrorSnackBar(message: e.toString());
+    } finally {
+      hideLoader();
+    }
+    // final newDepartment = Department(
+    //   id: now.millisecondsSinceEpoch,
+    //   name: name,
+    //   branchId: branchId,
+    // //  createdAt: now,
+    //  // updatedAt: now,
+    // );
+    // await DepartmentService.saveDepartment(newDepartment);
+    // dummyDepartmentList.add(newDepartment);
     isLoading.value = false;
   }
 

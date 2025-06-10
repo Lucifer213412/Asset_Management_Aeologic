@@ -2,6 +2,8 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
+import 'package:assest_managment/domain/model/department/create_department/create_department_request_model.dart';
+import 'package:assest_managment/domain/model/department/create_department/create_department_response_model.dart' as dep;
 import 'package:assest_managment/domain/model/department/department_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
@@ -59,5 +61,29 @@ class DepartmentService {
   static Future<bool> saveDepartment(Department branch) async {
     await Future.delayed(const Duration(seconds: 1));
     return true; // Simulate success
+  }
+
+  Future<dep.CreateDepartmentResponse?> createDepartment(CreateDepartmentRequest data) async {
+    try {
+      final DataState<dep.CreateDepartmentResponse> result = await appRepository.createDepartment(data);
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("createDepartment successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("createDepartment failed: ${result.error ?? 'Unknown error'}");
+
+        // Show user-facing error based on known error types
+        // showErrorSnackBar(
+        //   message: result.data?.message ?? AppString.defaultErrorMessage,
+        // );
+        return dep.CreateDepartmentResponse(message: result.error);
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in createUser: $e");
+      showErrorSnackBar(message: e.toString());
+      return null;
+    }
+    return dep.CreateDepartmentResponse();
   }
 }

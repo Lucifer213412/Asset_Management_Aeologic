@@ -14,13 +14,14 @@ import 'package:assest_managment/domain/model/branch/create_branch_response_mode
 import 'package:assest_managment/domain/model/branch/update_branch/update_branch_by_id_model.dart';
 import 'package:assest_managment/domain/model/branch/update_branch_request_model.dart';
 import 'package:assest_managment/domain/model/dashboard/dashboard_model.dart';
-import 'package:assest_managment/domain/model/department/create_department_request_model.dart';
-import 'package:assest_managment/domain/model/department/create_department_response_model.dart';
+import 'package:assest_managment/domain/model/department/create_department/create_department_request_model.dart';
+import 'package:assest_managment/domain/model/department/create_department/create_department_response_model.dart';
 import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
 import 'package:assest_managment/domain/model/department/department_by_id_model.dart';
 import 'package:assest_managment/domain/model/department/department_model.dart';
 import 'package:assest_managment/domain/model/department/update_department/update_department_by_id_model.dart';
-import 'package:assest_managment/domain/model/organization/create_organization_model.dart';
+import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
+import 'package:assest_managment/domain/model/organization/create_organization/create_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/organization/update_organization/update_organization_by_id_model.dart';
@@ -54,7 +55,7 @@ abstract class ApiServices {
 
   //Create APIs
   Future<DataState<void>> createBulkUserByExcelFile(String filePath);
-  Future<DataState<CreateOrganizationResponse>> createOrganization(String organizationName);
+  Future<DataState<CreateOrganizationResponse>> createOrganization(CreateOrganizationRequest data);
   Future<DataState<CreateBranchResponse>> createBranch(CreateBranchRequestModel data);
   Future<DataState<CreateDepartmentResponse>> createDepartment(CreateDepartmentRequest data);
   Future<DataState<CreateAssetResponse>> createAsset(CreateAssetRequest data); //response file remaining

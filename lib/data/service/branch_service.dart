@@ -4,6 +4,8 @@ import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/branch/branch_model.dart';
+import 'package:assest_managment/domain/model/branch/create_branch_request_model.dart';
+import 'package:assest_managment/domain/model/branch/create_branch_response_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
 class BranchService {
@@ -89,4 +91,27 @@ class BranchService {
     return BranchResponseByOrgId();
   }
 
+  Future<CreateBranchResponse?> createBranch(CreateBranchRequestModel data) async {
+    try {
+      final DataState<CreateBranchResponse> result = await appRepository.createBranch(data);
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("createBranch successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("createBranch failed: ${result.error ?? 'Unknown error'}");
+
+        // Show user-facing error based on known error types
+        // showErrorSnackBar(
+        //   message: result.data?.message ?? AppString.defaultErrorMessage,
+        // );
+        return CreateBranchResponse(message: result.error);
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in createUser: $e");
+      showErrorSnackBar(message: e.toString());
+      return null;
+    }
+    return CreateBranchResponse();
+  }
 }
