@@ -45,9 +45,9 @@ class OrganizationController extends BaseController {
       // Update observable list
       organizationList.value = organizationResponse.organizations;
 
-      AppLogger.log("Fetched ${organizationList.length} users successfully.");
+      AppLogger.log("Fetched ${organizationList.length} organizations successfully.");
     } catch (e) {
-      AppLogger.logError("Error fetching users: $e");
+      AppLogger.logError("Error fetching organizations: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     } finally {
       hideLoader();
