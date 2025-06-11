@@ -2,7 +2,8 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
-import 'package:assest_managment/domain/model/organization/create_organization_model.dart';
+import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
+import 'package:assest_managment/domain/model/organization/create_organization/create_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
@@ -43,9 +44,9 @@ class OrganizationService {
     return OrganizationResponse(organizations: []);
   }
 
-  Future<CreateOrganizationResponse> createOrganization(String organizationName) async {
+  Future<CreateOrganizationResponse> createOrganization(CreateOrganizationRequest data) async {
     try {
-      final DataState<CreateOrganizationResponse> result = await appRepository.createOrganization(organizationName);
+      final DataState<CreateOrganizationResponse> result = await appRepository.createOrganization(data);
 
       if (result is DataSuccess && result.data != null) {
         AppLogger.log("createOrganization successful.");
