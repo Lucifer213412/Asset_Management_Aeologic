@@ -79,8 +79,8 @@ class UserInfoView extends GetView<UserController> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                              SizedBox(height: Dimensions.px4.h),
-                            Text(user.email, style: Theme.of(context).textTheme.bodySmall),
-                            Text(user.phone, style: Theme.of(context).textTheme.bodySmall),
+                            Text(user.company?.organizationName ?? '', style: Theme.of(context).textTheme.bodySmall),
+                            Text(user.userRole, style: Theme.of(context).textTheme.bodySmall),
                           ],
                         ),
                       ),

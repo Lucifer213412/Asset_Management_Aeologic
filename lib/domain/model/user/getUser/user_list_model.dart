@@ -1,9 +1,11 @@
 class UserListResponse {
+  final int? status;
   final bool? success;
   final String? message;
   final UserListData? data;
 
   UserListResponse({
+    this.status,
     this.success,
     this.message,
     this.data,
@@ -11,9 +13,12 @@ class UserListResponse {
 
   factory UserListResponse.fromJson(Map<String, dynamic> json) {
     return UserListResponse(
+      status: json['status'] as int?,
       success: json['success'] as bool?,
       message: json['message'] as String?,
-      data: json['data'] != null ? UserListData.fromJson(json['data']) : null,
+      data: json['data'] != null
+          ? UserListData.fromJson(json['data'] as Map<String, dynamic>)
+          : null,
     );
   }
 }
@@ -29,9 +34,11 @@ class UserListData {
 
   factory UserListData.fromJson(Map<String, dynamic> json) {
     return UserListData(
-      users: (json['users'] as List?)?.map((x) => UserListModel.fromJson(x)).toList(),
+      users: (json['users'] as List<dynamic>?)
+          ?.map((x) => UserListModel.fromJson(x as Map<String, dynamic>))
+          .toList(),
       pagination: json['pagination'] != null
-          ? UserPagination.fromJson(json['pagination'])
+          ? UserPagination.fromJson(json['pagination'] as Map<String, dynamic>)
           : null,
     );
   }
@@ -63,7 +70,6 @@ class UserPagination {
   }
 }
 
-// Keep this as it is (existing model):
 class UserListModel {
   final String id;
   final String email;
@@ -170,3 +176,4 @@ class UserDepartment {
     );
   }
 }
+

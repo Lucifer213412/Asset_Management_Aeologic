@@ -2,23 +2,13 @@ class AssetResponse {
   final int? status;
   final bool? success;
   final String? message;
-  final List<AssetListData>? data;
-  final int? totalData;
-  final int? page;
-  final int? limit;
-  final int? totalPages;
-  final String? mode;
+  final AssetDataWrapper? data;
 
   AssetResponse({
     this.status,
     this.success,
     this.message,
     this.data,
-    this.totalData,
-    this.page,
-    this.limit,
-    this.totalPages,
-    this.mode,
   });
 
   factory AssetResponse.fromJson(Map<String, dynamic> json) {
@@ -26,14 +16,28 @@ class AssetResponse {
       status: json['status'],
       success: json['success'],
       message: json['message'],
-      data: (json['data'] as List<dynamic>?)
+      data: json['data'] != null ? AssetDataWrapper.fromJson(json['data']) : null,
+    );
+  }
+}
+
+class AssetDataWrapper {
+  final List<AssetListData>? assets;
+  final Pagination? pagination;
+
+  AssetDataWrapper({
+    this.assets,
+    this.pagination,
+  });
+
+  factory AssetDataWrapper.fromJson(Map<String, dynamic> json) {
+    return AssetDataWrapper(
+      assets: (json['assets'] as List<dynamic>?)
           ?.map((e) => AssetListData.fromJson(e))
           .toList(),
-      totalData: json['totalData'],
-      page: json['page'],
-      limit: json['limit'],
-      totalPages: json['totalPages'],
-      mode: json['mode'],
+      pagination: json['pagination'] != null
+          ? Pagination.fromJson(json['pagination'])
+          : null,
     );
   }
 }
@@ -90,9 +94,12 @@ class AssetListData {
       status: json['status'],
       createdAt: json['createdAt'],
       updatedAt: json['updatedAt'],
-      company: json['company'] != null ? Company.fromJson(json['company']) : null,
+      company:
+      json['company'] != null ? Company.fromJson(json['company']) : null,
       branch: json['branch'] != null ? Branch.fromJson(json['branch']) : null,
-      department: json['department'] != null ? Department.fromJson(json['department']) : null,
+      department: json['department'] != null
+          ? Department.fromJson(json['department'])
+          : null,
     );
   }
 }
@@ -101,10 +108,7 @@ class Company {
   final String? id;
   final String? organizationName;
 
-  Company({
-    this.id,
-    this.organizationName,
-  });
+  Company({this.id, this.organizationName});
 
   factory Company.fromJson(Map<String, dynamic> json) {
     return Company(
@@ -119,11 +123,7 @@ class Branch {
   final String? branchName;
   final String? branchLocation;
 
-  Branch({
-    this.id,
-    this.branchName,
-    this.branchLocation,
-  });
+  Branch({this.id, this.branchName, this.branchLocation});
 
   factory Branch.fromJson(Map<String, dynamic> json) {
     return Branch(
@@ -138,15 +138,38 @@ class Department {
   final String? id;
   final String? departmentName;
 
-  Department({
-    this.id,
-    this.departmentName,
-  });
+  Department({this.id, this.departmentName});
 
   factory Department.fromJson(Map<String, dynamic> json) {
     return Department(
       id: json['id'],
       departmentName: json['departmentName'],
+    );
+  }
+}
+
+class Pagination {
+  final int? total;
+  final int? page;
+  final int? limit;
+  final int? totalPages;
+  final String? mode;
+
+  Pagination({
+    this.total,
+    this.page,
+    this.limit,
+    this.totalPages,
+    this.mode,
+  });
+
+  factory Pagination.fromJson(Map<String, dynamic> json) {
+    return Pagination(
+      total: json['total'],
+      page: json['page'],
+      limit: json['limit'],
+      totalPages: json['totalPages'],
+      mode: json['mode'],
     );
   }
 }

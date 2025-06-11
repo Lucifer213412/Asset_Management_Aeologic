@@ -1,6 +1,7 @@
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
+import 'package:assest_managment/core/enum/user_role_enum.dart';
 
 import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
@@ -107,7 +108,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
                 _buildDropdown<String>(
                   label: AppString.selectUserType,
                   value: controller.selectedUserType.value,
-                  items: controller.userTypes,
+                  items: (SharedPreference.getUserRole() == "SUPER ADMIN" )? controller.superAdminAssignedRole :controller.userAdminAssignedRole,
                   onChanged: (val) => controller.selectedUserType.value = val,
                   validatorMessage: AppString.pleaseSelectUserType,
                 ),

@@ -25,7 +25,7 @@ class SharedPreference {
   static const String prefsUserProfileImage = "user_profile_image";
   static const String prefIsUserVerified = "is_User_Verified";
   static const String prefIsUserEmail = "user_email";
-  static const String prefIsUserWallet = "user_wallet";
+  static const String prefIsUserRole = "user_role";
   static const String prefIsUserMobileNumber = "user_mobile_number";
   static const String prefIsUserMobileNumberOtp = "user_mobile_number_otp";
   static const String prefsVideoQualityType = "video_quality_type";
@@ -197,12 +197,12 @@ class SharedPreference {
     return _prefsInstance!.getString(prefIsUserEmail);
   }
 
-  static void setUserWallet(String? userWallet) {
-    setString(prefIsUserWallet, userWallet!);
+   void setUserRole(String userWallet) {
+    setString(prefIsUserRole, userWallet);
   }
 
-  static String? getUserWallet() {
-    return _prefsInstance!.getString(prefIsUserWallet);
+  static String getUserRole() {
+    return _prefsInstance?.getString(prefIsUserRole) ?? '';
   }
 
   void signOut() {

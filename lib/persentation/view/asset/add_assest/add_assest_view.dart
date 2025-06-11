@@ -2,7 +2,11 @@ import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
 import 'package:assest_managment/core/utils/helper.dart';
+import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_model.dart';
+import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
+import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
+import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_model.dart';
 import 'package:assest_managment/persentation/view/organization/widget/custom_text_field.dart';
 import 'package:assest_managment/persentation/view_model/assest_controller/assest_controller.dart';
@@ -14,7 +18,7 @@ import 'package:get/get.dart';
 
 class AddAssetPage extends StatefulWidget {
   final bool isEdit;
-  final AssetModel? asset;
+  final AssetListData? asset;
 
   const AddAssetPage({super.key, this.isEdit = false, this.asset});
 
@@ -89,21 +93,30 @@ class _AddAssetPageState extends State<AddAssetPage> {
                   onChanged: (val) => controller.selectedStatus.value = val,
                   validatorMessage: AppString.pleaseSelectStatus,
                 ),
+                SizedBox(height: Dimensions.px16.h),
+                _buildDropdown<OrganizationList>(
+                  label: AppString.selectOrganization,
+                  value: controller.selectedOrganization.value,
+                  items: controller.organizationList,
+                  display: (org) => org.organizationName,
+                  onChanged: controller.onOrganizationSelected,
+                  validatorMessage: AppString.pleaseSelectOrganization,
+                ),
                 SizedBox(height: Dimensions.px12.h),
-                _buildDropdown<Branch>(
+                _buildDropdown<BranchByOrg>(
                   label: AppString.branch,
                   value: controller.selectedBranch.value,
-                  items: controller.branches,
-                  display: (branch) => branch.name,
+                  items: controller.branchList,
+                  display: (branch) => branch.branchName  ?? 'No Data',
                   onChanged: controller.onBranchSelected,
                   validatorMessage: AppString.pleaseSelectBranch,
                 ),
                 SizedBox(height: Dimensions.px12.h),
-                _buildDropdown<Department>(
+                _buildDropdown<DepartmentsByBranch>(
                   label: AppString.department,
                   value: controller.selectedDepartment.value,
-                  items: controller.filteredDepartments,
-                  display: (dept) => dept.name,
+                  items: controller.departmentList,
+                  display: (dept) => dept.departmentName ?? "No Data",
                   onChanged: (val) => controller.selectedDepartment.value = val,
                   validatorMessage: AppString.pleaseSelectDepartment,
                 ),
@@ -119,7 +132,7 @@ class _AddAssetPageState extends State<AddAssetPage> {
                   child: ElevatedButton.icon(
                     onPressed: () {
                       if (controller.formKey.currentState!.validate()) {
-                        widget.isEdit ? controller.updateAsset(widget.asset!.id) : controller.addAsset();
+                        widget.isEdit ? controller.updateAsset(int.parse(widget.asset?.id ?? '0')) : controller.addAsset();
                       }
                     },
                     icon: Icon(widget.isEdit ? Icons.update : Icons.add),

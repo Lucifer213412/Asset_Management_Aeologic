@@ -1,8 +1,14 @@
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/service/assest_service.dart';
+import 'package:assest_managment/data/service/organization_service.dart';
+import 'package:assest_managment/data/service/user_service.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart' as asset;
+import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_model.dart';
+import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
+import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
+import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
@@ -11,10 +17,18 @@ import 'package:get/get.dart';
 
 
 class AssetController extends BaseController {
-  var assetList = <AssetModel>[].obs;
+  // var assetList = <AssetModel>[].obs;
   final  AssetService assetService = AssetService();
+  final UserService userService = UserService();
+  final OrganizationService organizationService = OrganizationService();
+
   var assetData =Rxn<asset.AssetResponse>();
- // var isLoading = false.obs;
+  final branchList = <BranchByOrg>[].obs;
+  final departmentList = <DepartmentsByBranch>[].obs;
+  final selectedOrganization = Rxn<OrganizationList>();
+  final organizationList = <OrganizationList>[].obs;
+
+  // var isLoading = false.obs;
 
   final nameController = TextEditingController();
   final uniqueIdController = TextEditingController();
@@ -22,6 +36,8 @@ class AssetController extends BaseController {
   final modelController = TextEditingController();
   final serialNumberController = TextEditingController();
   final descriptionController = TextEditingController();
+  final selectedBranch = Rxn<BranchByOrg>();
+  final selectedDepartment = Rxn<DepartmentsByBranch>();
 
   final statusOptions = ['Active', 'In Use', 'Maintenance'];
   var selectedStatus = RxnString();
@@ -30,42 +46,43 @@ class AssetController extends BaseController {
 
 
   // Static Branches & Departments
-  var branches = <Branch>[
-    Branch(id: 1, name: 'Branch A1', organizationId: 1),
-    Branch(id: 2, name: 'Branch A2', organizationId: 1),
-    Branch(id: 3, name: 'Branch B1', organizationId: 2),
-  ].obs;
-
-  var departments = <Department>[
-    Department(id: 1, name: 'Dept A1', branchId: 1),
-    Department(id: 2, name: 'Dept A2', branchId: 2),
-    Department(id: 3, name: 'Dept B1', branchId: 3),
-  ].obs;
-
-  var selectedBranch = Rxn<Branch>();
-  var selectedDepartment = Rxn<Department>();
-
-  List<Department> get filteredDepartments => departments
-      .where((d) => d.branchId == selectedBranch.value?.id)
-      .toList();
-
-  void onBranchSelected(Branch? branch) {
-    selectedBranch.value = branch;
-    selectedDepartment.value = null;
-  }
+  // var branches = <Branch>[
+  //   Branch(id: 1, name: 'Branch A1', organizationId: 1),
+  //   Branch(id: 2, name: 'Branch A2', organizationId: 1),
+  //   Branch(id: 3, name: 'Branch B1', organizationId: 2),
+  // ].obs;
+  //
+  // var departments = <Department>[
+  //   Department(id: 1, name: 'Dept A1', branchId: 1),
+  //   Department(id: 2, name: 'Dept A2', branchId: 2),
+  //   Department(id: 3, name: 'Dept B1', branchId: 3),
+  // ].obs;
+  //
+  // var selectedBranch = Rxn<Branch>();
+  // var selectedDepartment = Rxn<Department>();
+  //
+  // List<Department> get filteredDepartments => departments
+  //     .where((d) => d.branchId == selectedBranch.value?.id)
+  //     .toList();
+  //
+  // void onBranchSelected(Branch? branch) {
+  //   selectedBranch.value = branch;
+  //   selectedDepartment.value = null;
+  // }
 
   @override
   void onInit() {
     super.onInit();
-    fetchAssets();
+   // fetchAssets();
+    getAllOrganizations();
     getAssetList();
   }
 
-  Future<void> fetchAssets() async {
-   // showLoader();
-    assetList.value = await AssetService.fetchAssets();
-   // hideLoader();
-  }
+  // Future<void> fetchAssets() async {
+  //  // showLoader();
+  //   assetList.value = await AssetService.fetchAssets();
+  //  // hideLoader();
+  // }
 
   Future<void> getAssetList() async {
     showLoader();
@@ -86,25 +103,94 @@ class AssetController extends BaseController {
   }
 
 
-  void populateFieldsForEdit(AssetModel asset) {
-    nameController.text = asset.name;
-    uniqueIdController.text = asset.uniqueId;
-    brandController.text = asset.brand;
-    serialNumberController.text = asset.serialNumber;
-    descriptionController.text = asset.description;
-    modelController.text = asset.model;
+  Future<void> populateFieldsForEdit(AssetListData asset) async {
+    nameController.text = asset.assetName ?? '';
+    uniqueIdController.text = asset.id ?? '';
+    brandController.text = asset.brand ?? '';
+    serialNumberController.text = asset.serialNumber ?? '';
+    descriptionController.text = asset.description ?? '';
+    modelController.text = asset.model ?? '';
     selectedStatus.value = asset.status;
 
+    final org = organizationList.firstWhereOrNull(
+            (o) => o.id == asset.company?.id.toString());
+    selectedOrganization.value = org;
 
-    selectedBranch.value =
-        branches.firstWhereOrNull((b) => b.id == asset.branchId);
-    onBranchSelected(selectedBranch.value);
 
-    selectedDepartment.value =
-        departments.firstWhereOrNull((d) => d.id == asset.departmentId);
+      final branch = branchList.firstWhereOrNull(
+              (b) => b.id == asset.branch?.id.toString());
+      selectedBranch.value = branch;
+
+      if (branch != null) {
+        await fetchDepartmentByBranchId(branch.id.toString());
+        final dept = departmentList.firstWhereOrNull(
+                (d) => d.id == asset.department?.id.toString());
+        selectedDepartment.value = dept;
+      }
+
 
   }
+  void onOrganizationSelected(OrganizationList? org) async {
+    selectedOrganization.value = org;
+    selectedBranch.value = null;
+    selectedDepartment.value = null;
+    branchList.clear();
+    departmentList.clear();
 
+    if (org != null) {
+      await fetchBranchByOrgId(org.id.toString());
+    }
+  }
+
+  // Branch Selected
+  void onBranchSelected(BranchByOrg? branch) async {
+    selectedBranch.value = branch;
+    selectedDepartment.value = null;
+    departmentList.clear();
+
+    if (branch != null) {
+      await fetchDepartmentByBranchId(branch.id.toString());
+    }
+  }
+  Future<void> getAllOrganizations() async {
+    showLoader();
+    try {
+      final response = await organizationService.getOrganizationList();
+      organizationList.value = response.organizations;
+    } catch (e) {
+      AppLogger.logError("Error fetching organizations: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    } finally {
+      hideLoader();
+    }
+  }
+  // Fetch Branches by Org ID
+  Future<void> fetchBranchByOrgId(String orgId) async {
+    showLoader();
+    try {
+      final response = await userService.getBranchByOrgId(orgId);
+      branchList.value = response.data?.branches ?? [];
+    } catch (e) {
+      AppLogger.logError("Error fetching branches: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    } finally {
+      hideLoader();
+    }
+  }
+
+  // Fetch Departments by Branch ID
+  Future<void> fetchDepartmentByBranchId(String branchId) async {
+    showLoader();
+    try {
+      final response = await userService.getDepartmentByBranchId(branchId);
+      departmentList.value = response.data?.departments ?? [];
+    } catch (e) {
+      AppLogger.logError("Error fetching departments: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    } finally {
+      hideLoader();
+    }
+  }
   void clearFormFields() {
     nameController.clear();
     uniqueIdController.clear();
@@ -133,21 +219,21 @@ class AssetController extends BaseController {
 
     showLoader();
 
-    final newAsset = AssetModel(
-      id: DateTime.now().millisecondsSinceEpoch,
-      name: nameController.text.trim(),
-      uniqueId: uniqueIdController.text.trim(),
-      brand: brandController.text.trim(),
-      model: modelController.text.trim(),
-      serialNumber: serialNumberController.text.trim(),
-      status: selectedStatus.value!,
-      description: descriptionController.text.trim(),
-      branchId: selectedBranch.value!.id,
-      departmentId: selectedDepartment.value!.id,
-    );
+    // final newAsset = AssetModel(
+    //   id: DateTime.now().millisecondsSinceEpoch,
+    //   name: nameController.text.trim(),
+    //   uniqueId: uniqueIdController.text.trim(),
+    //   brand: brandController.text.trim(),
+    //   model: modelController.text.trim(),
+    //   serialNumber: serialNumberController.text.trim(),
+    //   status: selectedStatus.value!,
+    //   description: descriptionController.text.trim(),
+    //   branchId: selectedBranch.value!.id,
+    //   departmentId: selectedDepartment.value!.id,
+    // );
 
-    await AssetService.addAsset(newAsset);
-    assetList.add(newAsset);
+    // await AssetService.addAsset(newAsset);
+    // assetList.add(newAsset);
     clearFormFields();
     hideLoader();
     Get.back();
@@ -157,8 +243,8 @@ class AssetController extends BaseController {
 
   Future<void> deleteAsset(int id) async {
     showLoader();
-    await AssetService.deleteAsset(id);
-    assetList.removeWhere((a) => a.id == id);
+    // await AssetService.deleteAsset(id);
+    // assetList.removeWhere((a) => a.id == id);
     hideLoader();
     Get.snackbar("Deleted", "Asset removed");
   }
@@ -166,30 +252,30 @@ class AssetController extends BaseController {
   Future<void> updateAsset(int id) async {
     if (!formKey.currentState!.validate()) return;
 
-    if (selectedStatus.value == null ||
-        selectedBranch.value == null ||
-        selectedDepartment.value == null) {
-      Get.snackbar("Error", "Please complete all fields");
-      return;
-    }
-
-    showLoader();
-    final updated = AssetModel(
-      id: id,
-      name: nameController.text.trim(),
-      uniqueId: uniqueIdController.text.trim(),
-      brand: brandController.text.trim(),
-      model: modelController.text.trim(),
-      serialNumber: serialNumberController.text.trim(),
-      status: selectedStatus.value!,
-      description: descriptionController.text.trim(),
-      branchId: selectedBranch.value!.id,
-      departmentId: selectedDepartment.value!.id,
-    );
-
-    await AssetService.updateAsset(updated);
-    final index = assetList.indexWhere((a) => a.id == id);
-    if (index != -1) assetList[index] = updated;
+    // if (selectedStatus.value == null ||
+    //     selectedBranch.value == null ||
+    //     selectedDepartment.value == null) {
+    //   Get.snackbar("Error", "Please complete all fields");
+    //   return;
+    // }
+    //
+    // showLoader();
+    // final updated = AssetModel(
+    //   id: id,
+    //   name: nameController.text.trim(),
+    //   uniqueId: uniqueIdController.text.trim(),
+    //   brand: brandController.text.trim(),
+    //   model: modelController.text.trim(),
+    //   serialNumber: serialNumberController.text.trim(),
+    //   status: selectedStatus.value!,
+    //   description: descriptionController.text.trim(),
+    //   branchId: selectedBranch.value!.id,
+    //   departmentId: selectedDepartment.value!.id,
+    // );
+    //
+    // await AssetService.updateAsset(updated);
+    // final index = assetList.indexWhere((a) => a.id == id);
+    // if (index != -1) assetList[index] = updated;
 
     clearFormFields();
     hideLoader();

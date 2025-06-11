@@ -1,0 +1,2 @@
+
+enum UserRole {  SUPERADMIN,  ADMIN,  MANAGER,  USER}

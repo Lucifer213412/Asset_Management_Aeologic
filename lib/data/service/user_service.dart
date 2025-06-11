@@ -15,56 +15,56 @@ class UserService {
   final AppRepository appRepository = AppRepository();
 
   // Simulated user list
-  static final List<user.DummyUserModel> _dummyUsers = [
-    user.DummyUserModel(
-      id: 1,
-      userName: 'John Doe',
-      email: 'john@example.com',
-      phone: '1234567890',
-      password: 'password123',
-      organizationId: 1,
-      branchId: 1,
-      departmentId: 1,
-      userType: 'Admin',
-      status: 'Active',
-    ),
-    user.DummyUserModel(
-      id: 2,
-      userName: 'Jane Smith',
-      email: 'jane@example.com',
-      phone: '0987654321',
-      password: 'secret321',
-      organizationId: 2,
-      branchId: 3,
-      departmentId: 3,
-      userType: 'User',
-      status: 'Inactive',
-    ),
-  ];
-
-
-  static Future<List<user.DummyUserModel>> fetchUsers() async {
-    await Future.delayed(const Duration(milliseconds: 800)); // Simulate delay
-    return List<user.DummyUserModel>.from(_dummyUsers);
-  }
+  // static final List<user.DummyUserModel> _dummyUsers = [
+  //   user.DummyUserModel(
+  //     id: 1,
+  //     userName: 'John Doe',
+  //     email: 'john@example.com',
+  //     phone: '1234567890',
+  //     password: 'password123',
+  //     organizationId: 1,
+  //     branchId: 1,
+  //     departmentId: 1,
+  //     userType: 'Admin',
+  //     status: 'Active',
+  //   ),
+  //   user.DummyUserModel(
+  //     id: 2,
+  //     userName: 'Jane Smith',
+  //     email: 'jane@example.com',
+  //     phone: '0987654321',
+  //     password: 'secret321',
+  //     organizationId: 2,
+  //     branchId: 3,
+  //     departmentId: 3,
+  //     userType: 'User',
+  //     status: 'Inactive',
+  //   ),
+  // ];
+  //
+  //
+  // static Future<List<user.DummyUserModel>> fetchUsers() async {
+  //   await Future.delayed(const Duration(milliseconds: 800)); // Simulate delay
+  //   return List<user.DummyUserModel>.from(_dummyUsers);
+  // }
   //
   // static Future<void> addUser(user.UserModel user) async {
   //   await Future.delayed(const Duration(milliseconds: 500));
   //   _dummyUsers.add(user);
   // }
 
-  static Future<void> updateUser(user.DummyUserModel updatedUser) async {
-    await Future.delayed(const Duration(milliseconds: 500));
-    final index = _dummyUsers.indexWhere((user) => user.id == updatedUser.id);
-    if (index != -1) {
-      _dummyUsers[index] = updatedUser;
-    }
+  // static Future<void> updateUser(user.DummyUserModel updatedUser) async {
+  //   await Future.delayed(const Duration(milliseconds: 500));
+  //   final index = _dummyUsers.indexWhere((user) => user.id == updatedUser.id);
+  //   if (index != -1) {
+  //     _dummyUsers[index] = updatedUser;
+  //   }
 
-  }
-  static Future<void> deleteUser(int id) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    _dummyUsers.removeWhere((user) => user.id == id);
-  }
+  //}
+  // static Future<void> deleteUser(int id) async {
+  //   await Future.delayed(const Duration(milliseconds: 300));
+  //   _dummyUsers.removeWhere((user) => user.id == id);
+  // }
 
   static Future<List<String>> getUserTypes() async {
     return ['Super Admin', 'Admin', 'User'];
@@ -85,14 +85,14 @@ class UserService {
         AppLogger.logError("createUser failed: ${result.error ?? 'Unknown error'}");
 
         // Show user-facing error based on known error types
-        showErrorSnackBar(
-          message: result.data?.message ?? AppString.defaultErrorMessage,
-        );
-        return CreateUserResponse(message:AppString.defaultErrorMessage );
+        // showErrorSnackBar(
+        //   message: result.data?.message ?? AppString.defaultErrorMessage,
+        // );
+        return CreateUserResponse(message:result.error );
       }
     } catch (e) {
       AppLogger.logError("Unexpected error in createUser: $e");
-      showErrorSnackBar(message: AppString.defaultErrorMessage);
+      showErrorSnackBar(message:e.toString());
       return null;
     }
     return CreateUserResponse();
@@ -121,29 +121,29 @@ class UserService {
   //   }
   //   return CreateUserResponse();
   // }
-  Future<List<UserListModel>> getUserList() async {
+  Future<UserListResponse?> getUserList() async {
     try {
       final DataState<UserListResponse> result = await appRepository.getUserList();
 
       if (result is DataSuccess && result.data != null) {
         final users = result.data?.data?.users ?? [];
         AppLogger.log("getUserList successful. Users count: ${users.length}");
-        return users;
+        return  result.data;
       } else if (result is DataFailed) {
         AppLogger.logError("getUserList failed: ${result.error ?? 'Unknown error'}");
 
-        showErrorSnackBar(
-          message: result.error ?? AppString.defaultErrorMessage,
-        );
-        return [];
+        // showErrorSnackBar(
+        //   message: result.error ?? AppString.defaultErrorMessage,
+        // );
+        return UserListResponse(message: result.error);
       }
     } catch (e) {
       AppLogger.logError("Unexpected error in getUserList: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
-      return [];
+      return UserListResponse(message: e.toString());
     }
 
-    return [];
+    return UserListResponse();
   }
 
   // Future<DepartmentResponseByBranchID> getDepartmentByBranchId(String branchId) async {

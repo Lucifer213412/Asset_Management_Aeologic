@@ -35,13 +35,13 @@ class AssetView extends GetView<AssetController> {
         return SlidableAutoCloseBehavior(
           child: ListView.separated(
             padding:  EdgeInsets.all(Dimensions.px16.r),
-            itemCount: controller.assetData.value?.data?.length ?? 0,
+            itemCount: controller.assetData.value?.data?.assets?.length ?? 0,
             separatorBuilder: (_, __) =>  SizedBox(height: Dimensions.px10.h),
             itemBuilder: (_, index) {
-              final dummyAsset = controller.assetList[index];
-              //final asset = controller.assetList[index];
+            //  final dummyAsset = controller.assetList[index];
+              final asset = controller.assetData.value?.data?.assets?[index];
               return Slidable(
-                key: ValueKey(dummyAsset.id),
+                key: ValueKey(asset?.id),
                 endActionPane: ActionPane(
                   motion: const ScrollMotion(),
                   children: [
@@ -50,18 +50,18 @@ class AssetView extends GetView<AssetController> {
                       iconColor: Colors.blue.shade800,
                       icon: Icons.edit,
                       onPressed: (_) {
-                        Get.to(() => AddAssetPage(isEdit: true, asset: dummyAsset));
+                        Get.to(() => AddAssetPage(isEdit: true, asset: asset));
                       },
                     ),
                     _buildSlidableAction(
                       color: Colors.red.shade100,
                       iconColor: Colors.red,
                       icon: Icons.delete,
-                      onPressed: (_) => _confirmDelete(context, dummyAsset),
+                      onPressed: (_) => _confirmDelete(context, asset),
                     ),
                   ],
                 ),
-                child: _buildAssetCard(context, controller.assetData.value?.data?[index], index),
+                child: _buildAssetCard(context, controller.assetData.value?.data?.assets?[index], index),
               );
             },
           ),
@@ -101,20 +101,20 @@ class AssetView extends GetView<AssetController> {
           ),
         ),
         title: Text(asset?.assetName  ??"", style: Theme.of(context).textTheme.titleMedium),
-        subtitle: Text("${AppString.id} ${asset?.uniqueId}  •  ${asset?.status}"),
+        subtitle: Text("${AppString.id} ${asset?.company?.organizationName ?? ''}  •  ${asset?.status}"),
       ),
     );
   }
 
-  void _confirmDelete(BuildContext context, AssetModel asset) {
+  void _confirmDelete(BuildContext context, AssetListData? asset) {
     DialogsBox.showDeleteSelectedDialog(
       context: context,
-      name: asset.name,
+      name: asset?.assetName ?? "",
       title: AppString.ucAsset,
       subtitle: '',
       onConfirm: () {
         Get.back();
-        controller.deleteAsset(asset.id);
+        controller.deleteAsset(int.parse(asset?.id ?? ''));
       },
       onCancel: () => Get.back(),
     );

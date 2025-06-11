@@ -90,6 +90,7 @@ class AuthController extends BaseController {
       if (response != null && response.data?.tokens?.access?.token != null) {
          _preferences.setAccessToken(response.data?.tokens?.access?.token ?? "") ;
          _preferences.setRefreshToken(response.data?.tokens?.access?.token ?? "");
+         _preferences.setUserRole(response.data?.user?.userRole ?? "");
         emailController.clear();
         passwordController.clear();
 

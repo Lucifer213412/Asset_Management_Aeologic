@@ -8,57 +8,57 @@ import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/sh
 
 class AssetService {
   final AppRepository appRepository = AppRepository();
-  static final List<AssetModel> _dummyAssets = [
-    AssetModel(
-      id: 1,
-      name: 'Laptop',
-      uniqueId: 'ASSET001',
-      brand: 'Dell',
-      model: 'XPS 13',
-      serialNumber: 'SN123456',
-      status: 'Active',
-      description: 'Office laptop',
-      branchId: 3,
-      departmentId: 3,
-    ),
-    AssetModel(
-      id: 2,
-      name: 'Projector',
-      uniqueId: 'ASSET002',
-      brand: 'Epson',
-      model: 'EB-S41',
-      serialNumber: 'SN654321',
-      status: 'In Use',
-      description: 'Conference room projector',
-      branchId: 1,
-      departmentId: 1,
-    ),
-  ];
-
-  /// Simulates an API call to fetch assets.
-  /// Returns a copy of the dummy assets list after a delay.
-  static Future<List<AssetModel>> fetchAssets() async {
-    await Future.delayed(const Duration(milliseconds: 500));
-    return List<AssetModel>.from(_dummyAssets);
-  }
+  // static final List<AssetModel> _dummyAssets = [
+  //   AssetModel(
+  //     id: 1,
+  //     name: 'Laptop',
+  //     uniqueId: 'ASSET001',
+  //     brand: 'Dell',
+  //     model: 'XPS 13',
+  //     serialNumber: 'SN123456',
+  //     status: 'Active',
+  //     description: 'Office laptop',
+  //     branchId: 3,
+  //     departmentId: 3,
+  //   ),
+  //   AssetModel(
+  //     id: 2,
+  //     name: 'Projector',
+  //     uniqueId: 'ASSET002',
+  //     brand: 'Epson',
+  //     model: 'EB-S41',
+  //     serialNumber: 'SN654321',
+  //     status: 'In Use',
+  //     description: 'Conference room projector',
+  //     branchId: 1,
+  //     departmentId: 1,
+  //   ),
+  // ];
+  //
+  // /// Simulates an API call to fetch assets.
+  // /// Returns a copy of the dummy assets list after a delay.
+  // static Future<List<AssetModel>> fetchAssets() async {
+  //   await Future.delayed(const Duration(milliseconds: 500));
+  //   return List<AssetModel>.from(_dummyAssets);
+  // }
 
   /// Simulates an API call to add a new asset.
   /// The asset is added to the dummy asset list after a short delay.
-  static Future<void> addAsset(AssetModel asset) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    _dummyAssets.add(asset);
-  }
-
-  static Future<void> deleteAsset(int id) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    _dummyAssets.removeWhere((asset) => asset.id == id);
-  }
-
-  static Future<void> updateAsset(AssetModel updatedAsset) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    final index = _dummyAssets.indexWhere((a) => a.id == updatedAsset.id);
-    if (index != -1) _dummyAssets[index] = updatedAsset;
-  }
+  // static Future<void> addAsset(AssetModel asset) async {
+  //   await Future.delayed(const Duration(milliseconds: 300));
+  //   _dummyAssets.add(asset);
+  // }
+  //
+  // static Future<void> deleteAsset(int id) async {
+  //   await Future.delayed(const Duration(milliseconds: 300));
+  //   _dummyAssets.removeWhere((asset) => asset.id == id);
+  // }
+  //
+  // static Future<void> updateAsset(AssetModel updatedAsset) async {
+  //   await Future.delayed(const Duration(milliseconds: 300));
+  //   final index = _dummyAssets.indexWhere((a) => a.id == updatedAsset.id);
+  //   if (index != -1) _dummyAssets[index] = updatedAsset;
+  // }
   Future<AssetResponse> getAssetList() async {
     try {
       final DataState<AssetResponse> result = await appRepository.getAssetList();

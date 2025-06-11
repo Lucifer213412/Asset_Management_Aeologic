@@ -423,7 +423,8 @@ class UserController extends BaseController {
   final passwordController = TextEditingController();
 
   // Dropdown Data
-  final userTypes = ["USER", "MANAGER","ADMIN",];
+  final superAdminAssignedRole = ["SUPERADMIN","ADMIN", "MANAGER","USER",];
+  final userAdminAssignedRole = ["MANAGER","USER","ADMIN"];
   final statusList = ["ACTIVE", "IN_ACTIVE"];
 
   // Dropdown Selections
@@ -473,12 +474,16 @@ class UserController extends BaseController {
   Future<void> fetchUsers() async {
     showLoader();
     try {
-      final users = await userService.getUserList();
-      userList.value = users;
-      AppLogger.log("Fetched ${users.length} users.");
+      final UserListResponse? users = await userService.getUserList();
+      if (users?.data != null) {
+        userList.value = users?.data?.users ?? [];
+        AppLogger.log("Fetched ${users?.data?.users?.length} users.");
+      } else {
+        showErrorSnackBar(message: users?.message ?? '');
+      }
     } catch (e) {
       AppLogger.logError("Error fetching users: $e");
-      showErrorSnackBar(message: AppString.defaultErrorMessage);
+      showErrorSnackBar(message: e.toString());
     } finally {
       hideLoader();
     }
@@ -614,13 +619,13 @@ class UserController extends BaseController {
         fetchUsers(); // Refresh list
         clearFields();
         Get.back();
-        showSuccessSnackBar(message: AppString.userAddedSuccessfully);
+        showSuccessSnackBar(message:response.message ?? '');
       } else {
-        showErrorSnackBar(message: AppString.defaultErrorMessage);
+        showErrorSnackBar(message: response?.message ?? '');
       }
     } catch (e) {
       AppLogger.logError("Create user error: $e");
-      showErrorSnackBar(message: AppString.defaultErrorMessage);
+      showErrorSnackBar(message: e.toString());
     } finally {
       hideLoader();
     }
