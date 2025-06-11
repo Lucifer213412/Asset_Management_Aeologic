@@ -64,8 +64,8 @@ class DepartmentView extends GetView<DepartmentController> {
                         onPressed: (_) => DialogsBox.showDeleteSelectedDialog(
                           context: context,
                           name: dept.departmentName ?? '',
-                          onConfirm: () => controller.deleteDepartment(int.parse(dept.id ?? '')),
-                          onCancel: () => controller.selectedIds.clear(),
+                          onConfirm: () {Get.back();controller.deleteDepartment(dept.id.toString());},
+                          onCancel: () {Get.back();controller.selectedIds.clear();},
                           title: AppString.department,
                           subtitle: '',
                         ),

@@ -5,6 +5,7 @@ import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/domain/model/department/create_department/create_department_request_model.dart';
 import 'package:assest_managment/domain/model/department/create_department/create_department_response_model.dart' as dep;
 import 'package:assest_managment/domain/model/department/department_model.dart';
+import 'package:assest_managment/domain/model/standard_response/standard_delete_response_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
 class DepartmentService {
@@ -86,4 +87,31 @@ class DepartmentService {
     }
     return dep.CreateDepartmentResponse();
   }
+
+  Future<StandardDeleteResponse?> deleteDepartment(String id) async {
+    try {
+      final DataState<StandardDeleteResponse> result = await appRepository.deleteDepartmentById(id);
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("deleteDepartment successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("deleteDepartment failed: ${result.error ?? 'Unknown error'}");
+        return StandardDeleteResponse(
+          statusCode: result.errorCode ?? 500,
+          message: result.error ?? AppString.defaultErrorMessage,
+          data: null,
+        );
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in deleteDepartment: $e");
+      return StandardDeleteResponse(
+        statusCode: 500,
+        message: e.toString(),
+        data: null,
+      );
+    }
+    return null;
+  }
+
 }

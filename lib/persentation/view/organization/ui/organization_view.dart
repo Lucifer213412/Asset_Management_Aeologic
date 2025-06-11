@@ -64,7 +64,7 @@ class OrganizationView extends GetView<OrganizationController> {
                             name: org.organizationName,
                             onConfirm: () {
                               Get.back();
-                              controller.deleteOrganizationById(1);
+                              controller.deleteOrganizationById(org.id);
                             },
                             onCancel: () {
                               controller.selectedIds.clear();

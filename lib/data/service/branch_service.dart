@@ -6,6 +6,7 @@ import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart'
 import 'package:assest_managment/domain/model/branch/branch_model.dart';
 import 'package:assest_managment/domain/model/branch/create_branch_request_model.dart';
 import 'package:assest_managment/domain/model/branch/create_branch_response_model.dart';
+import 'package:assest_managment/domain/model/standard_response/standard_delete_response_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
 class BranchService {
@@ -114,4 +115,32 @@ class BranchService {
     }
     return CreateBranchResponse();
   }
+
+  Future<StandardDeleteResponse?> deleteBranch(String id) async {
+    try {
+      final DataState<StandardDeleteResponse> result = await appRepository.deleteBranchById(id);
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("deleteBranch successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("deleteBranch failed: ${result.error ?? 'Unknown error'}");
+
+        return StandardDeleteResponse(
+          statusCode: result.errorCode ?? 500,
+          message: result.error ?? AppString.defaultErrorMessage,
+          data: null,
+        );
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in deleteBranch: $e");
+      return StandardDeleteResponse(
+        statusCode: 500,
+        message: e.toString(),
+        data: null,
+      );
+    }
+    return null;
+  }
+
 }

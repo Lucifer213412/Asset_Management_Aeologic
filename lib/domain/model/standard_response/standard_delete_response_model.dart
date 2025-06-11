@@ -11,7 +11,7 @@ class StandardDeleteResponse {
 
   factory StandardDeleteResponse.fromJson(Map<String, dynamic> json) {
     return StandardDeleteResponse(
-      statusCode: json['statusCode'],
+      statusCode: json['statusCode'] ?? 0,
       message: json['message'],
       data: json['data'] != null ? DeletedData.fromJson(json['data']) : null,
     );

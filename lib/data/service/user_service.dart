@@ -4,7 +4,7 @@ import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
-import 'package:assest_managment/domain/model/user/create_user/create_user_model.dart'as user;
+import 'package:assest_managment/domain/model/standard_response/standard_delete_response_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_request_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_response_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
@@ -272,6 +272,37 @@ class UserService {
 
       )),
     );
+  }
+
+  Future<StandardDeleteResponse?> deleteUser(String id) async {
+    try {
+      final DataState<StandardDeleteResponse> result = await appRepository.deleteUserById(id);
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("deleteUser successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("deleteUser failed: ${result.error ?? 'Unknown error'}");
+
+        // Optional: Show user-facing error
+        // showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage);
+
+        return StandardDeleteResponse(
+          statusCode: result.errorCode ?? 500,
+          message: result.error ?? AppString.defaultErrorMessage,
+          data: null,
+        );
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in deleteUser: $e");
+      //showErrorSnackBar(message: e.toString());
+      return StandardDeleteResponse(
+        statusCode: 500,
+        message: e.toString(),
+        data: null,
+      );
+    }
+    return null;
   }
 
 

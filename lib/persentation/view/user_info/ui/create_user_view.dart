@@ -1,14 +1,11 @@
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
-import 'package:assest_managment/core/enum/user_role_enum.dart';
-
 import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
-import 'package:assest_managment/domain/model/user/create_user/create_user_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
 import 'package:assest_managment/persentation/view/user_info/widget/custom_text_field.dart';
 import 'package:assest_managment/persentation/view_model/user_info_controller/user_info_controller.dart';
@@ -84,7 +81,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
                 SizedBox(height: Dimensions.px12.h),
                 CustomInputField(   controller: controller.nameController, label: AppString.userName, inputType:  TextInputType.name, validator: Validators.validateName,),
                 SizedBox(height: Dimensions.px16.h),
-                CustomInputField(   controller: controller.phoneController, label: AppString.phone, inputType:  TextInputType.phone, validator: Validators.validatePhone,),
+                CustomInputField(   controller: controller.phoneController, label: AppString.phone, inputType:  TextInputType.phone, validator: Validators.validatePhone, maxLength: 10,),
                 SizedBox(height: Dimensions.px16.h),
                 CustomInputField(   controller: controller.emailController, label: AppString.email, inputType:  TextInputType.emailAddress, validator: Validators.validateEmail,),
                 // SizedBox(height: Dimensions.px16.h),

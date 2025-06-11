@@ -53,8 +53,15 @@ class UserInfoView extends GetView<UserController> {
                             name: user.userName,
                             title: AppString.user,
                             subtitle: '',
-                            onConfirm: () => controller.deleteUser(int.parse(user.id)),
-                            onCancel: () {},
+                            // onConfirm: () => controller.deleteUser(user.id),
+                            // onCancel: () {},
+                            onConfirm: () async {
+                              Navigator.of(context).pop(); // Close the dialog first
+                              await controller.deleteUser(user.id); // Then perform deletion
+                            },
+                            onCancel: () {
+                              Navigator.of(context).pop(); // Just close the dialog
+                            },
                           ),
                           backgroundColor: Colors.red,
                           icon: Icons.delete,

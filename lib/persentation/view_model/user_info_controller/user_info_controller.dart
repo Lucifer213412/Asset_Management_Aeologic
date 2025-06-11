@@ -5,9 +5,7 @@ import 'package:assest_managment/data/service/user_service.dart';
 import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
-import 'package:assest_managment/domain/model/user/create_user/create_user_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_request_model.dart';
-import 'package:assest_managment/domain/model/user/create_user/create_user_response_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
@@ -645,12 +643,33 @@ class UserController extends BaseController {
   }
 
   // Delete User (dummy only)
-  Future<void> deleteUser(int id) async {
+  // Future<void> deleteUser(int id) async {
+  //   showLoader();
+  //   await Future.delayed(const Duration(milliseconds: 500));
+  //   hideLoader();
+  //   showSuccessSnackBar(message: AppString.userDeletedSuccessfully);
+  // }
+
+  Future<void> deleteUser(String userId) async {
     showLoader();
-    await Future.delayed(const Duration(milliseconds: 500));
-    hideLoader();
-    showSuccessSnackBar(message: AppString.userDeletedSuccessfully);
+    try {
+      final response = await userService.deleteUser(userId);
+
+      if (response != null ) {
+        await fetchUsers(); // Refresh list after deletion
+        Get.back(); // Navigate back or close dialog
+        showSuccessSnackBar(message: response.message);
+      } else {
+        showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);
+      }
+    } catch (e) {
+      AppLogger.logError("Delete user error: $e");
+      showErrorSnackBar(message: e.toString());
+    } finally {
+      hideLoader();
+    }
   }
+
 
   // Populate Fields When Editing
   Future<void> populateFieldsForEdit(UserListModel user) async {

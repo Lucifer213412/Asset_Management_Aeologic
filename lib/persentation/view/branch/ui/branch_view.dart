@@ -135,7 +135,7 @@ class BranchPage extends GetView<BranchController> {
         }
 
         final branches = controller.branchList;
-        final dummyBranches = controller.filteredBranches;
+        //final dummyBranches = controller.filteredBranches;
         if (branches == []) {
           return const Center(child: Text(AppString.noBranch));
         }
@@ -183,7 +183,7 @@ class BranchPage extends GetView<BranchController> {
                                   name: b.branchName ?? '',
                                   onConfirm: () {
                                     Get.back();
-                                    controller.deleteBranchById(1);
+                                    controller.deleteBranchById(b.id.toString());
                                   },
                                   onCancel: () {
                                     controller.selectedIds.clear();

@@ -7,6 +7,7 @@ class CustomInputField extends StatelessWidget {
   final String? Function(String?)? validator;
   final bool isObscure;
   final Widget? suffixIcon;
+  final int? maxLength;
 
   const CustomInputField({
     super.key,
@@ -16,6 +17,7 @@ class CustomInputField extends StatelessWidget {
     required this.validator,
     this.isObscure = false,
     this.suffixIcon,
+    this.maxLength = 20,
   });
 
   @override
@@ -25,6 +27,7 @@ class CustomInputField extends StatelessWidget {
       keyboardType: inputType,
       obscureText: isObscure,
       validator: validator,
+      maxLength: maxLength,
       decoration: InputDecoration(
         labelText: label,
         border: const OutlineInputBorder(),

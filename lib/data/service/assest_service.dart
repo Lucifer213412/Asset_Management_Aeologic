@@ -2,8 +2,9 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
+import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
-import 'package:assest_managment/domain/model/asset/getAsset/asset_model.dart';
+import 'package:assest_managment/domain/model/standard_response/standard_delete_response_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
 class AssetService {
@@ -82,4 +83,32 @@ class AssetService {
 
     return AssetResponse();
   }
+
+  Future<StandardDeleteResponse?> deleteAsset(String id, DeleteAssetRequest requestData) async {
+    try {
+      final DataState<StandardDeleteResponse> result =
+      await appRepository.deleteAssetById(id, requestData);
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("deleteAsset successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("deleteAsset failed: ${result.error ?? 'Unknown error'}");
+        return StandardDeleteResponse(
+          statusCode: result.errorCode ?? 500,
+          message: result.error ?? AppString.defaultErrorMessage,
+          data: null,
+        );
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in deleteAsset: $e");
+      return StandardDeleteResponse(
+        statusCode: 500,
+        message: e.toString(),
+        data: null,
+      );
+    }
+    return null;
+  }
+
 }

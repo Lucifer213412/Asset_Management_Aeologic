@@ -25,6 +25,7 @@ import 'package:assest_managment/domain/model/organization/create_organization/c
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/organization/update_organization/update_organization_by_id_model.dart';
+import 'package:assest_managment/domain/model/standard_response/standard_delete_response_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_request_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_response_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
@@ -44,7 +45,7 @@ class AppRepository {
   Future<DataState<UserListResponse>> getAllUsers() => _apiImpl.getAllUsers();
   Future<DataState<UserListModel>> getUserById(String id) =>
       _apiImpl.getUserById(id);
-  Future<DataState<void>> deleteUserById(String id) =>
+  Future<DataState<StandardDeleteResponse>> deleteUserById(String id) =>
       _apiImpl.deleteUserById(id);
   Future<DataState<void>> bulkDeleteUsers(List<String> ids) =>
       _apiImpl.bulkDeleteUsers(ids);
@@ -61,7 +62,7 @@ class AppRepository {
       _apiImpl.getBranchById(id);
   Future<DataState<CreateBranchResponse>> createBranch(CreateBranchRequestModel data) =>
       _apiImpl.createBranch(data);
-  Future<DataState<void>> deleteBranchById(String id) =>
+  Future<DataState<StandardDeleteResponse>> deleteBranchById(String id) =>
       _apiImpl.deleteBranchById(id);
   Future<DataState<void>> bulkDeleteBranches(List<String> ids) =>
       _apiImpl.bulkDeleteBranches(ids);
@@ -77,7 +78,7 @@ class AppRepository {
       _apiImpl.getDepartmentById(id);
   Future<DataState<CreateDepartmentResponse>> createDepartment(CreateDepartmentRequest data) =>
       _apiImpl.createDepartment(data);
-  Future<DataState<void>> deleteDepartmentById(String id) =>
+  Future<DataState<StandardDeleteResponse>> deleteDepartmentById(String id) =>
       _apiImpl.deleteDepartmentById(id);
   Future<DataState<void>> bulkDeleteDepartments(List<String> ids) =>
       _apiImpl.bulkDeleteDepartments(ids);
@@ -91,7 +92,7 @@ class AppRepository {
       _apiImpl.getOrganizationById(id);
   Future<DataState<CreateOrganizationResponse>> createOrganization(CreateOrganizationRequest data) =>
       _apiImpl.createOrganization(data);
-  Future<DataState<void>> deleteOrganizationById(String id) =>
+  Future<DataState<StandardDeleteResponse>> deleteOrganizationById(String id) =>
       _apiImpl.deleteOrganizationById(id);
   Future<DataState<void>> bulkDeleteOrganizations(List<String> ids) =>
       _apiImpl.bulkDeleteOrganizations(ids);
@@ -102,7 +103,7 @@ class AppRepository {
   Future<DataState<AssetResponse>> getAssetList() => _apiImpl.getAssetList();
   Future<DataState<CreateAssetResponse>> createAsset(CreateAssetRequest data) =>
       _apiImpl.createAsset(data);
-  Future<DataState<void>> deleteAssetById(String id, DeleteAssetRequest data) =>
+  Future<DataState<StandardDeleteResponse>> deleteAssetById(String id, DeleteAssetRequest data) =>
       _apiImpl.deleteAssetById(id, data);
   Future<DataState<void>> bulkDeleteAssets(List<String> ids) =>
       _apiImpl.bulkDeleteAssets(ids);

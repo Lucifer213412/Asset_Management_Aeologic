@@ -3,13 +3,12 @@ import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/service/assest_service.dart';
 import 'package:assest_managment/data/service/organization_service.dart';
 import 'package:assest_managment/data/service/user_service.dart';
+import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart' as asset;
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
-import 'package:assest_managment/domain/model/asset/getAsset/asset_model.dart';
 import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
-import 'package:assest_managment/domain/model/user/create_user/create_user_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:flutter/material.dart';
@@ -241,13 +240,26 @@ class AssetController extends BaseController {
   }
 
 
-  Future<void> deleteAsset(int id) async {
+  Future<void> deleteAsset(String assetId, DeleteAssetRequest requestData) async {
     showLoader();
-    // await AssetService.deleteAsset(id);
-    // assetList.removeWhere((a) => a.id == id);
-    hideLoader();
-    Get.snackbar("Deleted", "Asset removed");
+    try {
+      final response = await assetService.deleteAsset(assetId, requestData);
+
+      if (response != null ) {
+        await getAssetList(); // Refresh asset list
+        Get.back(); // Close any modal/dialog if open
+        showSuccessSnackBar(message: response.message);
+      } else {
+        showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);
+      }
+    } catch (e) {
+      AppLogger.logError("Delete asset error: $e");
+      showErrorSnackBar(message: e.toString());
+    } finally {
+      hideLoader();
+    }
   }
+
 
   Future<void> updateAsset(int id) async {
     if (!formKey.currentState!.validate()) return;

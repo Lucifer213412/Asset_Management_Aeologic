@@ -877,7 +877,6 @@ class ApiImpl extends ApiServices {
     try {
       final response = await dioClient.delete(
         "${ApiUrlsConstant.getCreateUserUrl}/$id",
-        // Assuming endpoint is /users/:id
         options: Options(headers: {
           'Content-Type': 'application/json',
           'Authorization': "Bearer $accessToken",

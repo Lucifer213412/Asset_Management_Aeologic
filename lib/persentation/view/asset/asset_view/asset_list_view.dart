@@ -1,8 +1,8 @@
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
+import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
-import 'package:assest_managment/domain/model/asset/getAsset/asset_model.dart';
 import 'package:assest_managment/persentation/view/asset/add_assest/add_assest_view.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
 import 'package:assest_managment/persentation/view_model/assest_controller/assest_controller.dart';
@@ -106,17 +106,41 @@ class AssetView extends GetView<AssetController> {
     );
   }
 
+  // void _confirmDelete(BuildContext context, AssetListData? asset) {
+  //   DialogsBox.showDeleteSelectedDialog(
+  //     context: context,
+  //     name: asset?.assetName ?? "",
+  //     title: AppString.ucAsset,
+  //     subtitle: '',
+  //     onConfirm: () {
+  //       Get.back();
+  //       controller.deleteAsset(assetId, requestData)
+  //     },
+  //     onCancel: () => Get.back(),
+  //   );
+  // }
+
   void _confirmDelete(BuildContext context, AssetListData? asset) {
+    if (asset == null) return;
+
+    final String assetId = asset.id ?? '';
+
+    final DeleteAssetRequest requestData = DeleteAssetRequest(
+      departmentName: asset.department?.departmentName ?? '',
+      branchId: asset.branch?.id ?? '',
+    );
+
     DialogsBox.showDeleteSelectedDialog(
       context: context,
-      name: asset?.assetName ?? "",
+      name: asset.assetName ?? "",
       title: AppString.ucAsset,
       subtitle: '',
       onConfirm: () {
         Get.back();
-        controller.deleteAsset(int.parse(asset?.id ?? ''));
+        controller.deleteAsset(assetId, requestData);
       },
       onCancel: () => Get.back(),
     );
   }
+
 }

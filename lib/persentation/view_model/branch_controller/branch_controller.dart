@@ -1,6 +1,5 @@
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
-import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/service/branch_service.dart';
 import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/branch/branch_model.dart';
@@ -209,8 +208,6 @@ class BranchController extends BaseController {
 
   void addBranch(String name, String location, String orgId) async {
     isLoading.value = true;
-    final id = DateTime.now().millisecondsSinceEpoch;
-    final now = DateTime.now();
     showLoader();
     try {
       final CreateBranchRequestModel createBranchRequestModel = CreateBranchRequestModel(branchName: name, branchLocation: location, companyId: orgId);
@@ -283,10 +280,26 @@ class BranchController extends BaseController {
   //   selectedIds.clear();
   // }
 
-  Future<void> deleteBranchById(int id) async {
-    dummyBranchList.removeWhere((b) => b.id == id);
-    selectedIds.remove(id);
+  Future<void> deleteBranchById(String branchId) async {
+    showLoader();
+    try {
+      final response = await branchService.deleteBranch(branchId);
+
+      if (response != null) {
+        await getAllBranches(); // Refresh list
+        Get.back(); // Close modal/dialog
+        showSuccessSnackBar(message: response.message);
+      } else {
+        showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);
+      }
+    } catch (e) {
+      AppLogger.logError("Delete branch error: $e");
+      showErrorSnackBar(message: e.toString());
+    } finally {
+      hideLoader();
+    }
   }
+
 
   Future<void> deleteSelectedBranches() async {
     dummyBranchList.removeWhere((b) => selectedIds.contains(b.id));

@@ -79,7 +79,7 @@ class DepartmentController extends BaseController {
 
   Future<void> addDepartment(String name, int branchId) async {
     isLoading.value = true;
-    final now = DateTime.now();
+    //final now = DateTime.now();
     showLoader();
     try {
       final CreateDepartmentRequest createDepartmentRequest = CreateDepartmentRequest(departmentName: name, branchId: branchId.toString());
@@ -127,10 +127,26 @@ class DepartmentController extends BaseController {
     isLoading.value = false;
   }
 
-  void deleteDepartment(int id) {
-    dummyDepartmentList.removeWhere((d) => d.id == id);
-    selectedIds.remove(id);
+  Future<void> deleteDepartment(String departmentId) async {
+    showLoader();
+    try {
+      final response = await departmentService.deleteDepartment(departmentId);
+
+      if (response != null) {
+        await fetchDepartment(); // Refresh list after deletion
+        Get.back(); // Close modal/dialog
+        showSuccessSnackBar(message: response.message);
+      } else {
+        showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);
+      }
+    } catch (e) {
+      AppLogger.logError("Delete department error: $e");
+      showErrorSnackBar(message: e.toString());
+    } finally {
+      hideLoader();
+    }
   }
+
 
   void deleteSelected() {
     dummyDepartmentList.removeWhere((d) => selectedIds.contains(d.id));
