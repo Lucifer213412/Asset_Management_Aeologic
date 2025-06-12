@@ -4,6 +4,7 @@ import 'package:assest_managment/core/constants/validators.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
 import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
+import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
 import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +26,7 @@ class OrganizationView extends GetView<OrganizationController> {
           return  Center(child: Helper.platformProgressWidget());
         }
 
-        if (controller.organizationList == []) {
+        if (controller.organizationList.isEmpty) {
           return  Center(
             child: Text(
               AppString.noOrganization,
@@ -40,7 +41,7 @@ class OrganizationView extends GetView<OrganizationController> {
             itemCount: controller.organizationList.length,
             itemBuilder: (_, index) {
              // final dummyOrg = controller.dummyOrganizationList[index];
-              final org = controller.organizationList[index];
+              final OrganizationList org = controller.organizationList[index];
               return Padding(
                 padding:  EdgeInsets.symmetric(vertical: Dimensions.px6.w),
                 child: Slidable(
@@ -148,13 +149,15 @@ class OrganizationView extends GetView<OrganizationController> {
           ElevatedButton(
             child: Text(isEdit ? AppString.update : AppString.create),
             onPressed: () {
-              if (formKey.currentState!.validate()) {
+              if (formKey.currentState?.validate() ?? false) {
+                final name = nameController.text.trim();
+                final request = StandardOrganizationRequest(organizationName: name);
                 isEdit
                     ? controller.updateOrganization(
-                   int.parse( org!.id), nameController.text.trim())
+                   org!.id, request)
                     : controller.addOrganization(nameController.text.trim());
-                nameController.clear();
                 Get.back();
+                nameController.clear();
               }
             },
           )

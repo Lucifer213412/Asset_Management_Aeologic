@@ -29,7 +29,7 @@ import 'package:assest_managment/domain/model/department/department_by_id_model.
 import 'package:assest_managment/domain/model/department/department_model.dart';
 import 'package:assest_managment/domain/model/department/update_department/update_department_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
-import 'package:assest_managment/domain/model/organization/create_organization/create_organizaton_request_model.dart';
+import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/organization/update_organization/update_organization_by_id_model.dart';
@@ -117,8 +117,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<LoginResponse>> loginUser(String userEmailId,
-      String password) async {
+  Future<DataState<LoginResponse>> loginUser(String userEmailId, String password) async {
     try {
       var data = jsonEncode({
         'email': userEmailId,
@@ -164,8 +163,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<CreateUserResponse>> createUser(
-      CreateUserRequest data) async {
+  Future<DataState<CreateUserResponse>> createUser(CreateUserRequest data) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.post(
@@ -198,7 +196,7 @@ class ApiImpl extends ApiServices {
     }
   }
 
-  @override
+  //@override
   // Future<DataState<UserListResponse>> getUserList() async {
   //   String accessToken = SharedPreference.accessToken();
   //   AppLogger.log(accessToken);
@@ -348,8 +346,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(
-      String orgId) async {
+  Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId) async {
     String accessToken = SharedPreference.accessToken();
     String url = "${ApiUrlsConstant.getBranchesByOrgIdUrl}/$orgId/branches"
         "";
@@ -871,6 +868,7 @@ class ApiImpl extends ApiServices {
     }
   }
 
+
   @override
   Future<DataState<StandardDeleteResponse>> deleteUserById(String id) async {
     String accessToken = SharedPreference.accessToken();
@@ -1004,14 +1002,13 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<UpdateOrganizationResponse>> updateOrganizationById(String id,
-      String organizationName) async {
+  Future<DataState<UpdateOrganizationResponse>> updateOrganizationById(String id, StandardOrganizationRequest data) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.put(
         "${ApiUrlsConstant.updateOrganizationByIdUrl}/$id",
         // Make sure this URL is defined
-        data: organizationName,
+        data: data.toJson(),
         options: Options(headers: {
           'Content-Type': 'application/json',
           'Authorization': "Bearer $accessToken",
@@ -1020,6 +1017,7 @@ class ApiImpl extends ApiServices {
 
       if (response.statusCode == 200 || response.statusCode == 204) {
         AppLogger.log("Organization updated successfully");
+        // return DataSuccess(UpdateOrganizationResponse.fromJson(response.data));
         return const DataSuccess(null);
       } else {
         AppLogger.logError(
@@ -1086,7 +1084,9 @@ class ApiImpl extends ApiServices {
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         AppLogger.log("Asset created successfully");
-        return const DataSuccess(null);
+        // return const DataSuccess(null);
+        final parsed = CreateAssetResponse.fromJson(response.data);
+        return DataSuccess(parsed);
       } else {
         AppLogger.logError(
             "Create asset error: ${response.statusCode} ${response
@@ -1205,7 +1205,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<CreateOrganizationResponse>> createOrganization(CreateOrganizationRequest data) async {
+  Future<DataState<CreateOrganizationResponse>> createOrganization(StandardOrganizationRequest data) async {
     String accessToken = SharedPreference.accessToken();
     String url = ApiUrlsConstant.createOrganizationUrl;
 

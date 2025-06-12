@@ -21,7 +21,7 @@ import 'package:assest_managment/domain/model/department/department_by_id_model.
 import 'package:assest_managment/domain/model/department/department_model.dart';
 import 'package:assest_managment/domain/model/department/update_department/update_department_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
-import 'package:assest_managment/domain/model/organization/create_organization/create_organizaton_request_model.dart';
+import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/organization/update_organization/update_organization_by_id_model.dart';
@@ -55,16 +55,15 @@ abstract class ApiServices {
 
   //Create APIs
   Future<DataState<void>> createBulkUserByExcelFile(String filePath);
-  Future<DataState<CreateOrganizationResponse>> createOrganization(CreateOrganizationRequest data);
+  Future<DataState<CreateOrganizationResponse>> createOrganization(StandardOrganizationRequest data);
   Future<DataState<CreateBranchResponse>> createBranch(CreateBranchRequestModel data);
   Future<DataState<CreateDepartmentResponse>> createDepartment(CreateDepartmentRequest data);
-  Future<DataState<CreateAssetResponse>> createAsset(CreateAssetRequest data); //response file remaining
-
+  Future<DataState<CreateAssetResponse>> createAsset(CreateAssetRequest data);
 
 
   //Update APIs
   Future<DataState<UpdateUserResponse>> updateUserById(String id,CreateUserRequest data);
-  Future<DataState<UpdateOrganizationResponse>> updateOrganizationById(String id,String organizationName);
+  Future<DataState<UpdateOrganizationResponse>> updateOrganizationById(String id,StandardOrganizationRequest data);
   Future<DataState<UpdateBranchResponse>> updateBranchById(String id, UpdateBranchRequest data);
   Future<DataState<UpdateDepartmentResponse>> updateDepartmentById(String id, String departmentName);
   Future<DataState<UpdateAssetResponse>> updateAssetById(String id, CreateAssetRequest data);

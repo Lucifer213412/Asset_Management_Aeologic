@@ -2,7 +2,7 @@
 // import 'package:assest_managment/core/utils/app_logger.dart';
 // import 'package:assest_managment/data/service/organization_service.dart';
 // import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
-// import 'package:assest_managment/domain/model/organization/create_organization/create_organizaton_request_model.dart';
+// import 'package:assest_managment/domain/model/organization/create_organization/standard_organizaton_request_model.dart';
 // import 'package:assest_managment/domain/model/organization/organization_model.dart';
 // import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 // import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
@@ -118,8 +118,9 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/service/organization_service.dart';
 import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
-import 'package:assest_managment/domain/model/organization/create_organization/create_organizaton_request_model.dart';
+import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
+import 'package:assest_managment/domain/model/organization/update_organization/update_organization_by_id_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:get/get.dart';
@@ -163,7 +164,7 @@ class OrganizationController extends BaseController {
   Future<void> addOrganization(String name) async {
     showLoader();
     try {
-      final CreateOrganizationRequest createOrganizationRequest = CreateOrganizationRequest(organizationName: name);
+      final StandardOrganizationRequest createOrganizationRequest = StandardOrganizationRequest(organizationName: name);
       final CreateOrganizationResponse createOrganizationResponse = await organizationService.createOrganization(createOrganizationRequest);
 
       if (createOrganizationResponse.statusCode == 200 || createOrganizationResponse.statusCode == 201) {
@@ -182,14 +183,74 @@ class OrganizationController extends BaseController {
     }
   }
 
-  void updateOrganization(int id, String newName) {
-    final index = dummyOrganizationList.indexWhere((org) => org.id == id);
-    if (index != -1) {
-      dummyOrganizationList[index] = DummyOrganization(id: id, name: newName);
+  // void updateOrganization(int id, String newName) {
+  //   final index = dummyOrganizationList.indexWhere((org) => org.id == id);
+  //   if (index != -1) {
+  //     dummyOrganizationList[index] = DummyOrganization(id: id, name: newName);
+  //   }
+  // }
+
+  // Future<void> updateOrganization(String id, StandardOrganizationRequest data) async {
+  //   showLoader();
+  //
+  //   final request = StandardOrganizationRequest(organizationName: data.organizationName);
+  //
+  //   try {
+  //     final response = await organizationService.updateOrganizationById(id, request);
+  //
+  //     if (response?.success == true) {
+  //       // Update organizationList with the new updated data
+  //       final updatedOrg = response?.data?.result;
+  //       if (updatedOrg != null) {
+  //         int index = organizationList.indexWhere((org) => org.id == updatedOrg.id);
+  //         if (index != -1) {
+  //           organizationList[index] = OrganizationList(
+  //             id: updatedOrg.id,
+  //             organizationName: updatedOrg.organizationName,
+  //             createdAt: updatedOrg.createdAt,
+  //             updatedAt: updatedOrg.updatedAt,
+  //             branches: (updatedOrg.branches as List<dynamic>?)
+  //                 ?.map((e) => Branch.fromJson(e as Map<String, dynamic>))
+  //                 .toList() ??
+  //                 [],
+  //           );
+  //         }
+  //         await getAllOrganizations();
+  //       }
+  //       Get.back(); // Close dialog or form
+  //     } else {
+  //       showErrorSnackBar(message: response?.message ?? '');
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Error updating organization: $e");
+  //     showErrorSnackBar(message: e.toString());
+  //   } finally {
+  //     hideLoader();
+  //   }
+  // }
+
+  Future<void> updateOrganization(String id, StandardOrganizationRequest data) async {
+    showLoader();
+    try {
+      final StandardOrganizationRequest request = StandardOrganizationRequest(organizationName: data.organizationName);
+      final UpdateOrganizationResponse? updateOrganizationResponse = await organizationService.updateOrganizationById(id, request);
+
+      if (updateOrganizationResponse != null ) {
+        await getAllOrganizations();
+        Get.back();
+        showSuccessSnackBar(message: updateOrganizationResponse.message ?? 'Organization updated successfully');
+      } else {
+        showErrorSnackBar(message: updateOrganizationResponse?.message ?? AppString.defaultErrorMessage);
+      }
+    } catch (e) {
+      AppLogger.logError("Error updating organization: $e");
+      showErrorSnackBar(message: e.toString());
+    } finally {
+      hideLoader();
     }
   }
 
-  // ✅ Updated: Real-time Delete API call
+
   Future<void> deleteOrganizationById(String id) async {
     showLoader();
     try {

@@ -3,6 +3,7 @@ import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/service/assest_service.dart';
 import 'package:assest_managment/data/service/organization_service.dart';
 import 'package:assest_managment/data/service/user_service.dart';
+import 'package:assest_managment/domain/model/asset/create_asset/create_asset_request_model.dart';
 import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart' as asset;
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
@@ -18,6 +19,7 @@ import 'package:get/get.dart';
 class AssetController extends BaseController {
   // var assetList = <AssetModel>[].obs;
   final  AssetService assetService = AssetService();
+
   final UserService userService = UserService();
   final OrganizationService organizationService = OrganizationService();
 
@@ -29,6 +31,7 @@ class AssetController extends BaseController {
 
   // var isLoading = false.obs;
 
+  //final assetNameController = TextEditingController(); // Asset Name
   final nameController = TextEditingController();
   final uniqueIdController = TextEditingController();
   final brandController = TextEditingController();
@@ -38,11 +41,12 @@ class AssetController extends BaseController {
   final selectedBranch = Rxn<BranchByOrg>();
   final selectedDepartment = Rxn<DepartmentsByBranch>();
 
-  final statusOptions = ['Active', 'In Use', 'Maintenance'];
+  final statusOptions = ['UNASSIGNED', 'ASSIGNED', 'IN_USE', 'LOST', 'DAMAGED', 'IN_REPAIR', 'UNDER_MAINTENANCE', 'RETIRED', 'DISPOSED'];
   var selectedStatus = RxnString();
 
   final formKey = GlobalKey<FormState>();
 
+  // List<String> statusList = ["Active", "Inactive"];
 
   // Static Branches & Departments
   // var branches = <Branch>[
@@ -198,46 +202,47 @@ class AssetController extends BaseController {
     serialNumberController.clear();
     descriptionController.clear();
     selectedStatus.value = null;
+    selectedOrganization.value = null;
     selectedBranch.value = null;
     selectedDepartment.value = null;
   }
 
 
-  Future<void> addAsset() async {
-    if (!formKey.currentState!.validate()) return;
-
-    if (selectedStatus.value == null) {
-      showSuccessSnackBar(message: AppString.selectStatus);
-      return;
-    }
-
-    if (selectedBranch.value == null || selectedDepartment.value == null) {
-      Get.snackbar("Error", "Please select branch and department");
-      return;
-    }
-
-    showLoader();
-
-    // final newAsset = AssetModel(
-    //   id: DateTime.now().millisecondsSinceEpoch,
-    //   name: nameController.text.trim(),
-    //   uniqueId: uniqueIdController.text.trim(),
-    //   brand: brandController.text.trim(),
-    //   model: modelController.text.trim(),
-    //   serialNumber: serialNumberController.text.trim(),
-    //   status: selectedStatus.value!,
-    //   description: descriptionController.text.trim(),
-    //   branchId: selectedBranch.value!.id,
-    //   departmentId: selectedDepartment.value!.id,
-    // );
-
-    // await AssetService.addAsset(newAsset);
-    // assetList.add(newAsset);
-    clearFormFields();
-    hideLoader();
-    Get.back();
-    Get.snackbar("Success", "Asset added successfully");
-  }
+  // Future<void> addAsset() async {
+  //   if (!formKey.currentState!.validate()) return;
+  //
+  //   if (selectedStatus.value == null) {
+  //     showSuccessSnackBar(message: AppString.selectStatus);
+  //     return;
+  //   }
+  //
+  //   if (selectedBranch.value == null || selectedDepartment.value == null) {
+  //     Get.snackbar("Error", "Please select branch and department");
+  //     return;
+  //   }
+  //
+  //   showLoader();
+  //   await createAsset();
+  //   // final newAsset = AssetModel(
+  //   //   id: DateTime.now().millisecondsSinceEpoch,
+  //   //   name: nameController.text.trim(),
+  //   //   uniqueId: uniqueIdController.text.trim(),
+  //   //   brand: brandController.text.trim(),
+  //   //   model: modelController.text.trim(),
+  //   //   serialNumber: serialNumberController.text.trim(),
+  //   //   status: selectedStatus.value!,
+  //   //   description: descriptionController.text.trim(),
+  //   //   branchId: selectedBranch.value!.id,
+  //   //   departmentId: selectedDepartment.value!.id,
+  //   // );
+  //
+  //   // await AssetService.addAsset(newAsset);
+  //   // assetList.add(newAsset);
+  //   clearFormFields();
+  //   hideLoader();
+  //   Get.back();
+  //   Get.snackbar("Success", "Asset added successfully");
+  // }
 
 
   Future<void> deleteAsset(String assetId, DeleteAssetRequest requestData) async {
@@ -304,5 +309,56 @@ class AssetController extends BaseController {
     serialNumberController.dispose();
     descriptionController.dispose();
     super.onClose();
+  }
+
+  CreateAssetRequest _createAssetModel() {
+    return CreateAssetRequest(
+      assetName: nameController.text.trim(),
+      uniqueId: uniqueIdController.text.trim(),
+      brand: brandController.text.trim(),
+      model: modelController.text.trim(),
+      serialNumber: serialNumberController.text.trim(),
+      status: selectedStatus.value ?? "ACTIVE",
+      description: descriptionController.text.trim(),
+      companyId: selectedOrganization.value?.id ?? "",
+      branchId: selectedBranch.value?.id ?? "",
+      departmentId: selectedDepartment.value?.id ?? "",
+    );
+  }
+
+  bool _validateAssetForm() {
+    if (nameController.text.trim().isEmpty ||
+        selectedOrganization.value == null ||
+        selectedBranch.value == null ||
+        selectedDepartment.value == null ||
+        selectedStatus.value == null) {
+      showErrorSnackBar(message: AppString.completeAllDetails);
+      return false;
+    }
+    return true;
+  }
+
+  Future<void> createAsset() async {
+    if (!_validateAssetForm()) return;
+
+    showLoader();
+    try {
+      final request = _createAssetModel();
+      final response = await assetService.createAsset(request);
+
+      if (response?.success == true ) {
+        await getAssetList();
+        clearFormFields();
+        Get.back();
+        showSuccessSnackBar(message: response?.message ?? '');
+      } else {
+        showErrorSnackBar(message: response?.message ?? '');
+      }
+    } catch (e) {
+      AppLogger.logError("Create asset error: $e");
+      showErrorSnackBar(message: e.toString());
+    } finally {
+      hideLoader();
+    }
   }
 }

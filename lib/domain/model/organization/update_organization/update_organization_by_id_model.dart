@@ -1,13 +1,13 @@
 class UpdateOrganizationResponse {
-  final int status;
-  final bool success;
-  final String message;
+  final int? status;
+  final bool? success;
+  final String? message;
   final OrganizationData? data;
 
   UpdateOrganizationResponse({
-    required this.status,
-    required this.success,
-    required this.message,
+    this.status,
+    this.success,
+    this.message,
     this.data,
   });
 

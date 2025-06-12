@@ -3,8 +3,9 @@ import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
-import 'package:assest_managment/domain/model/organization/create_organization/create_organizaton_request_model.dart';
+import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
+import 'package:assest_managment/domain/model/organization/update_organization/update_organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/standard_response/standard_delete_response_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
@@ -45,7 +46,7 @@ class OrganizationService {
     return OrganizationResponse(organizations: []);
   }
 
-  Future<CreateOrganizationResponse> createOrganization(CreateOrganizationRequest data) async {
+  Future<CreateOrganizationResponse> createOrganization(StandardOrganizationRequest data) async {
     try {
       final DataState<CreateOrganizationResponse> result = await appRepository.createOrganization(data);
 
@@ -92,5 +93,36 @@ class OrganizationService {
     }
     return null;
   }
+
+  Future<UpdateOrganizationResponse?> updateOrganizationById(String id, StandardOrganizationRequest request) async {
+    try {
+      final DataState<UpdateOrganizationResponse> result = await appRepository.updateOrganizationById(id, request);
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("updateOrganization successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("updateOrganization failed: ${result.error ?? 'Unknown error'}");
+
+        return UpdateOrganizationResponse(
+          status: result.errorCode,
+          message: result.error ?? AppString.defaultErrorMessage,
+          success: false,
+          data: null,
+        );
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in updateOrganizationById: $e");
+
+      return UpdateOrganizationResponse(
+        status: 500,
+        success: false,
+        message: e.toString(),
+        data: null,
+      );
+    }
+    return null;
+  }
+
 }
 

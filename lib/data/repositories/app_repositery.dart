@@ -21,7 +21,7 @@ import 'package:assest_managment/domain/model/department/department_by_id_model.
 import 'package:assest_managment/domain/model/department/department_model.dart';
 import 'package:assest_managment/domain/model/department/update_department/update_department_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
-import 'package:assest_managment/domain/model/organization/create_organization/create_organizaton_request_model.dart';
+import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/organization/update_organization/update_organization_by_id_model.dart';
@@ -90,14 +90,14 @@ class AppRepository {
       _apiImpl.getOrganizationList();
   Future<DataState<OrganizationByIdModel>> getOrganizationById(String id) =>
       _apiImpl.getOrganizationById(id);
-  Future<DataState<CreateOrganizationResponse>> createOrganization(CreateOrganizationRequest data) =>
+  Future<DataState<CreateOrganizationResponse>> createOrganization(StandardOrganizationRequest data) =>
       _apiImpl.createOrganization(data);
   Future<DataState<StandardDeleteResponse>> deleteOrganizationById(String id) =>
       _apiImpl.deleteOrganizationById(id);
   Future<DataState<void>> bulkDeleteOrganizations(List<String> ids) =>
       _apiImpl.bulkDeleteOrganizations(ids);
-  Future<DataState<UpdateOrganizationResponse>> updateOrganizationById(String id, String organizationName) =>
-      _apiImpl.updateOrganizationById(id, organizationName);
+  Future<DataState<UpdateOrganizationResponse>> updateOrganizationById(String id, StandardOrganizationRequest data) =>
+      _apiImpl.updateOrganizationById(id, data);
 
   // Asset
   Future<DataState<AssetResponse>> getAssetList() => _apiImpl.getAssetList();

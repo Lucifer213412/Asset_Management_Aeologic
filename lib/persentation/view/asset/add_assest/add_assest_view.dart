@@ -132,11 +132,12 @@ class _AddAssetPageState extends State<AddAssetPage> {
                   child: ElevatedButton.icon(
                     onPressed: () {
                       if (controller.formKey.currentState!.validate()) {
-                        widget.isEdit ? controller.updateAsset(int.parse(widget.asset?.id ?? '0')) : controller.addAsset();
+                        widget.isEdit ? controller.updateAsset(int.parse(widget.asset?.id ?? '0')) : controller.createAsset();
                       }
                     },
                     icon: Icon(widget.isEdit ? Icons.update : Icons.add),
                     label: Text(widget.isEdit ? AppString.editAsset : AppString.addAsset),
+
                   ),
                 )
               ],

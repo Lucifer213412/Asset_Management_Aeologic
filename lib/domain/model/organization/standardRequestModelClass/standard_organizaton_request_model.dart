@@ -1,13 +1,13 @@
-class CreateOrganizationRequest {
+class StandardOrganizationRequest {
   final String organizationName;
 
-  CreateOrganizationRequest({
+  StandardOrganizationRequest({
     required this.organizationName,
   });
 
   // Factory constructor for creating instance from JSON
-  factory CreateOrganizationRequest.fromJson(Map<String, dynamic> json) {
-    return CreateOrganizationRequest(
+  factory StandardOrganizationRequest.fromJson(Map<String, dynamic> json) {
+    return StandardOrganizationRequest(
       organizationName: json['organizationName'] as String,
     );
   }
