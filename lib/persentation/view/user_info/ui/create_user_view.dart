@@ -3,10 +3,11 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
 import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
-import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
-import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
+import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
+import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
+import 'package:assest_managment/domain/model/user/standardRequestModel/standard_user_request_model.dart';
 import 'package:assest_managment/persentation/view/user_info/widget/custom_text_field.dart';
 import 'package:assest_managment/persentation/view_model/user_info_controller/user_info_controller.dart';
 import 'package:flutter/material.dart';
@@ -155,18 +156,42 @@ class _CreateUserPageState extends State<CreateUserPage> {
                 SizedBox(
                   width: double.infinity,
                   height: Dimensions.px50.h,
-                  child: ElevatedButton.icon(
-                    onPressed: () {print("object");
-                    String accessToken = SharedPreference.accessToken();
-print(accessToken);
+//                   child: ElevatedButton.icon(
+//                     onPressed: () {print("object");
+//                     String accessToken = SharedPreference.accessToken();
+// print(accessToken);
+//                     if (_formKey.currentState!.validate()) {
+//                         print("mnmnmnmm");
+//                         widget.isEdit == true ? controller.updateUser(widget.user!) : controller.createUser();
+//                       }
+//                     },
+//                     icon: const Icon(Icons.check_circle),
+//                     label: Text(widget.isEdit == true ? AppString.update : AppString.create),
+//                   ),
+                child: ElevatedButton.icon(
+                  onPressed: () {
                     if (_formKey.currentState!.validate()) {
-                        print("mnmnmnmm");
-                        widget.isEdit == true ? controller.updateUser(widget.user!) : controller.createUser();
+                      final userRequest = StandardUserRequest(
+                        userName: controller.nameController.text.trim(),
+                        email: controller.emailController.text.trim(),
+                        phone: controller.phoneController.text.trim(),
+                        userRole: controller.selectedUserType.value ?? "",
+                        status: controller.selectedStatus.value ?? "",
+                        companyId: controller.selectedOrganization.value?.id ?? "",
+                        branchId: controller.selectedBranch.value?.id ?? "",
+                        departmentId: controller.selectedDepartment.value?.id ?? "",
+                      );
+
+                      if (widget.isEdit == true && widget.user?.id != null) {
+                        controller.updateUser(widget.user!.id, userRequest);
+                      } else {
+                        controller.createUser();
                       }
-                    },
-                    icon: const Icon(Icons.check_circle),
-                    label: Text(widget.isEdit == true ? AppString.update : AppString.create),
-                  ),
+                    }
+                  },
+                  icon: const Icon(Icons.check_circle),
+                  label: Text(widget.isEdit == true ? AppString.update : AppString.create),
+                ),
                 ),
               ],
             ),

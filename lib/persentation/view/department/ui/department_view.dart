@@ -2,7 +2,7 @@ import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
 import 'package:assest_managment/core/utils/helper.dart';
-import 'package:assest_managment/domain/model/department/department_model.dart';
+import 'package:assest_managment/domain/model/department/getDepartment/department_model.dart';
 import 'package:assest_managment/persentation/view/department/ui/widget/department_filter.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
 import 'package:assest_managment/persentation/view_model/department_controller/department_controller.dart';

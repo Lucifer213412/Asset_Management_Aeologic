@@ -94,6 +94,12 @@ class AuthController extends BaseController {
         emailController.clear();
         passwordController.clear();
 
+         _preferences.setUserName(response.data?.user?.userName ?? "");
+         _preferences.setUserEmail(response.data?.user?.email ?? "");
+         //_preferences.setUserProfileImage(response.data?.user?.profileImage ?? "");
+
+         emailController.clear();
+         passwordController.clear();
         Get.offAll(() => const HomeView());
       } else {
         showErrorSnackBar(message:response?.message ?? AppString.defaultErrorMessage );

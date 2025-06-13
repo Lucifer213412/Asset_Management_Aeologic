@@ -3,12 +3,13 @@ import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/service/assest_service.dart';
 import 'package:assest_managment/data/service/organization_service.dart';
 import 'package:assest_managment/data/service/user_service.dart';
-import 'package:assest_managment/domain/model/asset/create_asset/create_asset_request_model.dart';
+import 'package:assest_managment/domain/model/asset/standard_asset_request/standard_asset_request_model.dart';
 import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart' as asset;
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
-import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
-import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
+import 'package:assest_managment/domain/model/asset/update_asset/update_asset_response_model.dart';
+import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
+import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
@@ -266,39 +267,78 @@ class AssetController extends BaseController {
   }
 
 
-  Future<void> updateAsset(int id) async {
-    if (!formKey.currentState!.validate()) return;
+  // Future<void> updateAsset(int id) async {
+  //   if (!formKey.currentState!.validate()) return;
+  //
+  //   // if (selectedStatus.value == null ||
+  //   //     selectedBranch.value == null ||
+  //   //     selectedDepartment.value == null) {
+  //   //   Get.snackbar("Error", "Please complete all fields");
+  //   //   return;
+  //   // }
+  //   //
+  //   // showLoader();
+  //   // final updated = AssetModel(
+  //   //   id: id,
+  //   //   name: nameController.text.trim(),
+  //   //   uniqueId: uniqueIdController.text.trim(),
+  //   //   brand: brandController.text.trim(),
+  //   //   model: modelController.text.trim(),
+  //   //   serialNumber: serialNumberController.text.trim(),
+  //   //   status: selectedStatus.value!,
+  //   //   description: descriptionController.text.trim(),
+  //   //   branchId: selectedBranch.value!.id,
+  //   //   departmentId: selectedDepartment.value!.id,
+  //   // );
+  //   //
+  //   // await AssetService.updateAsset(updated);
+  //   // final index = assetList.indexWhere((a) => a.id == id);
+  //   // if (index != -1) assetList[index] = updated;
+  //
+  //   clearFormFields();
+  //   hideLoader();
+  //   Get.back();
+  //   Get.snackbar("Updated", "Asset updated successfully");
+  // }
 
-    // if (selectedStatus.value == null ||
-    //     selectedBranch.value == null ||
-    //     selectedDepartment.value == null) {
-    //   Get.snackbar("Error", "Please complete all fields");
-    //   return;
-    // }
-    //
-    // showLoader();
-    // final updated = AssetModel(
-    //   id: id,
-    //   name: nameController.text.trim(),
-    //   uniqueId: uniqueIdController.text.trim(),
-    //   brand: brandController.text.trim(),
-    //   model: modelController.text.trim(),
-    //   serialNumber: serialNumberController.text.trim(),
-    //   status: selectedStatus.value!,
-    //   description: descriptionController.text.trim(),
-    //   branchId: selectedBranch.value!.id,
-    //   departmentId: selectedDepartment.value!.id,
-    // );
-    //
-    // await AssetService.updateAsset(updated);
-    // final index = assetList.indexWhere((a) => a.id == id);
-    // if (index != -1) assetList[index] = updated;
+  Future<void> updateAsset(String id, StandardAssetRequest data) async {
+    showLoader();
+    try {
+      final StandardAssetRequest request = StandardAssetRequest(
+        assetName: data.assetName,
+        uniqueId: data.uniqueId,
+        brand: data.brand,
+        model: data.model,
+        serialNumber: data.serialNumber,
+        status: data.status,
+        description: data.description,
+        branchId: data.branchId,
+        departmentId: data.departmentId,
+        companyId: data.companyId,
+      );
 
-    clearFormFields();
-    hideLoader();
-    Get.back();
-    Get.snackbar("Updated", "Asset updated successfully");
+      final UpdateAssetResponse? updateAssetResponse =
+      await assetService.updateAssetById(id, request);
+
+      if (updateAssetResponse != null ) {
+        await getAssetList(); // optional refresh
+        Get.back();
+        showSuccessSnackBar(
+          message: updateAssetResponse.message,
+        );
+      } else {
+        showErrorSnackBar(
+          message: updateAssetResponse?.message ?? AppString.defaultErrorMessage,
+        );
+      }
+    } catch (e) {
+      AppLogger.logError("Error updating asset: $e");
+      showErrorSnackBar(message: e.toString());
+    } finally {
+      hideLoader();
+    }
   }
+
 
   @override
   void onClose() {
@@ -311,8 +351,8 @@ class AssetController extends BaseController {
     super.onClose();
   }
 
-  CreateAssetRequest _createAssetModel() {
-    return CreateAssetRequest(
+  StandardAssetRequest _createAssetModel() {
+    return StandardAssetRequest(
       assetName: nameController.text.trim(),
       uniqueId: uniqueIdController.text.trim(),
       brand: brandController.text.trim(),

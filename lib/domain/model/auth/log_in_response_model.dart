@@ -101,6 +101,8 @@ class User {
     );
   }
 
+  //get profileImage => null; //Just for checking the profile image working or not!!
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,

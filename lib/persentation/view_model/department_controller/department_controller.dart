@@ -4,8 +4,10 @@ import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/data/service/deparment_service.dart';
 import 'package:assest_managment/domain/model/department/create_department/create_department_request_model.dart';
 import 'package:assest_managment/domain/model/department/create_department/create_department_response_model.dart' as depResponse;
-import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart' as department;
-import 'package:assest_managment/domain/model/department/department_model.dart';
+import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart' as department;
+import 'package:assest_managment/domain/model/department/getDepartment/department_model.dart';
+import 'package:assest_managment/domain/model/department/update_department/update_department_request_model.dart';
+import 'package:assest_managment/domain/model/department/update_department/update_department_response_model.dart' as updateDepartmentRes;
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:get/get.dart';
@@ -57,9 +59,9 @@ class DepartmentController extends BaseController {
       // Update observable list
       departmentList.value = department.data?.departments ?? [];
 
-      AppLogger.log("Fetched ${departmentList.length} users successfully.");
+      AppLogger.log("Fetched ${departmentList.length} departments successfully.");
     } catch (e) {
-      AppLogger.logError("Error fetching users: $e");
+      AppLogger.logError("Error fetching departments: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     } finally {
       hideLoader();
@@ -109,23 +111,32 @@ class DepartmentController extends BaseController {
     isLoading.value = false;
   }
 
-  Future<void> editDepartment(int id, String name) async {
-    isLoading.value = true;
-    final index = dummyDepartmentList.indexWhere((d) => d.id == id);
-    if (index != -1) {
-      final old = dummyDepartmentList[index];
-     final updated = Department(
-        id: old.id,
-        name: name,
-        branchId: old.branchId,
-        //createdAt: old.createdAt,
-        // updatedAt: DateTime.now(),
+  Future<void> updateDepartment(String id, UpdateDepartmentRequest data) async {
+    showLoader();
+    try {
+      final UpdateDepartmentRequest request = UpdateDepartmentRequest(
+        departmentName: data.departmentName,
       );
-      await DepartmentService.saveDepartment(updated);
-      dummyDepartmentList[index] = updated;
+
+      final updateDepartmentRes.UpdateDepartmentResponse? updateDepartmentResponse = await departmentService.updateDepartmentById(id, request);
+
+      if (updateDepartmentResponse != null ) {
+        await fetchDepartment(); // Create this similar to getAllOrganizations
+        Get.back();
+        showSuccessSnackBar(message: updateDepartmentResponse.message);
+      } else {
+        showErrorSnackBar(
+          message: updateDepartmentResponse?.message ?? AppString.defaultErrorMessage,
+        );
+      }
+    } catch (e) {
+      AppLogger.logError("Error updating department: $e");
+      showErrorSnackBar(message: e.toString());
+    } finally {
+      hideLoader();
     }
-    isLoading.value = false;
   }
+
 
   Future<void> deleteDepartment(String departmentId) async {
     showLoader();

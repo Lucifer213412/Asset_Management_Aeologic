@@ -106,8 +106,8 @@ class OrganizationService {
 
         return UpdateOrganizationResponse(
           status: result.errorCode,
-          message: result.error ?? AppString.defaultErrorMessage,
           success: false,
+          message: result.error ?? AppString.defaultErrorMessage,
           data: null,
         );
       }

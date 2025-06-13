@@ -1,10 +1,12 @@
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/service/branch_service.dart';
-import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
-import 'package:assest_managment/domain/model/branch/branch_model.dart';
-import 'package:assest_managment/domain/model/branch/create_branch_request_model.dart';
-import 'package:assest_managment/domain/model/branch/create_branch_response_model.dart' as model;
+import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
+import 'package:assest_managment/domain/model/branch/getBranch/branch_model.dart';
+import 'package:assest_managment/domain/model/branch/create_branch/create_branch_request_model.dart';
+import 'package:assest_managment/domain/model/branch/create_branch/create_branch_response_model.dart' as model;
+import 'package:assest_managment/domain/model/branch/update_branch/update_branch_request_model.dart';
+import 'package:assest_managment/domain/model/branch/update_branch/update_branch_response_model.dart' as branch_response;
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:get/get.dart';
@@ -239,36 +241,64 @@ class BranchController extends BaseController {
     isLoading.value = false;
   }
 
-  void editBranch(int id, String name, String location) async {
-    isLoading.value = true;
-    final index = dummyBranchList.indexWhere((b) => b.id == id);
-    if (index != -1) {
-      final old = dummyBranchList[index];
-      final updated = DummyBranch(
-        id: old.id,
-        name: name,
-        location: location,
-        organizationId: old.organizationId,
-        createdAt: old.createdAt,
-        updatedAt: DateTime.now(),
-      );
-      await BranchService.saveBranch(updated);
-      dummyBranchList[index] = updated;
-      showSuccessSnackBar( message: AppString.branchEditSuccessfully);
+  // void editBranch(int id, String name, String location) async {
+  //   isLoading.value = true;
+  //   final index = dummyBranchList.indexWhere((b) => b.id == id);
+  //   if (index != -1) {
+  //     final old = dummyBranchList[index];
+  //     final updated = DummyBranch(
+  //       id: old.id,
+  //       name: name,
+  //       location: location,
+  //       organizationId: old.organizationId,
+  //       createdAt: old.createdAt,
+  //       updatedAt: DateTime.now(),
+  //     );
+  //     await BranchService.saveBranch(updated);
+  //     dummyBranchList[index] = updated;
+  //     showSuccessSnackBar( message: AppString.branchEditSuccessfully);
+  //
+  //   }
+  //   // if (index != -1) {
+  //   //   final old = branchList[index];
+  //   //   final updated = old.copyWith(
+  //   //     name: name,
+  //   //     location: location,
+  //   //     updatedAt: DateTime.now(),
+  //   //   );
+  //   //   await BranchService.saveBranch(updated);
+  //   //   branchList[index] = updated;
+  //   // }
+  //   isLoading.value = false;
+  // }
 
+  Future<void> updateBranch(String id, UpdateBranchRequest data) async {
+    showLoader();
+    try {
+      final UpdateBranchRequest request = UpdateBranchRequest(
+        branchName: data.branchName,
+        branchLocation: data.branchLocation,
+      );
+
+      final branch_response.UpdateBranchResponse? updateBranchResponse = await branchService.updateBranchById(id, request);
+
+      if (updateBranchResponse != null) {
+        await getAllBranches();
+        Get.back();
+        showSuccessSnackBar(message: updateBranchResponse.message);
+      } else {
+        showErrorSnackBar(
+          message: updateBranchResponse?.message ?? AppString.defaultErrorMessage,
+        );
+      }
+    } catch (e) {
+      AppLogger.logError("Error updating branch: $e");
+      showErrorSnackBar(message: e.toString());
+    } finally {
+      hideLoader();
     }
-    // if (index != -1) {
-    //   final old = branchList[index];
-    //   final updated = old.copyWith(
-    //     name: name,
-    //     location: location,
-    //     updatedAt: DateTime.now(),
-    //   );
-    //   await BranchService.saveBranch(updated);
-    //   branchList[index] = updated;
-    // }
-    isLoading.value = false;
   }
+
 
   // void deleteBranch(int id) {
   //   branchList.removeWhere((b) => b.id == id);

@@ -2,7 +2,8 @@
 
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
-import 'package:assest_managment/domain/model/branch/branch_model.dart';
+import 'package:assest_managment/domain/model/branch/getBranch/branch_model.dart';
+import 'package:assest_managment/domain/model/branch/update_branch/update_branch_request_model.dart';
 import 'package:assest_managment/persentation/view/organization/widget/custom_text_field.dart';
 import 'package:assest_managment/persentation/view_model/branch_controller/branch_controller.dart';
 import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
@@ -74,20 +75,41 @@ void showCreateBranchDialog({bool isEdit = false, Branch? branch}) async {
           child: const Text(AppString.cancel),
         ),
         ElevatedButton(
+          child: Text(isEdit ? AppString.update : AppString.create),
           onPressed: () {
-            if (formKey.currentState!.validate()) {
-              if (isEdit) {
-                branchController.editBranch(
-                    int.parse(branch?.company?.id ?? ''), nameCtrl.text.trim(), locCtrl.text.trim());
-              } else {
-                branchController.addBranch(
-                    nameCtrl.text.trim(), locCtrl.text.trim(), selectedOrg.value.toString());
-              }
+            if (formKey.currentState?.validate() ?? false) {
+              final name = nameCtrl.text.trim();
+              final location = locCtrl.text.trim();
+              final request = UpdateBranchRequest(
+                branchName: name,
+                branchLocation: location,
+              );
+
+              isEdit
+                  ? branchController.updateBranch(branch!.id.toString(), request)
+                  : branchController.addBranch(name, location, selectedOrg.value.toString());
+
               Get.back();
+              nameCtrl.clear();
+              locCtrl.clear();
             }
           },
-          child: Text(isEdit ? AppString.update : AppString.create),
-        ),
+        )
+
+        // ElevatedButton(
+        //   onPressed: () {
+        //     if (formKey.currentState!.validate()) {
+        //       if (isEdit) {
+        //         branchController.updateBranch(branch!.id, data)
+        //       } else {
+        //         branchController.addBranch(
+        //             nameCtrl.text.trim(), locCtrl.text.trim(), selectedOrg.value.toString());
+        //       }
+        //       Get.back();
+        //     }
+        //   },
+        //   child: Text(isEdit ? AppString.update : AppString.create),
+        // ),
       ],
     ),
   );

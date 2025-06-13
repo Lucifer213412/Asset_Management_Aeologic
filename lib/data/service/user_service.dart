@@ -2,12 +2,13 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
-import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
-import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
+import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
+import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
 import 'package:assest_managment/domain/model/standard_response/standard_delete_response_model.dart';
-import 'package:assest_managment/domain/model/user/create_user/create_user_request_model.dart';
+import 'package:assest_managment/domain/model/user/standardRequestModel/standard_user_request_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_response_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
+import 'package:assest_managment/domain/model/user/update_user/update_user_response_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
 
@@ -74,7 +75,7 @@ class UserService {
     return ['Active', 'Inactive'];
   }
 
-  Future<CreateUserResponse?> createUser(CreateUserRequest data) async {
+  Future<CreateUserResponse?> createUser(StandardUserRequest data) async {
     try {
       final DataState<CreateUserResponse> result = await appRepository.createUser(data);
 
@@ -305,6 +306,31 @@ class UserService {
     return null;
   }
 
+  Future<UpdateUserResponse?> updateUserById(String id, StandardUserRequest request) async {
+    try {
+      final DataState<UpdateUserResponse> result = await appRepository.updateUserById(id, request);
 
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("updateUser successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("updateUser failed: ${result.error ?? 'Unknown error'}");
+        return UpdateUserResponse(
+          statusCode: result.errorCode ?? 500,
+          message: result.error ?? AppString.defaultErrorMessage,
+          data: null,
+        );
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in updateUserById: $e");
+
+      return UpdateUserResponse(
+        statusCode: 500,
+        message: e.toString(),
+        data: null,
+      );
+    }
+    return null;
+  }
 
 }

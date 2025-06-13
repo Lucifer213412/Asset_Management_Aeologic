@@ -8,36 +8,37 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
-import 'package:assest_managment/domain/model/asset/create_asset/create_asset_request_model.dart';
+import 'package:assest_managment/domain/model/asset/standard_asset_request/standard_asset_request_model.dart';
 import 'package:assest_managment/domain/model/asset/create_asset/create_asset_response_model.dart';
 import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
-import 'package:assest_managment/domain/model/asset/update_asset/update_asset_by_id_model.dart';
+import 'package:assest_managment/domain/model/asset/update_asset/update_asset_response_model.dart';
 import 'package:assest_managment/domain/model/auth/log_in_response_model.dart';
-import 'package:assest_managment/domain/model/branch/branch_by_id_model.dart';
-import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
-import 'package:assest_managment/domain/model/branch/branch_model.dart';
-import 'package:assest_managment/domain/model/branch/create_branch_request_model.dart';
-import 'package:assest_managment/domain/model/branch/create_branch_response_model.dart';
-import 'package:assest_managment/domain/model/branch/update_branch/update_branch_by_id_model.dart';
-import 'package:assest_managment/domain/model/branch/update_branch_request_model.dart';
+import 'package:assest_managment/domain/model/branch/getBranch/branch_by_id_model.dart';
+import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
+import 'package:assest_managment/domain/model/branch/getBranch/branch_model.dart';
+import 'package:assest_managment/domain/model/branch/create_branch/create_branch_request_model.dart';
+import 'package:assest_managment/domain/model/branch/create_branch/create_branch_response_model.dart';
+import 'package:assest_managment/domain/model/branch/update_branch/update_branch_response_model.dart';
+import 'package:assest_managment/domain/model/branch/update_branch/update_branch_request_model.dart';
 import 'package:assest_managment/domain/model/dashboard/dashboard_model.dart';
 import 'package:assest_managment/domain/model/department/create_department/create_department_request_model.dart';
 import 'package:assest_managment/domain/model/department/create_department/create_department_response_model.dart';
-import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
-import 'package:assest_managment/domain/model/department/department_by_id_model.dart';
-import 'package:assest_managment/domain/model/department/department_model.dart';
-import 'package:assest_managment/domain/model/department/update_department/update_department_by_id_model.dart';
+import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
+import 'package:assest_managment/domain/model/department/getDepartment/department_by_id_model.dart';
+import 'package:assest_managment/domain/model/department/getDepartment/department_model.dart';
+import 'package:assest_managment/domain/model/department/update_department/update_department_request_model.dart';
+import 'package:assest_managment/domain/model/department/update_department/update_department_response_model.dart';
 import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
 import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/organization/update_organization/update_organization_by_id_model.dart';
-import 'package:assest_managment/domain/model/user/create_user/create_user_request_model.dart';
+import 'package:assest_managment/domain/model/user/standardRequestModel/standard_user_request_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_response_model.dart';
 import 'package:assest_managment/domain/model/standard_response/standard_delete_response_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
-import 'package:assest_managment/domain/model/user/update_user/update_user_by_id_model.dart';
+import 'package:assest_managment/domain/model/user/update_user/update_user_response_model.dart';
 import 'package:dio/dio.dart';
 import 'api_services.dart';
 import 'client/dio_client.dart';
@@ -163,7 +164,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<CreateUserResponse>> createUser(CreateUserRequest data) async {
+  Future<DataState<CreateUserResponse>> createUser(StandardUserRequest data) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.post(
@@ -234,6 +235,7 @@ class ApiImpl extends ApiServices {
   //   }
   // }
 
+  @override
   Future<DataState<UserListResponse>> getUserList() async {
     String accessToken = SharedPreference.accessToken();
     AppLogger.log(accessToken);
@@ -900,8 +902,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<UpdateAssetResponse>> updateAssetById(String id,
-      CreateAssetRequest data) async {
+  Future<DataState<UpdateAssetResponse>> updateAssetById(String id, StandardAssetRequest data) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.put(
@@ -934,8 +935,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<UpdateBranchResponse>> updateBranchById(String id,
-      UpdateBranchRequest data) async {
+  Future<DataState<UpdateBranchResponse>> updateBranchById(String id, UpdateBranchRequest data) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.put(
@@ -968,14 +968,13 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<UpdateDepartmentResponse>> updateDepartmentById(String id,
-      String departmentName) async {
+  Future<DataState<UpdateDepartmentResponse>> updateDepartmentById(String id, UpdateDepartmentRequest data) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.put(
         "${ApiUrlsConstant.updateDepartmentByIdUrl}/$id",
         // Make sure this URL is defined
-        data: departmentName,
+        data: data.toJson(),
         options: Options(headers: {
           'Content-Type': 'application/json',
           'Authorization': "Bearer $accessToken",
@@ -1036,8 +1035,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<UpdateUserResponse>> updateUserById(String id,
-      CreateUserRequest data) async {
+  Future<DataState<UpdateUserResponse>> updateUserById(String id, StandardUserRequest data) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.put(
@@ -1069,7 +1067,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<CreateAssetResponse>> createAsset(CreateAssetRequest data) async {
+  Future<DataState<CreateAssetResponse>> createAsset(StandardAssetRequest data) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.post(

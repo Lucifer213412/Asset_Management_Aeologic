@@ -1,4 +1,4 @@
-class CreateUserRequest {
+class StandardUserRequest {
   final String userName;
   final String email;
   final String phone;
@@ -8,7 +8,7 @@ class CreateUserRequest {
   final String departmentId;
   final String companyId;
 
-  CreateUserRequest({
+  StandardUserRequest({
     required this.userName,
     required this.email,
     required this.phone,

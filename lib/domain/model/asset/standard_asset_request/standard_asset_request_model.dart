@@ -1,4 +1,4 @@
-class CreateAssetRequest {
+class StandardAssetRequest {
   final String? assetName;
   final String? uniqueId;
   final String? brand;
@@ -10,7 +10,7 @@ class CreateAssetRequest {
   final String? departmentId;
   final String? companyId;
 
-  CreateAssetRequest({
+  StandardAssetRequest({
     this.assetName,
     this.uniqueId,
     this.brand,
@@ -23,8 +23,8 @@ class CreateAssetRequest {
     this.companyId,
   });
 
-  factory CreateAssetRequest.fromJson(Map<String, dynamic> json) {
-    return CreateAssetRequest(
+  factory StandardAssetRequest.fromJson(Map<String, dynamic> json) {
+    return StandardAssetRequest(
       assetName: json['assetName'] as String?,
       uniqueId: json['uniqueId'] as String?,
       brand: json['brand'] as String?,

@@ -1,5 +1,5 @@
 import 'package:assest_managment/core/constants/string_constant.dart';
-import 'package:assest_managment/domain/model/department/department_model.dart';
+import 'package:assest_managment/domain/model/department/getDepartment/department_model.dart';
 import 'package:flutter/material.dart';
 
 class DepartmentTile extends StatelessWidget {

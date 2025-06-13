@@ -2,11 +2,12 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/service/organization_service.dart';
 import 'package:assest_managment/data/service/user_service.dart';
-import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
-import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
+import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
+import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
-import 'package:assest_managment/domain/model/user/create_user/create_user_request_model.dart';
+import 'package:assest_managment/domain/model/user/standardRequestModel/standard_user_request_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
+import 'package:assest_managment/domain/model/user/update_user/update_user_response_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:flutter/cupertino.dart';
@@ -572,8 +573,8 @@ class UserController extends BaseController {
   }
 
   // Create User Model for Submission
-  CreateUserRequest _createUser() {
-    return CreateUserRequest(
+  StandardUserRequest _createUser() {
+    return StandardUserRequest(
       userName: nameController.text.trim(),
       email: emailController.text.trim(),
       phone: phoneController.text.trim(),
@@ -630,17 +631,48 @@ class UserController extends BaseController {
   }
 
   // Update User (only dummy model handled here)
-  Future<void> updateUser(UserListModel oldUser) async {
-    if (!_validateForm(isEdit: true)) return;
-
+  // Future<void> updateUser(UserListModel oldUser) async {
+  //   if (!_validateForm(isEdit: true)) return;
+  //
+  //   showLoader();
+  //   await Future.delayed(const Duration(milliseconds: 800));
+  //   // Dummy logic for now; you can update with real backend
+  //   clearFields();
+  //   Get.back();
+  //   showSuccessSnackBar(message: AppString.userEditSuccessfully);
+  //   hideLoader();
+  // }
+  Future<void> updateUser(String id, StandardUserRequest data) async {
     showLoader();
-    await Future.delayed(const Duration(milliseconds: 800));
-    // Dummy logic for now; you can update with real backend
-    clearFields();
-    Get.back();
-    showSuccessSnackBar(message: AppString.userEditSuccessfully);
-    hideLoader();
+    try {
+      final StandardUserRequest request = StandardUserRequest(
+        userName: data.userName,
+        email: data.email,
+        phone: data.phone,
+        userRole: data.userRole,
+        status: data.status,
+        branchId: data.branchId,
+        departmentId: data.departmentId,
+        companyId: data.companyId,
+      );
+
+      final UpdateUserResponse? updateUserResponse = await userService.updateUserById(id, request);
+
+      if (updateUserResponse != null) {
+        await fetchUsers(); // or your refresh logic
+        Get.back();
+        showSuccessSnackBar(message: updateUserResponse.message);
+      } else {
+        showErrorSnackBar(message: updateUserResponse?.message ?? AppString.defaultErrorMessage);
+      }
+    } catch (e) {
+      AppLogger.logError("Error updating user: $e");
+      showErrorSnackBar(message: e.toString());
+    } finally {
+      hideLoader();
+    }
   }
+
 
   // Delete User (dummy only)
   // Future<void> deleteUser(int id) async {

@@ -4,7 +4,9 @@ import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/domain/model/department/create_department/create_department_request_model.dart';
 import 'package:assest_managment/domain/model/department/create_department/create_department_response_model.dart' as dep;
-import 'package:assest_managment/domain/model/department/department_model.dart';
+import 'package:assest_managment/domain/model/department/getDepartment/department_model.dart';
+import 'package:assest_managment/domain/model/department/update_department/update_department_request_model.dart';
+import 'package:assest_managment/domain/model/department/update_department/update_department_response_model.dart' as updatedepartmentresp;
 import 'package:assest_managment/domain/model/standard_response/standard_delete_response_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
@@ -113,5 +115,36 @@ class DepartmentService {
     }
     return null;
   }
+
+  Future<updatedepartmentresp.UpdateDepartmentResponse?> updateDepartmentById(String id, UpdateDepartmentRequest request) async {
+    try {
+      final DataState<updatedepartmentresp.UpdateDepartmentResponse> result = await appRepository.updateDepartmentById(id, request);
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("updateDepartment successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("updateDepartment failed: ${result.error ?? 'Unknown error'}");
+
+        return updatedepartmentresp.UpdateDepartmentResponse(
+          status: result.errorCode ?? 400,
+          success: false,
+          message: result.error ?? AppString.defaultErrorMessage,
+          data: null,
+        );
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in updateDepartmentById: $e");
+
+      return updatedepartmentresp.UpdateDepartmentResponse(
+        status: 500,
+        success: false,
+        message: e.toString(),
+        data: null,
+      );
+    }
+    return null;
+  }
+
 
 }

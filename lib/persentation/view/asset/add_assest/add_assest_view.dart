@@ -3,11 +3,10 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
 import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
-import 'package:assest_managment/domain/model/asset/getAsset/asset_model.dart';
-import 'package:assest_managment/domain/model/branch/branch_by_orgid_model.dart';
-import 'package:assest_managment/domain/model/department/department_by_branchid_model.dart';
+import 'package:assest_managment/domain/model/asset/standard_asset_request/standard_asset_request_model.dart';
+import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
+import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
-import 'package:assest_managment/domain/model/user/create_user/create_user_model.dart';
 import 'package:assest_managment/persentation/view/organization/widget/custom_text_field.dart';
 import 'package:assest_managment/persentation/view_model/assest_controller/assest_controller.dart';
 import 'package:flutter/material.dart';
@@ -129,15 +128,41 @@ class _AddAssetPageState extends State<AddAssetPage> {
                 SizedBox(
                   width: double.infinity,
                   height: Dimensions.px50.h,
+                  // child: ElevatedButton.icon(
+                  //   onPressed: () {
+                  //     if (controller.formKey.currentState!.validate()) {
+                  //       widget.isEdit ? controller.updateAsset(int.parse(widget.asset?.id ?? '0')) : controller.createAsset();
+                  //     }
+                  //   },
+                  //   icon: Icon(widget.isEdit ? Icons.update : Icons.add),
+                  //   label: Text(widget.isEdit ? AppString.editAsset : AppString.addAsset),
+                  //
+                  // ),
                   child: ElevatedButton.icon(
                     onPressed: () {
                       if (controller.formKey.currentState!.validate()) {
-                        widget.isEdit ? controller.updateAsset(int.parse(widget.asset?.id ?? '0')) : controller.createAsset();
+                        final StandardAssetRequest request = StandardAssetRequest(
+                          assetName: controller.nameController.text.trim(),
+                          uniqueId: controller.uniqueIdController.text.trim(),
+                          brand: controller.brandController.text.trim(),
+                          model: controller.modelController.text.trim(),
+                          serialNumber: controller.serialNumberController.text.trim(),
+                          status: controller.selectedStatus.value,
+                          description: controller.descriptionController.text.trim(),
+                          branchId: controller.selectedBranch.value?.id,
+                          departmentId: controller.selectedDepartment.value?.id,
+                          companyId: controller.selectedOrganization.value?.id,
+                        );
+
+                        if (widget.isEdit && widget.asset?.id != null) {
+                          controller.updateAsset(widget.asset!.id!, request);
+                        } else {
+                          controller.createAsset();
+                        }
                       }
                     },
                     icon: Icon(widget.isEdit ? Icons.update : Icons.add),
                     label: Text(widget.isEdit ? AppString.editAsset : AppString.addAsset),
-
                   ),
                 )
               ],

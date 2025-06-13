@@ -2,10 +2,11 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
-import 'package:assest_managment/domain/model/asset/create_asset/create_asset_request_model.dart';
+import 'package:assest_managment/domain/model/asset/standard_asset_request/standard_asset_request_model.dart';
 import 'package:assest_managment/domain/model/asset/create_asset/create_asset_response_model.dart';
 import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
+import 'package:assest_managment/domain/model/asset/update_asset/update_asset_response_model.dart';
 import 'package:assest_managment/domain/model/standard_response/standard_delete_response_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
@@ -113,7 +114,7 @@ class AssetService {
     return null;
   }
 
-  Future<CreateAssetResponse?> createAsset(CreateAssetRequest data) async {
+  Future<CreateAssetResponse?> createAsset(StandardAssetRequest data) async {
     try {
       final DataState<CreateAssetResponse> result = await appRepository.createAsset(data);
 
@@ -131,4 +132,34 @@ class AssetService {
     }
     return null;
   }
+
+  Future<UpdateAssetResponse?> updateAssetById(String id, StandardAssetRequest request) async {
+    try {
+      final DataState<UpdateAssetResponse> result =
+      await appRepository.updateAssetById(id, request);
+
+      if (result is DataSuccess) {
+        AppLogger.log("updateAsset successful.");
+        return result.data;
+      } else if (result is DataFailed) {
+        AppLogger.logError("updateAsset failed: ${result.error ?? 'Unknown error'}");
+        return UpdateAssetResponse(
+          status: result.errorCode ?? 400,
+          success: false,
+          message: result.error ?? AppString.defaultErrorMessage,
+          data: null,
+        );
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in updateAssetById: $e");
+      return UpdateAssetResponse(
+        status: 500,
+        success: false,
+        message: e.toString(),
+        data: null,
+      );
+    }
+    return null;
+  }
+
 }

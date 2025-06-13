@@ -1,7 +1,8 @@
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/helper.dart';
-import 'package:assest_managment/domain/model/department/department_model.dart';
+import 'package:assest_managment/domain/model/department/getDepartment/department_model.dart';
+import 'package:assest_managment/domain/model/department/update_department/update_department_request_model.dart';
 import 'package:assest_managment/persentation/view/organization/widget/custom_text_field.dart';
 import 'package:assest_managment/persentation/view_model/branch_controller/branch_controller.dart';
 import 'package:assest_managment/persentation/view_model/department_controller/department_controller.dart';
@@ -268,21 +269,30 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
   }
 
   Future<void> _submit() async {
-    if (nameCtrl.text.trim().isEmpty) {
+    final name = nameCtrl.text.trim();
+
+    if (name.isEmpty) {
       Get.snackbar(AppString.error, AppString.requiredNameDepartment);
       return;
     }
+
     if (!widget.isEdit && (selectedOrg.value == null || selectedBranch.value == null)) {
       Get.snackbar(AppString.error, AppString.requiredOrganizationBranch);
       return;
     }
 
-    Get.back();
+    final request = UpdateDepartmentRequest(departmentName: name);
+
     if (widget.isEdit) {
-      await deptController.editDepartment(int.parse(widget.department?.id ?? ''), nameCtrl.text.trim());
+      await deptController.updateDepartment(widget.department!.id ?? '', request);
     } else {
-      await deptController.addDepartment(nameCtrl.text.trim(), int.parse(selectedBranch.value ?? ''));
+      await deptController.addDepartment(
+          nameCtrl.text.trim(), int.parse(selectedBranch.value ?? '')
+      );
     }
+    Get.back();
+    nameCtrl.clear();
   }
+
 }
 
