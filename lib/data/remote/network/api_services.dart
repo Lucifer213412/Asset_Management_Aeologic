@@ -36,7 +36,7 @@ abstract class ApiServices {
   Future<DataState<LoginResponse>> loginUser(String userEmailId, String password);
   Future<DataState<CreateUserResponse>> createUser(StandardUserRequest data);
   Future<DataState<UserListResponse>> getUserList();
-  Future<DataState<OrganizationResponse>> getOrganizationList();
+  Future<DataState<OrganizationByIdModel>> getOrganizationList();
   Future<DataState<BranchResponse>> getBranchList();
   Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId); //
   Future<DataState<DepartmentResponse>> getDepartmentList();

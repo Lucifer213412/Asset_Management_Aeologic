@@ -3,6 +3,8 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
 import 'package:assest_managment/core/utils/helper.dart';
+import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
+import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
@@ -18,6 +20,12 @@ class OrganizationView extends GetView<OrganizationController> {
 
   @override
   Widget build(BuildContext context) {
+    // controller.scrollController.addListener(() {
+    //   if (controller.scrollController.position.pixels >=
+    //       controller.scrollController.position.maxScrollExtent - 50) {
+    //     controller.getAllOrganizations(isPagination: true);
+    //   }
+    // });
     return Scaffold(
       appBar: AppBar(title: const Text(AppString.organization)),
       drawer: const AppDrawer(),
@@ -37,15 +45,27 @@ class OrganizationView extends GetView<OrganizationController> {
 
         return SlidableAutoCloseBehavior(
           child: ListView.builder(
+            controller: controller.scrollController,
             padding:  EdgeInsets.all(Dimensions.px12.r),
-            itemCount: controller.organizationList.length,
+            itemCount: controller.organizationList.length + (controller.isPaginationLoading.value ? 1 : 0),
             itemBuilder: (_, index) {
+              if (index == controller.organizationList.length) {
+                return const Padding(
+                  padding: EdgeInsets.all(16.0),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+              // if (index == controller.organizationList.length) {
+              //   return controller.isPaginationLoading
+              //       ? const Center(child: CircularProgressIndicator())
+              //       : const SizedBox.shrink();
+              // }
              // final dummyOrg = controller.dummyOrganizationList[index];
-              final OrganizationList org = controller.organizationList[index];
+              final OrganizationResult org = controller.organizationList[index];
               return Padding(
                 padding:  EdgeInsets.symmetric(vertical: Dimensions.px6.w),
                 child: Slidable(
-                  key: ValueKey(org.id),
+                  key: ValueKey(org.id ?? index),
                   endActionPane: ActionPane(
                     motion: const DrawerMotion(),
                     extentRatio: 0.45,
@@ -62,10 +82,10 @@ class OrganizationView extends GetView<OrganizationController> {
                         onPressed: (_) {
                           DialogsBox.showDeleteSelectedDialog(
                             context: context,
-                            name: org.organizationName,
+                            name: org.organizationName ?? '',
                             onConfirm: () {
                               Get.back();
-                              controller.deleteOrganizationById(org.id);
+                              controller.deleteOrganizationById(org.id ?? '');
                             },
                             onCancel: () {
                               controller.selectedIds.clear();
@@ -99,7 +119,7 @@ class OrganizationView extends GetView<OrganizationController> {
                         ),
                       ),
                       title: Text(
-                        org.organizationName,
+                        org.organizationName ?? '',
                         style:  TextStyle(
                           fontSize: Dimensions.px16.sp,
                           fontWeight: FontWeight.w500,
@@ -120,7 +140,7 @@ class OrganizationView extends GetView<OrganizationController> {
     );
   }
 
-  void showCreateOrganizationDialog({required BuildContext context, bool isEdit = false, OrganizationList? org}) {
+  void showCreateOrganizationDialog({required BuildContext context, bool isEdit = false, OrganizationResult? org}) {
     final nameController = TextEditingController(text: org?.organizationName);
     final formKey = GlobalKey<FormState>();
 
@@ -154,7 +174,7 @@ class OrganizationView extends GetView<OrganizationController> {
                 final request = StandardOrganizationRequest(organizationName: name);
                 isEdit
                     ? controller.updateOrganization(
-                   org!.id, request)
+                   org!.id ?? '', request)
                     : controller.addOrganization(nameController.text.trim());
                 Get.back();
                 nameController.clear();

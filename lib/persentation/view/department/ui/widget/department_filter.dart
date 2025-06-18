@@ -23,8 +23,8 @@ class DepartmentFilterSheet extends StatelessWidget {
     final startDate = Rxn<DateTime>();
     final endDate = Rxn<DateTime>();
 
-    if (orgController.dummyOrganizationList.isEmpty) {
-      orgController.fetchData();
+    if (orgController.organizationList.isEmpty) {
+      orgController.getAllOrganizations();
     }
 
     return Container(

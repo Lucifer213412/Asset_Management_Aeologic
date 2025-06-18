@@ -210,7 +210,7 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
                   items: orgController.organizationList
                       .map((org) => DropdownMenuItem<String>(
                     value: org.id,
-                    child: Text(org.organizationName),
+                    child: Text(org.organizationName ?? ''),
                   ))
                       .toList(),
                   onChanged: (val) async {
@@ -287,7 +287,7 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
       await deptController.updateDepartment(widget.department!.id ?? '', request);
     } else {
       await deptController.addDepartment(
-          nameCtrl.text.trim(), int.parse(selectedBranch.value ?? '')
+          nameCtrl.text.trim(), (selectedBranch.value ?? '0')
       );
     }
     Get.back();

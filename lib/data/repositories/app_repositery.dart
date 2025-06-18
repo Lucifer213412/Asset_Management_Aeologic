@@ -87,8 +87,8 @@ class AppRepository {
       _apiImpl.updateDepartmentById(id, data);
 
   // Organization
-  Future<DataState<OrganizationResponse>> getOrganizationList() =>
-      _apiImpl.getOrganizationList();
+  Future<DataState<OrganizationByIdModel>> getOrganizationList({int page = 1, int limit = 10}) =>
+      _apiImpl.getOrganizationList(page: page, limit: limit);
   Future<DataState<OrganizationByIdModel>> getOrganizationById(String id) =>
       _apiImpl.getOrganizationById(id);
   Future<DataState<CreateOrganizationResponse>> createOrganization(StandardOrganizationRequest data) =>

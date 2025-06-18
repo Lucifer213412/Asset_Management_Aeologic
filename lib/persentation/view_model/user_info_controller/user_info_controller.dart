@@ -4,6 +4,7 @@ import 'package:assest_managment/data/service/organization_service.dart';
 import 'package:assest_managment/data/service/user_service.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
+import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/user/standardRequestModel/standard_user_request_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
@@ -408,7 +409,7 @@ import 'package:flutter/material.dart';
 // }
 class UserController extends BaseController {
   final userList = <UserListModel>[].obs;
-  final organizationList = <OrganizationList>[].obs;
+  final organizationList = <OrganizationResult>[].obs;
   final branchList = <BranchByOrg>[].obs;
   final departmentList = <DepartmentsByBranch>[].obs;
 
@@ -427,7 +428,7 @@ class UserController extends BaseController {
   final statusList = ["ACTIVE", "IN_ACTIVE"];
 
   // Dropdown Selections
-  final selectedOrganization = Rxn<OrganizationList>();
+  final selectedOrganization = Rxn<OrganizationResult>();
   final selectedBranch = Rxn<BranchByOrg>();
   final selectedDepartment = Rxn<DepartmentsByBranch>();
   final selectedUserType = RxnString();
@@ -493,7 +494,8 @@ class UserController extends BaseController {
     showLoader();
     try {
       final response = await organizationService.getOrganizationList();
-      organizationList.value = response.organizations;
+      organizationList.value = (response.data as List<dynamic>).map((e) => OrganizationResult.fromJson(e)).toList();
+      //organizationList.value = response.organizations;
     } catch (e) {
       AppLogger.logError("Error fetching organizations: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
@@ -503,7 +505,7 @@ class UserController extends BaseController {
   }
 
   // Organization Selected
-  void onOrganizationSelected(OrganizationList? org) async {
+  void onOrganizationSelected(OrganizationResult? org) async {
     selectedOrganization.value = org;
     selectedBranch.value = null;
     selectedDepartment.value = null;

@@ -5,6 +5,7 @@ import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
+import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
 import 'package:assest_managment/domain/model/user/standardRequestModel/standard_user_request_model.dart';
@@ -123,11 +124,11 @@ class _CreateUserPageState extends State<CreateUserPage> {
                 // Section: Organization Info
                 _buildSectionTitle(AppString.organizationDetails),
                  SizedBox(height: Dimensions.px12.h),
-                _buildDropdown<OrganizationList>(
+                _buildDropdown<OrganizationResult>(
                   label: AppString.selectOrganization,
                   value: controller.selectedOrganization.value,
                   items: controller.organizationList,
-                  display: (org) => org.organizationName,
+                  display: (org) => org.organizationName ?? '',
                   onChanged: controller.onOrganizationSelected,
                   validatorMessage: AppString.pleaseSelectOrganization,
                 ),

@@ -79,7 +79,7 @@ class DepartmentController extends BaseController {
     fetchDepartments();
   }
 
-  Future<void> addDepartment(String name, int branchId) async {
+  Future<void> addDepartment(String name, String branchId) async {
     isLoading.value = true;
     //final now = DateTime.now();
     showLoader();

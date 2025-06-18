@@ -10,6 +10,7 @@ import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response
 import 'package:assest_managment/domain/model/asset/update_asset/update_asset_response_model.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
+import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
@@ -27,8 +28,8 @@ class AssetController extends BaseController {
   var assetData =Rxn<asset.AssetResponse>();
   final branchList = <BranchByOrg>[].obs;
   final departmentList = <DepartmentsByBranch>[].obs;
-  final selectedOrganization = Rxn<OrganizationList>();
-  final organizationList = <OrganizationList>[].obs;
+  final selectedOrganization = Rxn<OrganizationResult>();
+  final organizationList = <OrganizationResult>[].obs;
 
   // var isLoading = false.obs;
 
@@ -134,7 +135,7 @@ class AssetController extends BaseController {
 
 
   }
-  void onOrganizationSelected(OrganizationList? org) async {
+  void onOrganizationSelected(OrganizationResult? org) async {
     selectedOrganization.value = org;
     selectedBranch.value = null;
     selectedDepartment.value = null;
@@ -156,11 +157,12 @@ class AssetController extends BaseController {
       await fetchDepartmentByBranchId(branch.id.toString());
     }
   }
+
   Future<void> getAllOrganizations() async {
     showLoader();
     try {
       final response = await organizationService.getOrganizationList();
-      organizationList.value = response.organizations;
+      organizationList.value = (response.data as List<dynamic>).map((e) => OrganizationResult.fromJson(e)).toList();
     } catch (e) {
       AppLogger.logError("Error fetching organizations: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
@@ -168,6 +170,19 @@ class AssetController extends BaseController {
       hideLoader();
     }
   }
+
+  // Future<void> getAllOrganizations() async {
+  //   showLoader();
+  //   try {
+  //     final response = await organizationService.getOrganizationList();
+  //     organizationList.value = response.organizations;
+  //   } catch (e) {
+  //     AppLogger.logError("Error fetching organizations: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   } finally {
+  //     hideLoader();
+  //   }
+  // }
   // Fetch Branches by Org ID
   Future<void> fetchBranchByOrgId(String orgId) async {
     showLoader();

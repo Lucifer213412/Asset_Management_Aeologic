@@ -6,6 +6,7 @@ import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response
 import 'package:assest_managment/domain/model/asset/standard_asset_request/standard_asset_request_model.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
+import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/persentation/view/organization/widget/custom_text_field.dart';
 import 'package:assest_managment/persentation/view_model/assest_controller/assest_controller.dart';
@@ -93,11 +94,11 @@ class _AddAssetPageState extends State<AddAssetPage> {
                   validatorMessage: AppString.pleaseSelectStatus,
                 ),
                 SizedBox(height: Dimensions.px16.h),
-                _buildDropdown<OrganizationList>(
+                _buildDropdown<OrganizationResult>(
                   label: AppString.selectOrganization,
                   value: controller.selectedOrganization.value,
                   items: controller.organizationList,
-                  display: (org) => org.organizationName,
+                  display: (org) => org.organizationName ?? 'No Data',
                   onChanged: controller.onOrganizationSelected,
                   validatorMessage: AppString.pleaseSelectOrganization,
                 ),

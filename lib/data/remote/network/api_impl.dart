@@ -468,11 +468,11 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<OrganizationResponse>> getOrganizationList() async {
+  Future<DataState<OrganizationByIdModel>> getOrganizationList({int page = 1, int limit = 10}) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dio.get(
-        ApiUrlsConstant.getAllOrganizationsUrl,
+        "${ApiUrlsConstant.getAllOrganizationsUrl}?page=$page&limit=$limit",
         options: Options(headers: {
           'Content-Type': 'application/json',
           'Authorization': "Bearer $accessToken",
@@ -486,7 +486,7 @@ class ApiImpl extends ApiServices {
         //     .map((e) => OrganizationResponse.fromJson(e as Map<String, dynamic>))
         //     .toList();
 
-        return DataSuccess(OrganizationResponse.fromJson(response.data));
+        return DataSuccess(OrganizationByIdModel.fromJson(response.data));
       } else {
         AppLogger.logError(
             "getOrganizationList Error: ${response.statusCode} ${response
@@ -1016,8 +1016,7 @@ class ApiImpl extends ApiServices {
 
       if (response.statusCode == 200 || response.statusCode == 204) {
         AppLogger.log("Organization updated successfully");
-        // return DataSuccess(UpdateOrganizationResponse.fromJson(response.data));
-        return const DataSuccess(null);
+         return DataSuccess(UpdateOrganizationResponse.fromJson(response.data));
       } else {
         AppLogger.logError(
             "Update organization error: ${response.statusCode} ${response

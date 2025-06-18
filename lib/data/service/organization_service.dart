@@ -3,6 +3,7 @@ import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
+import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart' as getOrg;
 import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/organization/update_organization/update_organization_by_id_model.dart';
@@ -12,39 +13,102 @@ import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/sh
 
 class OrganizationService {
   final AppRepository appRepository = AppRepository();
-  static Future<List<DummyOrganization>> fetchOrganizations() async {
-    await Future.delayed(const Duration(seconds: 1));
-    return [
-      DummyOrganization(id: 1, name: "Google"),
-      DummyOrganization(id: 2, name: "Amazon"),
-      DummyOrganization(id: 3, name: "Microsoft"),
-    ];
-  }
-  Future<OrganizationResponse> getOrganizationList() async {
+
+  // Future<getOrg.OrganizationByIdModel> getOrganizationList() async {
+  //   try {
+  //     final DataState<getOrg.OrganizationByIdModel> result = await appRepository.getOrganizationList();
+  //
+  //     if (result is DataSuccess && result.data != null) {
+  //       AppLogger.log("getDepartmentList successful.");
+  //       return result.data!;
+  //     } else if (result is DataFailed) {
+  //       AppLogger.logError("getDepartmentList failed: ${result.error ?? 'Unknown error'}");
+  //
+  //       showErrorSnackBar(
+  //         message: result.error ?? AppString.defaultErrorMessage,
+  //       );
+  //       return getOrg.OrganizationByIdModel(statusCode: result.errorCode ?? 500,
+  //         message: result.error ?? AppString.defaultErrorMessage,
+  //         data: getOrg.OrganizationData(organizations: [], pagination: Pagination(totalData: 0, page: 0, limit: 0, totalPages: 0, mode: '')),);
+  //
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Unexpected error in getDepartmentList: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //     return getOrg.OrganizationByIdModel(message:AppString.defaultErrorMessage);
+  //   }
+  //
+  //   // 🔧 This ensures the function always returns a List<UserListModel>
+  //   return getOrg.OrganizationByIdModel();
+  // }
+
+  Future<getOrg.OrganizationByIdModel> getOrganizationList({int page = 1, int limit = 10}) async {
     try {
-      final DataState<OrganizationResponse> result = await appRepository.getOrganizationList();
+      final DataState<getOrg.OrganizationByIdModel> result =
+      await appRepository.getOrganizationList(page: page, limit: limit);
 
       if (result is DataSuccess && result.data != null) {
-        AppLogger.log("getDepartmentList successful.");
+        AppLogger.log("getOrganizationList successful.");
         return result.data!;
       } else if (result is DataFailed) {
-        AppLogger.logError("getDepartmentList failed: ${result.error ?? 'Unknown error'}");
+        AppLogger.logError("getOrganizationList failed: ${result.error ?? 'Unknown error'}");
 
         showErrorSnackBar(
           message: result.error ?? AppString.defaultErrorMessage,
         );
-        return OrganizationResponse(organizations: [ ]);
 
+        return getOrg.OrganizationByIdModel(
+          statusCode: result.errorCode ?? 500,
+          message: result.error ?? AppString.defaultErrorMessage,
+          data: getOrg.OrganizationData(
+            organizations: [],
+            pagination: getOrg.Pagination(
+              totalData: 0,
+              page: 0,
+              limit: 0,
+              totalPages: 0,
+              mode: '',
+            ),
+          ),
+        );
       }
     } catch (e) {
-      AppLogger.logError("Unexpected error in getDepartmentList: $e");
+      AppLogger.logError("Unexpected error in getOrganizationList: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
-      return OrganizationResponse(message:AppString.defaultErrorMessage,organizations: [] );
+
+      return getOrg.OrganizationByIdModel(
+        statusCode: 500,
+        message: AppString.defaultErrorMessage,
+        data: getOrg.OrganizationData(
+          organizations: [],
+          pagination: getOrg.Pagination(
+            totalData: 0,
+            page: 0,
+            limit: 0,
+            totalPages: 0,
+            mode: '',
+          ),
+        ),
+      );
     }
 
-    // 🔧 This ensures the function always returns a List<UserListModel>
-    return OrganizationResponse(organizations: []);
+    // ✅ Final fallback return to avoid null return
+    return getOrg.OrganizationByIdModel(
+      statusCode: 500,
+      message: AppString.defaultErrorMessage,
+      data: getOrg.OrganizationData(
+        organizations: [],
+        pagination: getOrg.Pagination(
+          totalData: 0,
+          page: 0,
+          limit: 0,
+          totalPages: 0,
+          mode: '',
+        ),
+      ),
+    );
   }
+
 
   Future<CreateOrganizationResponse> createOrganization(StandardOrganizationRequest data) async {
     try {

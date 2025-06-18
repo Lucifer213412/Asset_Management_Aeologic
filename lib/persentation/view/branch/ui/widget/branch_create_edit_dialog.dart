@@ -51,7 +51,7 @@ void showCreateBranchDialog({bool isEdit = false, Branch? branch}) async {
                   items: orgController.organizationList
                       .map((org) => DropdownMenuItem<String>(
                     value: org.id,
-                    child: Text(org.organizationName),
+                    child: Text(org.organizationName ?? ''),
                   ))
                       .toList(),
                   onChanged: (val) => selectedOrg.value = val ?? '',

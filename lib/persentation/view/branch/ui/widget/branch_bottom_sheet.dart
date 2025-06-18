@@ -13,7 +13,7 @@ void showBranchFilterBottomSheet() async {
   final orgController = Get.put(OrganizationController());
 
 //  if (orgController.organizationList.isEmpty) {
-    await orgController.fetchData();
+    orgController.getAllOrganizations();
  // }
 
   DateTime? tempStart = branchController.startDate.value;
@@ -114,15 +114,33 @@ void showBranchFilterBottomSheet() async {
                   ),
 
                   SizedBox(height: Dimensions.px20.h),
+                  // DropdownButtonFormField<int>(
+                  //   value: int.parse(tempOrg ?? '0'),
+                  //   items: orgController.organizationList.map((orgController)),
+                  //   onChanged: (val) => setState(() => tempOrg = val as String?),
+                  //   decoration: InputDecoration(
+                  //     labelText: AppString.selectOrganization,
+                  //     filled: true,
+                  //     fillColor: Colors.blue.shade50,
+                  //     border: OutlineInputBorder(
+                  //       borderRadius: BorderRadius.circular(Dimensions.px8.r),
+                  //     ),
+                  //   ),
+                  // ),
+
                   DropdownButtonFormField<int>(
-                    value: int.parse(tempOrg ?? '0'),
-                    items: orgController.dummyOrganizationList
-                        .map((org) => DropdownMenuItem(
-                      value: org.id,
-                      child: Text(org.name),
-                    ))
-                        .toList(),
-                    onChanged: (val) => setState(() => tempOrg = val as String?),
+                    value: tempOrg != null ? int.tryParse(tempOrg!) : null,
+                    items: orgController.organizationList.map((org) {
+                      return DropdownMenuItem<int>(
+                        value: int.tryParse(org.id ?? '0'), // assuming org.id is String?
+                        child: Text(org.organizationName ?? ''),
+                      );
+                    }).toList(),
+                    onChanged: (val) {
+                      setState(() {
+                        tempOrg = val?.toString(); // store selected value as String
+                      });
+                    },
                     decoration: InputDecoration(
                       labelText: AppString.selectOrganization,
                       filled: true,
@@ -131,7 +149,9 @@ void showBranchFilterBottomSheet() async {
                         borderRadius: BorderRadius.circular(Dimensions.px8.r),
                       ),
                     ),
+                    validator: (val) => val == null ? AppString.pleaseSelectOrganization : null,
                   ),
+
 
                   SizedBox(height: Dimensions.px30.h),
 

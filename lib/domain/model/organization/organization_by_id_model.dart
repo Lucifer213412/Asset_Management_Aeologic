@@ -1,62 +1,88 @@
 class OrganizationByIdModel {
-  final int? status;
-  final bool? success;
-  final String? message;
-  final OrganizationData? data;
+  final int statusCode;
+  final String message;
+  final OrganizationData data;
 
   OrganizationByIdModel({
-    this.status,
-    this.success,
-    this.message,
-    this.data,
+    required this.statusCode,
+    required this.message,
+    required this.data,
   });
 
   factory OrganizationByIdModel.fromJson(Map<String, dynamic> json) {
     return OrganizationByIdModel(
-      status: json['status'],
-      success: json['success'],
-      message: json['message'],
-      data: json['data'] != null ? OrganizationData.fromJson(json['data']) : null,
+      statusCode: json['statusCode'] ?? 0,
+      message: json['message'] ?? '',
+      data: OrganizationData.fromJson(json['data'] ?? {}),
     );
   }
 }
 
 class OrganizationData {
-  final OrganizationResult? result;
+  final List<OrganizationResult> organizations;
+  final Pagination pagination;
 
-  OrganizationData({this.result});
+  OrganizationData({
+    required this.organizations,
+    required this.pagination,
+  });
 
   factory OrganizationData.fromJson(Map<String, dynamic> json) {
     return OrganizationData(
-      result: json['result'] != null ? OrganizationResult.fromJson(json['result']) : null,
+      organizations: (json['organizations'] as List<dynamic>?)
+          ?.map((e) => OrganizationResult.fromJson(e))
+          .toList() ??
+          [],
+      pagination: Pagination.fromJson(json['pagination'] ?? {}),
+    );
+  }
+}
+
+class Pagination {
+  final int totalData;
+  final int page;
+  final int limit;
+  final int totalPages;
+  final String mode;
+
+  Pagination({
+    required this.totalData,
+    required this.page,
+    required this.limit,
+    required this.totalPages,
+    required this.mode,
+  });
+
+  factory Pagination.fromJson(Map<String, dynamic> json) {
+    return Pagination(
+      totalData: json['totalData'] ?? 0,
+      page: json['page'] ?? 0,
+      limit: json['limit'] ?? 0,
+      totalPages: json['totalPages'] ?? 0,
+      mode: json['mode'] ?? '',
     );
   }
 }
 
 class OrganizationResult {
-  final String? id;
-  final String? organizationName;
-  final DateTime? createdAt;
-  final DateTime? updatedAt;
-  final List<Branch>? branches;
+  final String id;
+  final String organizationName;
+  final List<Branch> branches;
 
   OrganizationResult({
-    this.id,
-    this.organizationName,
-    this.createdAt,
-    this.updatedAt,
-    this.branches,
+    required this.id,
+    required this.organizationName,
+    required this.branches,
   });
 
   factory OrganizationResult.fromJson(Map<String, dynamic> json) {
     return OrganizationResult(
-      id: json['id'],
-      organizationName: json['organizationName'],
-      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : null,
-      updatedAt: json['updatedAt'] != null ? DateTime.parse(json['updatedAt']) : null,
-      branches: json['branches'] != null
-          ? List<Branch>.from(json['branches'].map((x) => Branch.fromJson(x)))
-          : [],
+      id: json['id'] ?? '',
+      organizationName: json['organizationName'] ?? '',
+      branches: (json['branches'] as List<dynamic>?)
+          ?.map((e) => Branch.fromJson(e))
+          .toList() ??
+          [],
     );
   }
 }
@@ -64,34 +90,40 @@ class OrganizationResult {
 class Branch {
   final String? id;
   final String? branchName;
-  final String? branchLocation;
-  final List<Department>? departments;
-  final List<User>? users;
-  final List<Asset>? assets;
+  final String? state;
+  final String? city;
+  final List<Department> departments;
+  final List<User> users;
+  final List<Asset> assets;
 
   Branch({
     this.id,
     this.branchName,
-    this.branchLocation,
-    this.departments,
-    this.users,
-    this.assets,
+    this.state,
+    this.city,
+    this.departments = const [],
+    this.users = const [],
+    this.assets = const [],
   });
 
   factory Branch.fromJson(Map<String, dynamic> json) {
     return Branch(
       id: json['id'],
       branchName: json['branchName'],
-      branchLocation: json['branchLocation'],
-      departments: json['departments'] != null
-          ? List<Department>.from(json['departments'].map((x) => Department.fromJson(x)))
-          : [],
-      users: json['users'] != null
-          ? List<User>.from(json['users'].map((x) => User.fromJson(x)))
-          : [],
-      assets: json['assets'] != null
-          ? List<Asset>.from(json['assets'].map((x) => Asset.fromJson(x)))
-          : [],
+      state: json['state'],
+      city: json['city'],
+      departments: (json['departments'] as List<dynamic>?)
+          ?.map((e) => Department.fromJson(e))
+          .toList() ??
+          [],
+      users: (json['users'] as List<dynamic>?)
+          ?.map((e) => User.fromJson(e))
+          .toList() ??
+          [],
+      assets: (json['assets'] as List<dynamic>?)
+          ?.map((e) => Asset.fromJson(e))
+          .toList() ??
+          [],
     );
   }
 }

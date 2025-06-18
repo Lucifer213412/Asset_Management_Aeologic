@@ -143,7 +143,7 @@ class DioClient {
         onSendProgress: onSendProgress,
         onReceiveProgress: onReceiveProgress,
       );
-      return response.data;
+      return response;
     } catch (e) {
       _handleError(e);
     }
@@ -165,7 +165,7 @@ class DioClient {
         options: _buildOptions(options, skipAuth),
         cancelToken: cancelToken,
       );
-      return response.data;
+      return response;
     } catch (e) {
       _handleError(e);
     }
@@ -191,7 +191,7 @@ class DioClient {
         onSendProgress: onSendProgress,
         onReceiveProgress: onReceiveProgress,
       );
-      return response.data;
+      return response;
     } catch (e) {
       _handleError(e);
     }
