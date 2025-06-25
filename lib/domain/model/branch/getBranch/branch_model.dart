@@ -1,31 +1,31 @@
-class DummyBranch {
-  final int id;
-  final String name;
-  final String location;
-  final int organizationId;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-
-  DummyBranch({
-    required this.id,
-    required this.name,
-    required this.location,
-    required this.organizationId,
-    required this.createdAt,
-    required this.updatedAt,
-  });
-
-  factory DummyBranch.fromJson(Map<String, dynamic> json) {
-    return DummyBranch(
-      id: json['id'],
-      name: json['name'],
-      location: json['location'],
-      organizationId: json['organizationId'],
-      createdAt: DateTime.parse(json['createdAt']),
-      updatedAt: DateTime.parse(json['updatedAt']),
-    );
-  }
-}
+// class DummyBranch {
+//   final int id;
+//   final String name;
+//   final String location;
+//   final int organizationId;
+//   final DateTime createdAt;
+//   final DateTime updatedAt;
+//
+//   DummyBranch({
+//     required this.id,
+//     required this.name,
+//     required this.location,
+//     required this.organizationId,
+//     required this.createdAt,
+//     required this.updatedAt,
+//   });
+//
+//   factory DummyBranch.fromJson(Map<String, dynamic> json) {
+//     return DummyBranch(
+//       id: json['id'],
+//       name: json['name'],
+//       location: json['location'],
+//       organizationId: json['organizationId'],
+//       createdAt: DateTime.parse(json['createdAt']),
+//       updatedAt: DateTime.parse(json['updatedAt']),
+//     );
+//   }
+// }
 class BranchResponse {
   final bool? success;
   final String? message;
@@ -83,7 +83,9 @@ class BranchData {
 class Branch {
   final String? id;
   final String? branchName;
-  final String? branchLocation;
+  //final String? branchLocation;
+  final String? state;
+  final String? city;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final Company? company;
@@ -94,7 +96,9 @@ class Branch {
   Branch({
     this.id,
     this.branchName,
-    this.branchLocation,
+    this.state,
+    this.city,
+    //this.branchLocation,
     this.createdAt,
     this.updatedAt,
     this.company,
@@ -107,7 +111,9 @@ class Branch {
     return Branch(
       id: json['id'] as String?,
       branchName: json['branchName'] as String?,
-      branchLocation: json['branchLocation'] as String?,
+      state: json['state'] as String?,
+      city: json['city'] as String?,
+      //branchLocation: json['branchLocation'] as String?,
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'])
           : null,
@@ -132,7 +138,9 @@ class Branch {
   Map<String, dynamic> toJson() => {
     'id': id,
     'branchName': branchName,
-    'branchLocation': branchLocation,
+    'state': state,
+    'city': city,
+    //'branchLocation': branchLocation,
     'createdAt': createdAt?.toIso8601String(),
     'updatedAt': updatedAt?.toIso8601String(),
     'company': company?.toJson(),

@@ -35,18 +35,22 @@ import 'package:assest_managment/domain/model/user/update_user/update_user_respo
 abstract class ApiServices {
   Future<DataState<LoginResponse>> loginUser(String userEmailId, String password);
   Future<DataState<CreateUserResponse>> createUser(StandardUserRequest data);
-  Future<DataState<UserListResponse>> getUserList();
-  Future<DataState<OrganizationByIdModel>> getOrganizationList();
-  Future<DataState<BranchResponse>> getBranchList();
+  Future<DataState<UserListResponse>> getUserList({String search = '', int page = 1, int limit = 10});
+  Future<DataState<OrganizationByIdModel>> getOrganizationList({String search = '',int page = 1, int limit = 10});
+  // Future<DataState<BranchResponse>> getBranchList();
+  Future<DataState<BranchResponse>> getBranchList({String search,int page = 1, int limit = 10});
   Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId); //
-  Future<DataState<DepartmentResponse>> getDepartmentList();
+  //Future<DataState<DepartmentResponse>> getDepartmentList();
+  Future<DataState<DepartmentResponse>> getDepartmentList({String search = '',int page = 1, int limit = 10});
   Future<DataState<DepartmentResponseByBranchID>> getDepartmentListByBranchID(String branchId); //
   Future<DataState<DashboardResponse>> getDashboard();
-  Future<DataState<AssetResponse>> getAssetList();
+  // Future<DataState<AssetResponse>> getAssetList();
+  Future<DataState<AssetResponse>> getAssetList({String search = '',int page = 1, int limit = 10});
+
 
 
   Future<DataState<UserListModel>> getUserById(String id);
-  Future<DataState<UserListResponse>> getAllUsers();
+  //Future<DataState<UserListResponse>> getAllUsers();
   Future<DataState<OrganizationByIdModel>> getOrganizationById(String id);
   Future<DataState<BranchByIdModel>> getBranchById(String id);
   Future<DataState<DepartmentByIdModel>> getDepartmentById(String id);

@@ -1,6 +1,7 @@
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/helper.dart';
+import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/persentation/view_model/branch_controller/branch_controller.dart';
 import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +20,11 @@ void showBranchFilterBottomSheet() async {
   DateTime? tempStart = branchController.startDate.value;
   DateTime? tempEnd = branchController.endDate.value;
   String? tempOrg = branchController.selectedOrgId.value;
+
+
+  String? tempBranchName = await SharedPreference.getString("branchName") ?? '';
+  TextEditingController branchSearchController =
+  TextEditingController(text: tempBranchName);
 
   Get.bottomSheet(
     StatefulBuilder(
@@ -54,6 +60,22 @@ void showBranchFilterBottomSheet() async {
                     ),
                   ),
                   SizedBox(height: Dimensions.px20.h),
+
+                  //Adding Search functionality for checking code
+                  TextFormField(
+                    controller: branchSearchController,
+                    decoration: InputDecoration(
+                      labelText: "Branch Name",
+                      filled: true,
+                      fillColor: Colors.blue.shade50,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(Dimensions.px8.r),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: Dimensions.px16.h),
+
+
 
                   Row(
                     children: [
@@ -167,8 +189,8 @@ void showBranchFilterBottomSheet() async {
                           ),
                           icon: const Icon(Icons.filter_alt),
                           label: const Text(AppString.applyFilter),
-                          onPressed: () {
-                            if (tempStart == null && tempEnd == null && tempOrg == null) {
+                          onPressed: () async {
+                            if (tempStart == null && tempEnd == null && tempOrg == null && branchSearchController.text.isEmpty) {
                               Get.snackbar(
                                 AppString.noFilterApplied,
                                 AppString.pleaseSelectFilter,
@@ -183,7 +205,16 @@ void showBranchFilterBottomSheet() async {
                             branchController.startDate.value = tempStart;
                             branchController.endDate.value = tempEnd;
                             branchController.selectedOrgId.value = tempOrg;
+                            final name = branchSearchController.text.trim();
+                            SharedPreference.setString("branchName", name);
+                            branchController.branchNameFilter.value = name;
+
+                            // ✅ Apply filters
                             branchController.applyFilters();
+
+                            // SharedPreference.setString("branchName", branchSearchController.text);
+                            // branchController.applyFilters(nameFilter: branchSearchController.text.trim());
+                            //branchController.applyFilters();
                             Get.back();
                           },
                         ),
@@ -197,10 +228,11 @@ void showBranchFilterBottomSheet() async {
                               borderRadius: BorderRadius.circular(Dimensions.px8.r),
                             ),
                           ),
-                          icon: const Icon(Icons.clear),
-                          label: const Text(AppString.clear),
-                          onPressed: () {
-                            branchController.clearFilters();
+                          icon: const Icon(Icons.refresh),
+                          label: const Text("Reset"),
+                          onPressed: () async {
+                          branchController.clearFilters();
+                          await SharedPreference.setString("branchName", '');
                             Get.back();
                           },
                         ),

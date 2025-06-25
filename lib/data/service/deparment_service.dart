@@ -34,31 +34,51 @@ class DepartmentService {
       return matches;
     }).toList();
   }
-  Future<DepartmentResponse> getDepartmentList() async {
+  // Future<DepartmentResponse> getDepartmentList() async {
+  //   try {
+  //     final DataState<DepartmentResponse> result = await appRepository.getDepartmentList();
+  //
+  //     if (result is DataSuccess && result.data != null) {
+  //       AppLogger.log("getDepartmentList successful.");
+  //       return result.data!;
+  //     } else if (result is DataFailed) {
+  //       AppLogger.logError("getDepartmentList failed: ${result.error ?? 'Unknown error'}");
+  //
+  //       showErrorSnackBar(
+  //         message: result.error ?? AppString.defaultErrorMessage,
+  //       );
+  //       return DepartmentResponse();
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Unexpected error in getDepartmentList: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //     return DepartmentResponse(message:e.toString() );
+  //   }
+  //
+  //   // 🔧 This ensures the function always returns a List<UserListModel>
+  //   return DepartmentResponse();
+  // }
+
+
+  Future<DepartmentResponse> getDepartmentList({String search = '',int page = 1, int limit = 10}) async {
     try {
-      final DataState<DepartmentResponse> result = await appRepository.getDepartmentList();
+      final DataState<DepartmentResponse> result = await appRepository.getDepartmentList(search: search, page: page, limit: limit);
 
       if (result is DataSuccess && result.data != null) {
         AppLogger.log("getDepartmentList successful.");
         return result.data!;
       } else if (result is DataFailed) {
         AppLogger.logError("getDepartmentList failed: ${result.error ?? 'Unknown error'}");
-
-        showErrorSnackBar(
-          message: result.error ?? AppString.defaultErrorMessage,
-        );
+        showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage);
         return DepartmentResponse();
       }
     } catch (e) {
       AppLogger.logError("Unexpected error in getDepartmentList: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
-      return DepartmentResponse(message:e.toString() );
+      return DepartmentResponse(message: e.toString());
     }
-
-    // 🔧 This ensures the function always returns a List<UserListModel>
     return DepartmentResponse();
   }
-
 
 
   static Future<bool> saveDepartment(Department branch) async {
@@ -129,8 +149,8 @@ class DepartmentService {
         return updatedepartmentresp.UpdateDepartmentResponse(
           status: result.errorCode ?? 400,
           success: false,
-          message: result.error ?? AppString.defaultErrorMessage,
-          data: null,
+          message: result.error?.toString() ?? AppString.defaultErrorMessage,
+          //message: result.error ?? AppString.defaultErrorMessage,
         );
       }
     } catch (e) {

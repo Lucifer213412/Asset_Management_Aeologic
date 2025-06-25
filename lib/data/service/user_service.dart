@@ -122,9 +122,9 @@ class UserService {
   //   }
   //   return CreateUserResponse();
   // }
-  Future<UserListResponse?> getUserList() async {
+  Future<UserListResponse?> getUserList({String search = '', int page = 1, int limit = 10}) async {
     try {
-      final DataState<UserListResponse> result = await appRepository.getUserList();
+      final DataState<UserListResponse> result = await appRepository.getUserList(search: search, page: page, limit: limit);
 
       if (result is DataSuccess && result.data != null) {
         final users = result.data?.data?.users ?? [];
@@ -132,11 +132,8 @@ class UserService {
         return  result.data;
       } else if (result is DataFailed) {
         AppLogger.logError("getUserList failed: ${result.error ?? 'Unknown error'}");
-
-        // showErrorSnackBar(
-        //   message: result.error ?? AppString.defaultErrorMessage,
-        // );
-        return UserListResponse(message: result.error);
+        showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage,);
+        return UserListResponse();
       }
     } catch (e) {
       AppLogger.logError("Unexpected error in getUserList: $e");
@@ -233,47 +230,73 @@ class UserService {
   //
   //   return BranchResponseByOrgId(data: []);
   // }
-  Future<BranchResponseByOrgId> getBranchByOrgId(String orgId) async {
+
+  Future<BranchResponseByOrgId> getBranchListByOrgID(String orgId) async {
     try {
-      final DataState<BranchResponseByOrgId> result =
-      await appRepository.getBranchListByOrgID(orgId);
+      final DataState<BranchResponseByOrgId> result = await appRepository.getBranchListByOrgID(orgId);
 
       if (result is DataSuccess && result.data != null) {
-        AppLogger.log("getBranchByOrgId successful for orgId: $orgId.");
+        AppLogger.log("getBranchList successful.");
         return result.data!;
       } else if (result is DataFailed) {
-        AppLogger.logError("getBranchByOrgId failed: ${result.error ?? 'Unknown error'}");
+        AppLogger.logError("getBranchList failed: ${result.error ?? 'Unknown error'}");
 
         showErrorSnackBar(
           message: result.error ?? AppString.defaultErrorMessage,
         );
-        return BranchResponseByOrgId(
-          status: 400,
-          success: false,
-          message: result.error ?? AppString.defaultErrorMessage,
-          data: BranchDataWrapper(branches: [], pagination: PaginationBranch()),
-        );
+        return BranchResponseByOrgId( );
       }
     } catch (e) {
-      AppLogger.logError("Unexpected error in getBranchByOrgId: $e");
+      AppLogger.logError("Unexpected error in getBranchList: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
-      return BranchResponseByOrgId(
-        status: 500,
-        success: false,
-        message: AppString.defaultErrorMessage,
-        data: BranchDataWrapper(branches: [], pagination: PaginationBranch()),
-      );
+      return BranchResponseByOrgId(message:e.toString(), );
     }
 
-    return BranchResponseByOrgId(
-      status: 500,
-      success: false,
-      message: AppString.defaultErrorMessage,
-      data: BranchDataWrapper(branches: [], pagination: PaginationBranch(
-
-      )),
-    );
+    return BranchResponseByOrgId();
   }
+
+
+  // Future<BranchResponseByOrgId> getBranchByOrgId(String orgId) async {
+  //   try {
+  //     final DataState<BranchResponseByOrgId> result =
+  //     await appRepository.getBranchListByOrgID(orgId);
+  //
+  //     if (result is DataSuccess && result.data != null) {
+  //       AppLogger.log("getBranchByOrgId successful for orgId: $orgId.");
+  //       return result.data!;
+  //     } else if (result is DataFailed) {
+  //       AppLogger.logError("getBranchByOrgId failed: ${result.error ?? 'Unknown error'}");
+  //
+  //       showErrorSnackBar(
+  //         message: result.error ?? AppString.defaultErrorMessage,
+  //       );
+  //       return BranchResponseByOrgId(
+  //         status: 400,
+  //         success: false,
+  //         message: result.error ?? AppString.defaultErrorMessage,
+  //         data: BranchDataWrapper(branches: [], pagination: PaginationBranch()),
+  //       );
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Unexpected error in getBranchByOrgId: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //     return BranchResponseByOrgId(
+  //       status: 500,
+  //       success: false,
+  //       message: AppString.defaultErrorMessage,
+  //       data: BranchDataWrapper(branches: [], pagination: PaginationBranch()),
+  //     );
+  //   }
+  //
+  //   return BranchResponseByOrgId(
+  //     status: 500,
+  //     success: false,
+  //     message: AppString.defaultErrorMessage,
+  //     data: BranchDataWrapper(branches: [], pagination: PaginationBranch(
+  //
+  //     )),
+  //   );
+  // }
 
   Future<StandardDeleteResponse?> deleteUser(String id) async {
     try {

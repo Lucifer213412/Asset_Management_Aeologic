@@ -10,6 +10,7 @@ import 'package:assest_managment/domain/model/department/update_department/updat
 import 'package:assest_managment/domain/model/department/update_department/update_department_response_model.dart' as updateDepartmentRes;
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
 
@@ -26,18 +27,32 @@ class DepartmentController extends BaseController {
   //var isLoading = false.obs;
   var selectedIds = <int>{}.obs;
 
+  final TextEditingController departmentSearchController = TextEditingController();
+  RxString departmentNameFilter = ''.obs;
+
   // Filters
   Rxn<DateTime> startDate = Rxn<DateTime>();
   Rxn<DateTime> endDate = Rxn<DateTime>();
   Rxn<int> selectedOrgId = Rxn<int>();
   Rxn<int> selectedBranchId = Rxn<int>();
 
+  var isLoading = false.obs;
+  var isPaginationLoading = false.obs;
+  ScrollController scrollController = ScrollController();
+  int currentPage = 1;
+  int totalPages = 1;
+  bool hasShownEndMessage = false;
+
   @override
   void onInit() {
-    fetchDepartments();
-    fetchDepartment();
-    //fetchDepartmentByBranchId("123");
     super.onInit();
+    scrollController = ScrollController();
+    scrollController.addListener(() {
+      if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 50) {
+        fetchDepartment(isPagination: true);
+      }
+    });
+    fetchDepartment();
   }
   Future<void> fetchDepartments({bool useFilters = false}) async {
    // isLoading.value = true;
@@ -50,21 +65,60 @@ class DepartmentController extends BaseController {
     dummyDepartmentList.assignAll(response);
   //  isLoading.value = false;
   }
-  Future<void> fetchDepartment() async {
-    showLoader();
+  // Future<void> fetchDepartment() async {
+  //   showLoader();
+  //   try {
+  //     // Fetch user list from the service
+  //     final DepartmentResponse department = await departmentService.getDepartmentList();
+  //
+  //     // Update observable list
+  //     departmentList.value = department.data?.departments ?? [];
+  //
+  //     AppLogger.log("Fetched ${departmentList.length} departments successfully.");
+  //   } catch (e) {
+  //     AppLogger.logError("Error fetching departments: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   } finally {
+  //     hideLoader();
+  //   }
+  // }
+
+  Future<void> fetchDepartment({String search = '',bool isPagination = false}) async {
+    if (isPagination) {
+      if (isPaginationLoading.value || currentPage > totalPages) return;
+      isPaginationLoading.value = true;
+      update();
+    } else {
+      isLoading.value = true;
+      currentPage = 1;
+      departmentList.clear();
+    }
+
     try {
-      // Fetch user list from the service
-      final DepartmentResponse department = await departmentService.getDepartmentList();
+      final DepartmentResponse department = await departmentService.getDepartmentList(search: search, page: currentPage, limit: 10);
+      totalPages = department.data?.pagination?.totalPages ?? 1;
+      AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
 
-      // Update observable list
-      departmentList.value = department.data?.departments ?? [];
+      if (isPagination) {
+        departmentList.addAll(department.data?.departments ?? []);
+      } else {
+        departmentList.assignAll(department.data?.departments ?? []);
+      }
 
-      AppLogger.log("Fetched ${departmentList.length} departments successfully.");
+      currentPage++;
+      if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
+        hasShownEndMessage = true;
+        Future.delayed(const Duration(milliseconds: 500), () {
+          showSuccessSnackBar(message: "No more departments");
+        });
+      }
     } catch (e) {
       AppLogger.logError("Error fetching departments: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     } finally {
-      hideLoader();
+      isLoading.value = false;
+      isPaginationLoading.value = false;
+      update();
     }
   }
 
@@ -83,13 +137,13 @@ class DepartmentController extends BaseController {
     isLoading.value = true;
     //final now = DateTime.now();
     showLoader();
+    Get.back();
     try {
       final CreateDepartmentRequest createDepartmentRequest = CreateDepartmentRequest(departmentName: name, branchId: branchId.toString());
       final depResponse.CreateDepartmentResponse? response = await departmentService.createDepartment(createDepartmentRequest);
       if (response != null) {
-        fetchDepartment(); // Refresh list
-        Get.back();
-        showSuccessSnackBar(message: response.message ?? "");
+        showSuccessSnackBar(message: response.message ?? "Department Created Successfully ");
+        await fetchDepartment(); // Refresh list
       } else {
         showErrorSnackBar(message: response?.message ?? "");
       }
@@ -113,17 +167,19 @@ class DepartmentController extends BaseController {
 
   Future<void> updateDepartment(String id, UpdateDepartmentRequest data) async {
     showLoader();
+    Get.back();
     try {
       final UpdateDepartmentRequest request = UpdateDepartmentRequest(
         departmentName: data.departmentName,
       );
 
-      final updateDepartmentRes.UpdateDepartmentResponse? updateDepartmentResponse = await departmentService.updateDepartmentById(id, request);
+      final updateDepartmentRes.UpdateDepartmentResponse? updateDepartmentResponse = await departmentService.
+      updateDepartmentById(id, request);
 
-      if (updateDepartmentResponse != null ) {
+      if (updateDepartmentResponse?.data != null) {
         await fetchDepartment(); // Create this similar to getAllOrganizations
-        Get.back();
-        showSuccessSnackBar(message: updateDepartmentResponse.message);
+        showSuccessSnackBar(message:  "Department updated successfully");
+        //Get.back();
       } else {
         showErrorSnackBar(
           message: updateDepartmentResponse?.message ?? AppString.defaultErrorMessage,
@@ -133,6 +189,7 @@ class DepartmentController extends BaseController {
       AppLogger.logError("Error updating department: $e");
       showErrorSnackBar(message: e.toString());
     } finally {
+      showSuccessSnackBar(message:  "finally Department updated successfully");
       hideLoader();
     }
   }

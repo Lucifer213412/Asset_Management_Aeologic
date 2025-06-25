@@ -33,6 +33,8 @@ class AppString {
   static const String noBranch = 'No branch available';
   static const String pleaseSelectBranch = "Please first select branch";
   static const String noBranches = "No branches in selected organization";
+  static const String state = 'State';
+  static const String city = 'City';
 
 
   ///departmentsModule

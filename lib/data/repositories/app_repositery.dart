@@ -42,7 +42,7 @@ class AppRepository {
   // User
   Future<DataState<CreateUserResponse>> createUser(StandardUserRequest data) =>
       _apiImpl.createUser(data);
-  Future<DataState<UserListResponse>> getUserList() => _apiImpl.getUserList();
+  Future<DataState<UserListResponse>> getUserList({String search = '', int page = 1, int limit = 10}) => _apiImpl.getUserList(search: search, page: page, limit: limit);
   Future<DataState<UserListResponse>> getAllUsers() => _apiImpl.getAllUsers();
   Future<DataState<UserListModel>> getUserById(String id) =>
       _apiImpl.getUserById(id);
@@ -56,7 +56,9 @@ class AppRepository {
       _apiImpl.createBulkUserByExcelFile(filePath);
 
   // Branch
-  Future<DataState<BranchResponse>> getBranchList() => _apiImpl.getBranchList();
+  // Future<DataState<BranchResponse>> getBranchList() => _apiImpl.getBranchList();
+  Future<DataState<BranchResponse>> getBranchList({String search = '', int page = 1, int limit = 10}) =>
+      _apiImpl.getBranchList(search: search, page: page, limit: limit);
   Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId) =>
       _apiImpl.getBranchListByOrgID(orgId);
   Future<DataState<BranchByIdModel>> getBranchById(String id) =>
@@ -71,8 +73,10 @@ class AppRepository {
       _apiImpl.updateBranchById(id, data);
 
   // Department
-  Future<DataState<DepartmentResponse>> getDepartmentList() =>
-      _apiImpl.getDepartmentList();
+  Future<DataState<DepartmentResponse>> getDepartmentList({String search = '',int page = 1, int limit = 10}) =>
+      _apiImpl.getDepartmentList(search: search, page: page, limit: limit);
+  // Future<DataState<DepartmentResponse>> getDepartmentList() =>
+  //     _apiImpl.getDepartmentList();
   Future<DataState<DepartmentResponseByBranchID>> getDepartmentListByBranchID(String branchId) =>
       _apiImpl.getDepartmentListByBranchID(branchId);
   Future<DataState<DepartmentByIdModel>> getDepartmentById(String id) =>
@@ -87,8 +91,8 @@ class AppRepository {
       _apiImpl.updateDepartmentById(id, data);
 
   // Organization
-  Future<DataState<OrganizationByIdModel>> getOrganizationList({int page = 1, int limit = 10}) =>
-      _apiImpl.getOrganizationList(page: page, limit: limit);
+  Future<DataState<OrganizationByIdModel>> getOrganizationList({String search = '',int page = 1, int limit = 10}) =>
+      _apiImpl.getOrganizationList(search: search,page: page, limit: limit);
   Future<DataState<OrganizationByIdModel>> getOrganizationById(String id) =>
       _apiImpl.getOrganizationById(id);
   Future<DataState<CreateOrganizationResponse>> createOrganization(StandardOrganizationRequest data) =>
@@ -101,7 +105,9 @@ class AppRepository {
       _apiImpl.updateOrganizationById(id, data);
 
   // Asset
-  Future<DataState<AssetResponse>> getAssetList() => _apiImpl.getAssetList();
+  // Future<DataState<AssetResponse>> getAssetList() => _apiImpl.getAssetList();
+  Future<DataState<AssetResponse>> getAssetList({String search = '',int page = 1, int limit = 10}) =>
+      _apiImpl.getAssetList(search: search,page: page, limit: limit);
   Future<DataState<CreateAssetResponse>> createAsset(StandardAssetRequest data) =>
       _apiImpl.createAsset(data);
   Future<DataState<StandardDeleteResponse>> deleteAssetById(String id, DeleteAssetRequest data) =>

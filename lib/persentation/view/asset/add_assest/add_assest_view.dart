@@ -141,27 +141,27 @@ class _AddAssetPageState extends State<AddAssetPage> {
                   // ),
                   child: ElevatedButton.icon(
                     onPressed: () {
-                      if (controller.formKey.currentState!.validate()) {
-                        final StandardAssetRequest request = StandardAssetRequest(
-                          assetName: controller.nameController.text.trim(),
-                          uniqueId: controller.uniqueIdController.text.trim(),
-                          brand: controller.brandController.text.trim(),
-                          model: controller.modelController.text.trim(),
-                          serialNumber: controller.serialNumberController.text.trim(),
-                          status: controller.selectedStatus.value,
-                          description: controller.descriptionController.text.trim(),
-                          branchId: controller.selectedBranch.value?.id,
-                          departmentId: controller.selectedDepartment.value?.id,
-                          companyId: controller.selectedOrganization.value?.id,
-                        );
+                      // if (controller.formKey.currentState!.validate()) {
 
                         if (widget.isEdit && widget.asset?.id != null) {
+                          final StandardAssetRequest request = StandardAssetRequest(
+                            assetName: controller.nameController.text.trim(),
+                            uniqueId: controller.uniqueIdController.text.trim(),
+                            brand: controller.brandController.text.trim(),
+                            model: controller.modelController.text.trim(),
+                            serialNumber: controller.serialNumberController.text.trim(),
+                            status: controller.selectedStatus.value,
+                            description: controller.descriptionController.text.trim(),
+                            branchId: controller.selectedBranch.value?.id,
+                            departmentId: controller.selectedDepartment.value?.id,
+                            companyId: controller.selectedOrganization.value?.id,
+                          );
                           controller.updateAsset(widget.asset!.id!, request);
                         } else {
                           controller.createAsset();
                         }
-                      }
-                    },
+                      },
+                    // },
                     icon: Icon(widget.isEdit ? Icons.update : Icons.add),
                     label: Text(widget.isEdit ? AppString.editAsset : AppString.addAsset),
                   ),

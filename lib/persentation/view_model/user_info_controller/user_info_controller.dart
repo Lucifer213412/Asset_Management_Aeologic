@@ -436,9 +436,23 @@ class UserController extends BaseController {
 
   final isPasswordHidden = true.obs;
 
+  final TextEditingController userSearchController = TextEditingController();
+  var isLoading = false.obs;
+  var isPaginationLoading = false.obs;
+  ScrollController scrollController = ScrollController();
+  int currentPage = 1;
+  int totalPages = 1;
+  bool hasShownEndMessage = false;
+
   @override
   void onInit() {
     super.onInit();
+    scrollController.addListener(() {
+      if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 50) {
+        AppLogger.log("Pagination triggered");
+        fetchUsers(isPagination: true);
+      }
+    });
     fetchUsers();
     getAllOrganizations();
   }
@@ -471,31 +485,73 @@ class UserController extends BaseController {
   // }
 
   // Fetch Users
-  Future<void> fetchUsers() async {
-    showLoader();
+  Future<void> fetchUsers({String search = '', bool isPagination = false}) async {
+    if (isPagination) {
+      if (isPaginationLoading.value || currentPage > totalPages) return;
+      isPaginationLoading.value = true;
+      update();
+    } else {
+      isLoading.value = true;
+      currentPage = 1;
+      userList.clear();
+    }
+
     try {
-      final UserListResponse? users = await userService.getUserList();
-      if (users?.data != null) {
-        userList.value = users?.data?.users ?? [];
-        AppLogger.log("Fetched ${users?.data?.users?.length} users.");
-      } else {
-        showErrorSnackBar(message: users?.message ?? '');
-      }
+      final UserListResponse? users = await userService.getUserList(search: search,page: currentPage,limit: 10);
+      // if (users?.data != null) {
+        totalPages = users?.data?.pagination?.totalPages ?? 1;
+        AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
+
+        if (isPagination) {
+          userList.addAll(users?.data?.users ?? []);
+        } else {
+          userList.assignAll(users?.data?.users ?? []);
+        }
+
+        currentPage++;
+        if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
+          hasShownEndMessage = true;
+          Future.delayed(const Duration(milliseconds: 500), () {
+            showSuccessSnackBar(message: "No more users");
+          });
+        }
+      // } else {
+      //   showErrorSnackBar(message: users?.message ?? '');
+      // }
     } catch (e) {
       AppLogger.logError("Error fetching users: $e");
       showErrorSnackBar(message: e.toString());
     } finally {
-      hideLoader();
+      isLoading.value = false;
+      isPaginationLoading.value = false;
+      update();
     }
   }
+  // Future<void> fetchUsers() async {
+  //   showLoader();
+  //   try {
+  //     final UserListResponse? users = await userService.getUserList();
+  //     if (users?.data != null) {
+  //       userList.value = users?.data?.users ?? [];
+  //       AppLogger.log("Fetched ${users?.data?.users?.length} users.");
+  //     } else {
+  //       showErrorSnackBar(message: users?.message ?? '');
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Error fetching users: $e");
+  //     showErrorSnackBar(message: e.toString());
+  //   } finally {
+  //     hideLoader();
+  //   }
+  // }
 
   // Fetch Organizations
   Future<void> getAllOrganizations() async {
     showLoader();
     try {
       final response = await organizationService.getOrganizationList();
-      organizationList.value = (response.data as List<dynamic>).map((e) => OrganizationResult.fromJson(e)).toList();
-      //organizationList.value = response.organizations;
+      //organizationList.value = (response.data as List<dynamic>).map((e) => OrganizationResult.fromJson(e)).toList();
+      organizationList.value = response.data.organizations;
     } catch (e) {
       AppLogger.logError("Error fetching organizations: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
@@ -503,6 +559,57 @@ class UserController extends BaseController {
       hideLoader();
     }
   }
+
+  // Future<void> getAllOrganizations({String search = '',bool isPagination = false}) async {
+  //   //showLoader();
+  //   if (isPagination) {
+  //     if (isPaginationLoading.value  || currentPage > totalPages) {
+  //       return;
+  //     }
+  //   }
+  //   if (isPagination) {
+  //     isPaginationLoading.value = true;
+  //     update(); // notify UI if needed
+  //   } else {
+  //     isLoading.value = true;
+  //     currentPage = 1;
+  //     organizationList.clear();
+  //   }
+  //   try {
+  //     final response = await organizationService.getOrganizationList(search: search,page: currentPage, limit: 10);
+  //     final data = response.data;
+  //     //final newList = data.organizations;
+  //     totalPages = data.pagination.totalPages;
+  //     AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
+  //
+  //     if (isPagination) {
+  //       organizationList.addAll(data.organizations);
+  //     } else {
+  //       organizationList.assignAll(data.organizations);
+  //     }
+  //
+  //     currentPage++;
+  //     if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
+  //       hasShownEndMessage = true;
+  //       Future.delayed(const Duration(milliseconds: 500), () {
+  //         showSuccessSnackBar(message: "No more organizations");
+  //       });
+  //     }
+  //
+  //
+  //   } catch (e) {
+  //     AppLogger.logError("Error fetching organizations: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   } finally {
+  //     isLoading.value = false;
+  //     isPaginationLoading.value = false;
+  //     update();
+  //   }
+  //
+  //   // if (currentPage > totalPages) {
+  //   //   showErrorSnackBar(message: "No more organizations");
+  //   // }
+  // }
 
   // Organization Selected
   void onOrganizationSelected(OrganizationResult? org) async {
@@ -532,7 +639,8 @@ class UserController extends BaseController {
   Future<void> fetchBranchByOrgId(String orgId) async {
     showLoader();
     try {
-      final response = await userService.getBranchByOrgId(orgId);
+      final response = await userService.getBranchListByOrgID(orgId);
+      //final response = await userService.getBranchByOrgId(orgId);
       branchList.value = response.data?.branches ?? [];
     } catch (e) {
       AppLogger.logError("Error fetching branches: $e");

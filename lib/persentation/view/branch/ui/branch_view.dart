@@ -1,6 +1,7 @@
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
+import 'package:assest_managment/persentation/view/branch/ui/widget/branch_bottom_sheet.dart';
 import 'package:assest_managment/persentation/view/branch/ui/widget/branch_create_edit_dialog.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
 import 'package:assest_managment/persentation/view_model/branch_controller/branch_controller.dart';
@@ -121,56 +122,84 @@ class BranchPage extends GetView<BranchController> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppString.branches),
-        // actions: const [
-        //   IconButton(
-        //     icon: Icon(Icons.filter_alt),
-        //     onPressed: showBranchFilterBottomSheet,
-        //   ),
-        // ],
+
+        actions: const [
+          IconButton(
+            icon: Icon(Icons.filter_alt),
+            onPressed: showBranchFilterBottomSheet,
+          ),
+        ],
+
       ),
       drawer: const AppDrawer(),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return Center(child:  Helper.platformProgressWidget());
+          return Center(child: Helper.platformProgressWidget());
         }
 
         final branches = controller.branchList;
-        //final dummyBranches = controller.filteredBranches;
-        if (branches == []) {
+        if (branches.length == 0 ||  branches == []){
           return const Center(child: Text(AppString.noBranch));
         }
 
         return Column(
           children: [
-            // if (branches.isNotEmpty)
-            //   Padding(
-            //     padding: const EdgeInsets.symmetric(horizontal: 16),
-            //     child: CheckboxListTile(
-            //       contentPadding: EdgeInsets.zero,
-            //       title: const Text(AppString.selectAll),
-            //       value: controller.selectedIds.length == branches.length,
-            //       onChanged: (val) => controller.toggleSelectAll(val ?? false),
-            //     ),
-            //   ),
+
+            // 🔍 Search Bar UI
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+              child: TextField(
+                controller: controller.branchSearchController,
+                onSubmitted: (val) {
+                  controller.getAllBranches(search:  val.trim());
+                },
+                decoration: InputDecoration(
+                  hintText: "Search branch name...",
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: controller.branchSearchController.text.isNotEmpty
+                      ? IconButton(
+                    icon: const Icon(Icons.clear),
+                    onPressed: () {
+                      controller.branchSearchController.clear();
+                      controller.branchNameFilter.value = '';
+                      controller.applyFilters();
+                      controller.getAllBranches();
+                    },
+                  )
+                      : null,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                ),
+              ),
+            ),
+
+
             Expanded(
               child: SlidableAutoCloseBehavior(
                 child: ListView.builder(
-                  padding:  EdgeInsets.all(12.r),
-                  itemCount:  controller.branchList.length,
+                  controller: controller.scrollController,
+                  padding: EdgeInsets.all(12.r),
+                  itemCount: branches.length + (controller.isPaginationLoading.value ? 1 : 0),
                   itemBuilder: (_, index) {
-                    final b = branches[index];
-                  //  final bd = dummyBranches[index];
+                    if (index == branches.length) {
+                      return const Padding(
+                        padding: EdgeInsets.all(16.0),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+
+                    final branch = branches[index];
                     return Padding(
-                      padding:  EdgeInsets.symmetric(vertical: 2.h),
+                      padding: EdgeInsets.symmetric(vertical: 2.h),
                       child: Slidable(
-                        key: ValueKey(b.id),
+                        key: ValueKey(branch.id),
                         endActionPane: ActionPane(
                           motion: const DrawerMotion(),
                           extentRatio: 0.45,
                           children: [
                             SlidableAction(
-                              onPressed: (_) => showCreateBranchDialog(
-                                  isEdit: true, branch: b),
+                              onPressed: (_) => showCreateBranchDialog(isEdit: true, branch: branch),
                               backgroundColor: Colors.blue.shade100,
                               foregroundColor: Colors.blue.shade800,
                               icon: Icons.edit,
@@ -180,10 +209,10 @@ class BranchPage extends GetView<BranchController> {
                               onPressed: (_) {
                                 DialogsBox.showDeleteSelectedDialog(
                                   context: context,
-                                  name: b.branchName ?? '',
+                                  name: branch.branchName ?? '',
                                   onConfirm: () {
                                     Get.back();
-                                    controller.deleteBranchById(b.id.toString());
+                                    controller.deleteBranchById(branch.id ?? '');
                                   },
                                   onCancel: () {
                                     controller.selectedIds.clear();
@@ -206,11 +235,7 @@ class BranchPage extends GetView<BranchController> {
                             borderRadius: BorderRadius.circular(Dimensions.px10.r),
                           ),
                           child: ListTile(
-                            contentPadding:  EdgeInsets.symmetric(horizontal: Dimensions.px16.w,),
-                            // leading: Checkbox(
-                            //   value: controller.selectedIds.contains(b.id),
-                            //   onChanged: (_) => controller.toggleSelection(b.id),
-                            // ),
+                            contentPadding: EdgeInsets.symmetric(horizontal: Dimensions.px16.w),
                             leading: CircleAvatar(
                               backgroundColor: Colors.blue.shade50,
                               child: Text(
@@ -222,14 +247,14 @@ class BranchPage extends GetView<BranchController> {
                               ),
                             ),
                             title: Text(
-                              controller.branchList[index].branchName ?? '',
+                              branch.branchName ?? '',
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                             subtitle: Text(
-                              controller.branchList[index].branchLocation ?? '',
+                              '${branch.city ?? ''}, ${branch.state ?? ''}',
                               style: const TextStyle(color: Colors.black54),
                             ),
                           ),
@@ -249,14 +274,20 @@ class BranchPage extends GetView<BranchController> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(Dimensions.px10.r),
                     ),
-                    padding: EdgeInsets.symmetric(horizontal: Dimensions.px20.w, vertical: Dimensions.px12.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: Dimensions.px20.w,
+                      vertical: Dimensions.px12.h,
+                    ),
                   ),
                   icon: const Icon(Icons.delete),
                   label: const Text(AppString.deleteSelected),
                   onPressed: () => DialogsBox.showDeleteAllDialog(
                     context: context,
                     onConfirm: () {
-                      controller.deleteSelectedBranches();
+                      for (final id in controller.selectedIds) {
+                        controller.deleteBranchById(id.toString());
+                      }
+                      controller.selectedIds.clear();
                       Get.back();
                     },
                     onCancel: () {
@@ -271,16 +302,193 @@ class BranchPage extends GetView<BranchController> {
           ],
         );
       }),
-      floatingActionButton: Obx(() => FloatingActionButton(
-        onPressed: controller.isLoading.value
-            ? null
-            : () => showCreateBranchDialog(),
-        child: controller.isLoading.value
-            ?   Helper.platformProgressWidget()
-            : const Icon(Icons.add),
+      floatingActionButton: Obx(() => controller.isLoading.value
+          ? const SizedBox.shrink()
+          : FloatingActionButton(
+        onPressed: () => showCreateBranchDialog(),
+        child: const Icon(Icons.add),
       )),
     );
   }
 }
+
+
+
+// class BranchPage extends GetView<BranchController> {
+//   const BranchPage({super.key});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       appBar: AppBar(
+//         title: const Text(AppString.branches),
+//         // actions: const [
+//         //   IconButton(
+//         //     icon: Icon(Icons.filter_alt),
+//         //     onPressed: showBranchFilterBottomSheet,
+//         //   ),
+//         // ],
+//       ),
+//       drawer: const AppDrawer(),
+//       body: Obx(() {
+//         if (controller.isLoading.value) {
+//           return Center(child:  Helper.platformProgressWidget());
+//         }
+//
+//         final branches = controller.branchList;
+//         //final dummyBranches = controller.filteredBranches;
+//         if (branches == []) {
+//           return const Center(child: Text(AppString.noBranch));
+//         }
+//
+//         return Column(
+//           children: [
+//             // if (branches.isNotEmpty)
+//             //   Padding(
+//             //     padding: const EdgeInsets.symmetric(horizontal: 16),
+//             //     child: CheckboxListTile(
+//             //       contentPadding: EdgeInsets.zero,
+//             //       title: const Text(AppString.selectAll),
+//             //       value: controller.selectedIds.length == branches.length,
+//             //       onChanged: (val) => controller.toggleSelectAll(val ?? false),
+//             //     ),
+//             //   ),
+//             Expanded(
+//               child: SlidableAutoCloseBehavior(
+//                 child: ListView.builder(
+//                   controller: controller.scrollController,
+//                   padding: EdgeInsets.all(12.r),
+//                   itemCount: controller.branchList.length + (controller.isPaginationLoading.value ? 1 : 0),
+//                   itemBuilder: (_, index) {
+//                     if (index == controller.branchList.length) {
+//                       return const Padding(
+//                         padding: EdgeInsets.all(16.0),
+//                         child: Center(child: CircularProgressIndicator()),
+//                       );
+//                     }
+//                     final b = controller.branchList[index];
+//                   //  final bd = dummyBranches[index];
+//                     return Padding(
+//                       padding:  EdgeInsets.symmetric(vertical: 2.h),
+//                       child: Slidable(
+//                         key: ValueKey(b.id),
+//                         endActionPane: ActionPane(
+//                           motion: const DrawerMotion(),
+//                           extentRatio: 0.45,
+//                           children: [
+//                             SlidableAction(
+//                               onPressed: (_) => showCreateBranchDialog(
+//                                   isEdit: true, branch: b),
+//                               backgroundColor: Colors.blue.shade100,
+//                               foregroundColor: Colors.blue.shade800,
+//                               icon: Icons.edit,
+//                               borderRadius: BorderRadius.circular(Dimensions.px12.r),
+//                             ),
+//                             SlidableAction(
+//                               onPressed: (_) {
+//                                 DialogsBox.showDeleteSelectedDialog(
+//                                   context: context,
+//                                   name: b.branchName ?? '',
+//                                   onConfirm: () {
+//                                     Get.back();
+//                                     controller.deleteBranchById(b.id.toString());
+//                                   },
+//                                   onCancel: () {
+//                                     controller.selectedIds.clear();
+//                                     Get.back();
+//                                   },
+//                                   title: AppString.branch,
+//                                   subtitle: '',
+//                                 );
+//                               },
+//                               backgroundColor: Colors.red.shade100,
+//                               foregroundColor: Colors.red.shade800,
+//                               icon: Icons.delete,
+//                               borderRadius: BorderRadius.circular(Dimensions.px12.r),
+//                             ),
+//                           ],
+//                         ),
+//                         child: Card(
+//                           elevation: 2,
+//                           shape: RoundedRectangleBorder(
+//                             borderRadius: BorderRadius.circular(Dimensions.px10.r),
+//                           ),
+//                           child: ListTile(
+//                             contentPadding:  EdgeInsets.symmetric(horizontal: Dimensions.px16.w,),
+//                             // leading: Checkbox(
+//                             //   value: controller.selectedIds.contains(b.id),
+//                             //   onChanged: (_) => controller.toggleSelection(b.id),
+//                             // ),
+//                             leading: CircleAvatar(
+//                               backgroundColor: Colors.blue.shade50,
+//                               child: Text(
+//                                 '${index + 1}',
+//                                 style: TextStyle(
+//                                   color: Colors.blue.shade800,
+//                                   fontWeight: FontWeight.bold,
+//                                 ),
+//                               ),
+//                             ),
+//                             title: Text(
+//                               controller.branchList[index].branchName ?? '',
+//                               style: const TextStyle(
+//                                 fontSize: 16,
+//                                 fontWeight: FontWeight.w500,
+//                               ),
+//                             ),
+//                             subtitle: Text(
+//                               controller.branchList[index].branchLocation ?? '',
+//                               style: const TextStyle(color: Colors.black54),
+//                             ),
+//                           ),
+//                         ),
+//                       ),
+//                     );
+//                   },
+//                 ),
+//               ),
+//             ),
+//             if (controller.selectedIds.isNotEmpty)
+//               Padding(
+//                 padding: const EdgeInsets.all(10),
+//                 child: ElevatedButton.icon(
+//                   style: ElevatedButton.styleFrom(
+//                     backgroundColor: Colors.red.shade700,
+//                     shape: RoundedRectangleBorder(
+//                       borderRadius: BorderRadius.circular(Dimensions.px10.r),
+//                     ),
+//                     padding: EdgeInsets.symmetric(horizontal: Dimensions.px20.w, vertical: Dimensions.px12.h),
+//                   ),
+//                   icon: const Icon(Icons.delete),
+//                   label: const Text(AppString.deleteSelected),
+//                   onPressed: () => DialogsBox.showDeleteAllDialog(
+//                     context: context,
+//                     onConfirm: () {
+//                       controller.deleteBranchById(controller.selectedIds.join(','));
+//                       Get.back();
+//                     },
+//                     onCancel: () {
+//                       controller.selectedIds.clear();
+//                       Get.back();
+//                     },
+//                     title: AppString.branches,
+//                     subtitle: '',
+//                   ),
+//                 ),
+//               ),
+//           ],
+//         );
+//       }),
+//       floatingActionButton: Obx(() => controller.isLoading.value
+//           ?   const SizedBox.shrink()
+//           :FloatingActionButton(
+//         onPressed: controller.isLoading.value
+//             ? null
+//             : () => showCreateBranchDialog(),
+//         child:  const Icon(Icons.add),
+//       )),
+//     );
+//   }
+// }
 
 

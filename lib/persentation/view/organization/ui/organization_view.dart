@@ -20,12 +20,6 @@ class OrganizationView extends GetView<OrganizationController> {
 
   @override
   Widget build(BuildContext context) {
-    // controller.scrollController.addListener(() {
-    //   if (controller.scrollController.position.pixels >=
-    //       controller.scrollController.position.maxScrollExtent - 50) {
-    //     controller.getAllOrganizations(isPagination: true);
-    //   }
-    // });
     return Scaffold(
       appBar: AppBar(title: const Text(AppString.organization)),
       drawer: const AppDrawer(),
@@ -43,100 +37,140 @@ class OrganizationView extends GetView<OrganizationController> {
           );
         }
 
-        return SlidableAutoCloseBehavior(
-          child: ListView.builder(
-            controller: controller.scrollController,
-            padding:  EdgeInsets.all(Dimensions.px12.r),
-            itemCount: controller.organizationList.length + (controller.isPaginationLoading.value ? 1 : 0),
-            itemBuilder: (_, index) {
-              if (index == controller.organizationList.length) {
-                return const Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              // if (index == controller.organizationList.length) {
-              //   return controller.isPaginationLoading
-              //       ? const Center(child: CircularProgressIndicator())
-              //       : const SizedBox.shrink();
-              // }
-             // final dummyOrg = controller.dummyOrganizationList[index];
-              final OrganizationResult org = controller.organizationList[index];
-              return Padding(
-                padding:  EdgeInsets.symmetric(vertical: Dimensions.px6.w),
-                child: Slidable(
-                  key: ValueKey(org.id ?? index),
-                  endActionPane: ActionPane(
-                    motion: const DrawerMotion(),
-                    extentRatio: 0.45,
-                    children: [
-                      SlidableAction(
-                        onPressed: (_) => showCreateOrganizationDialog(
-                            context: context, isEdit: true, org: org),
-                        backgroundColor: Colors.blue.shade100,
-                        foregroundColor: Colors.blue.shade800,
-                        icon: Icons.edit,
-                        borderRadius: BorderRadius.circular(Dimensions.px12.r),
-                      ),
-                      SlidableAction(
-                        onPressed: (_) {
-                          DialogsBox.showDeleteSelectedDialog(
-                            context: context,
-                            name: org.organizationName ?? '',
-                            onConfirm: () {
-                              Get.back();
-                              controller.deleteOrganizationById(org.id ?? '');
-                            },
-                            onCancel: () {
-                              controller.selectedIds.clear();
-                              Get.back();
-                            },
-                            title: AppString.organization,
-                            subtitle: '',
-                          );
-                        },
-                        backgroundColor: Colors.red.shade100,
-                        foregroundColor: Colors.red.shade800,
-                        icon: Icons.delete,
-                        borderRadius: BorderRadius.circular(Dimensions.px12.r),
-                      ),
-                    ],
-                  ),
-                  child: Card(
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(Dimensions.px10.r)),
-                    child: ListTile(
-                      contentPadding:  EdgeInsets.symmetric(horizontal: Dimensions.px16.w, vertical: Dimensions.px10.h),
-                      leading: CircleAvatar(
-                        backgroundColor: Colors.blue.shade50,
-                        child: Text(
-                          '${index + 1}',
-                          style: TextStyle(
-                            color: Colors.blue.shade800,
-                            fontWeight: FontWeight.bold,
+        return Column(
+          children: [
+            Padding(
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+        child: TextField(
+        controller: controller.organizationSearchController,
+        onSubmitted: (val) {
+        controller.getAllOrganizations(search:  val.trim());
+        },
+        decoration: InputDecoration(
+        hintText: "Search organization name...",
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: controller.organizationSearchController.text.isNotEmpty
+        ? IconButton(
+        icon: const Icon(Icons.clear),
+        onPressed: () {
+        controller.organizationSearchController.clear();
+        controller.getAllOrganizations();
+        },
+        )
+            : null,
+        border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10.r),
+        ),
+        ),
+        ),
+        ),
+
+          Expanded(
+            child: SlidableAutoCloseBehavior(
+            child: ListView.builder(
+              controller: controller.scrollController,
+              padding:  EdgeInsets.all(Dimensions.px12.r),
+              itemCount: controller.organizationList.length + (controller.isPaginationLoading.value ? 1 : 0),
+              itemBuilder: (_, index) {
+                if (index == controller.organizationList.length) {
+                  return const Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                // if (index == controller.organizationList.length) {
+                //   return controller.isPaginationLoading
+                //       ? const Center(child: CircularProgressIndicator())
+                //       : const SizedBox.shrink();
+                // }
+               // final dummyOrg = controller.dummyOrganizationList[index];
+                final OrganizationResult org = controller.organizationList[index];
+                return Padding(
+                  padding:  EdgeInsets.symmetric(vertical: Dimensions.px6.w),
+                  child: Slidable(
+                    key: ValueKey(org.id ?? index),
+                    endActionPane: ActionPane(
+                      motion: const DrawerMotion(),
+                      extentRatio: 0.45,
+                      children: [
+                        SlidableAction(
+                          onPressed: (_) => showCreateOrganizationDialog(
+                              context: context, isEdit: true, org: org),
+                          backgroundColor: Colors.blue.shade100,
+                          foregroundColor: Colors.blue.shade800,
+                          icon: Icons.edit,
+                          borderRadius: BorderRadius.circular(Dimensions.px12.r),
+                        ),
+                        SlidableAction(
+                          onPressed: (_) {
+                            DialogsBox.showDeleteSelectedDialog(
+                              context: context,
+                              name: org.organizationName ?? '',
+                              onConfirm: () {
+                                Get.back();
+                                controller.deleteOrganizationById(org.id ?? '');
+                              },
+                              onCancel: () {
+                                controller.selectedIds.clear();
+                                Get.back();
+                              },
+                              title: AppString.organization,
+                              subtitle: '',
+                            );
+                          },
+                          backgroundColor: Colors.red.shade100,
+                          foregroundColor: Colors.red.shade800,
+                          icon: Icons.delete,
+                          borderRadius: BorderRadius.circular(Dimensions.px12.r),
+                        ),
+                      ],
+                    ),
+                    child: Card(
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(Dimensions.px10.r)),
+                      child: ListTile(
+                        contentPadding:  EdgeInsets.symmetric(horizontal: Dimensions.px16.w, vertical: Dimensions.px10.h),
+                        leading: CircleAvatar(
+                          backgroundColor: Colors.blue.shade50,
+                          child: Text(
+                            '${index + 1}',
+                            style: TextStyle(
+                              color: Colors.blue.shade800,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                      ),
-                      title: Text(
-                        org.organizationName ?? '',
-                        style:  TextStyle(
-                          fontSize: Dimensions.px16.sp,
-                          fontWeight: FontWeight.w500,
+                        title: Text(
+                          org.organizationName ?? '',
+                          style:  TextStyle(
+                            fontSize: Dimensions.px16.sp,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
-        );
+        ),
+        ],
+          );
       }),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => showCreateOrganizationDialog(context: context),
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: Obx(() => controller.isLoading.value
+          ?   const SizedBox.shrink()
+          :FloatingActionButton(
+        onPressed: controller.isLoading.value
+            ? null
+            : () => showCreateOrganizationDialog(context: context),
+        child:  const Icon(Icons.add),
+      )),
+      // floatingActionButton: FloatingActionButton(
+      //   onPressed: () => showCreateOrganizationDialog(context: context),
+      //   child: const Icon(Icons.add),
+      // ),
     );
   }
 

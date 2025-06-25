@@ -43,10 +43,20 @@ class AssetController extends BaseController {
   final selectedBranch = Rxn<BranchByOrg>();
   final selectedDepartment = Rxn<DepartmentsByBranch>();
 
+  final TextEditingController assetSearchController = TextEditingController();
+
   final statusOptions = ['UNASSIGNED', 'ASSIGNED', 'IN_USE', 'LOST', 'DAMAGED', 'IN_REPAIR', 'UNDER_MAINTENANCE', 'RETIRED', 'DISPOSED'];
   var selectedStatus = RxnString();
 
   final formKey = GlobalKey<FormState>();
+
+  var isLoading = false.obs;
+  var isPaginationLoading = false.obs;
+  var assetList = <AssetListData>[].obs;
+  ScrollController scrollController = ScrollController();
+  int currentPage = 1;
+  int totalPages = 1;
+  bool hasShownEndMessage = false;
 
   // List<String> statusList = ["Active", "Inactive"];
 
@@ -77,8 +87,12 @@ class AssetController extends BaseController {
 
   @override
   void onInit() {
+    scrollController.addListener(() {
+      if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 50) {
+        getAssetList(isPagination: true);
+      }
+    });
     super.onInit();
-   // fetchAssets();
     getAllOrganizations();
     getAssetList();
   }
@@ -89,23 +103,67 @@ class AssetController extends BaseController {
   //  // hideLoader();
   // }
 
-  Future<void> getAssetList() async {
-    showLoader();
+  Future<void> getAssetList({String search = '',bool isPagination = false}) async {
+    if (isPagination) {
+      if (isPaginationLoading.value || currentPage > totalPages) {
+        return;
+      }
+    }
+    if(isPagination) {
+      isPaginationLoading.value = true;
+      update();
+    }
+    else {
+      isLoading.value = true;
+      currentPage = 1;
+      assetList.clear();
+    }
+
     try {
-      // Fetch asset list from the service
-      final asset.AssetResponse assets = await assetService.getAssetList();
+      final asset.AssetResponse response = await assetService.getAssetList(search: search,page: currentPage, limit: 10);
+      totalPages = response.data?.pagination?.totalPages ?? 1;
+      AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
 
-      // Assign the fetched assets to the observable list
-      assetData(assets);
+      if (isPagination) {
+        assetList.addAll(response.data?.assets ?? []);
+      } else {
+        assetList.assignAll(response.data?.assets ?? []);
+      }
 
-      AppLogger.log("Fetched assets successfully.");
+      currentPage++;
+      if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
+        hasShownEndMessage = true;
+        Future.delayed(const Duration(milliseconds: 500), () {
+          showSuccessSnackBar(message: "No more assets");
+        });
+      }
     } catch (e) {
       AppLogger.logError("Error fetching asset list: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     } finally {
-      hideLoader();
+      isLoading.value = false;
+      isPaginationLoading.value = false;
+      update();
     }
   }
+
+  // Future<void> getAssetList() async {
+  //   showLoader();
+  //   try {
+  //     // Fetch asset list from the service
+  //     final asset.AssetResponse assets = await assetService.getAssetList();
+  //
+  //     // Assign the fetched assets to the observable list
+  //     assetData(assets);
+  //
+  //     AppLogger.log("Fetched assets successfully.");
+  //   } catch (e) {
+  //     AppLogger.logError("Error fetching asset list: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   } finally {
+  //     hideLoader();
+  //   }
+  // }
 
 
   Future<void> populateFieldsForEdit(AssetListData asset) async {
@@ -162,7 +220,9 @@ class AssetController extends BaseController {
     showLoader();
     try {
       final response = await organizationService.getOrganizationList();
-      organizationList.value = (response.data as List<dynamic>).map((e) => OrganizationResult.fromJson(e)).toList();
+      AppLogger.log("organizationsList response: ${response.data.organizations.length}");
+
+      organizationList.value = response.data.organizations;
     } catch (e) {
       AppLogger.logError("Error fetching organizations: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
@@ -187,7 +247,7 @@ class AssetController extends BaseController {
   Future<void> fetchBranchByOrgId(String orgId) async {
     showLoader();
     try {
-      final response = await userService.getBranchByOrgId(orgId);
+      final response = await userService.getBranchListByOrgID(orgId);
       branchList.value = response.data?.branches ?? [];
     } catch (e) {
       AppLogger.logError("Error fetching branches: $e");
@@ -375,9 +435,9 @@ class AssetController extends BaseController {
       serialNumber: serialNumberController.text.trim(),
       status: selectedStatus.value ?? "ACTIVE",
       description: descriptionController.text.trim(),
-      companyId: selectedOrganization.value?.id ?? "",
       branchId: selectedBranch.value?.id ?? "",
       departmentId: selectedDepartment.value?.id ?? "",
+      companyId: selectedOrganization.value?.id ?? "",
     );
   }
 
@@ -400,7 +460,7 @@ class AssetController extends BaseController {
     try {
       final request = _createAssetModel();
       final response = await assetService.createAsset(request);
-
+print("${request.toJson().toString()}");
       if (response?.success == true ) {
         await getAssetList();
         clearFormFields();

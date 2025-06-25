@@ -213,6 +213,9 @@ class OrganizationController extends BaseController {
   final ScrollController scrollController = ScrollController();
 
 
+  final TextEditingController organizationSearchController = TextEditingController();
+  RxString organizationNameFilter = ''.obs;
+
   @override
   void onInit() {
     scrollController.addListener(() {
@@ -244,14 +247,13 @@ class OrganizationController extends BaseController {
   // }
 
 //Pagination added here !!
-  Future<void> getAllOrganizations({bool isPagination = false}) async {
+  Future<void> getAllOrganizations({String search = '',bool isPagination = false}) async {
     //showLoader();
     if (isPagination) {
       if (isPaginationLoading.value  || currentPage > totalPages) {
         return;
       }
     }
-
     if (isPagination) {
       isPaginationLoading.value = true;
       update(); // notify UI if needed
@@ -260,13 +262,10 @@ class OrganizationController extends BaseController {
       currentPage = 1;
       organizationList.clear();
     }
-
     try {
-      final response = await organizationService.getOrganizationList(page: currentPage, limit: 10);
-
+      final response = await organizationService.getOrganizationList(search: search,page: currentPage, limit: 10);
       final data = response.data;
       //final newList = data.organizations;
-
       totalPages = data.pagination.totalPages;
       AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
 
@@ -363,14 +362,36 @@ class OrganizationController extends BaseController {
     }
   }
 
+  // Future<void> deleteOrganizationById(String id) async {
+  //   showLoader();
+  //   try {
+  //     final response = await organizationService.deleteOrganization(id);
+  //
+  //     if (response != null) {
+  //       await getAllOrganizations();
+  //       Get.back();
+  //       showSuccessSnackBar(message: response.message);
+  //     } else {
+  //       showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Delete organization error: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   } finally {
+  //     hideLoader();
+  //   }
+  // }
+
   Future<void> deleteOrganizationById(String id) async {
     showLoader();
+    Get.back();
     try {
       final response = await organizationService.deleteOrganization(id);
 
       if (response != null) {
-        await getAllOrganizations();
-        Get.back();
+        await getAllOrganizations();  // Refetch fresh list
+        //organizationList.refresh();   // Force UI update
+
         showSuccessSnackBar(message: response.message);
       } else {
         showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);
@@ -382,6 +403,7 @@ class OrganizationController extends BaseController {
       hideLoader();
     }
   }
+
 
   Future<void> deleteSelectedOrganization() async {
     showLoader();
@@ -414,7 +436,7 @@ class OrganizationController extends BaseController {
 
   @override
   void onClose() {
-    scrollController.removeListener(addListener as VoidCallback);
+    //scrollController.removeListener(addListener );
     scrollController.dispose();
     super.onClose();
   }

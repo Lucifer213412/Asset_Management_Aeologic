@@ -42,10 +42,10 @@ class OrganizationService {
   //   return getOrg.OrganizationByIdModel();
   // }
 
-  Future<getOrg.OrganizationByIdModel> getOrganizationList({int page = 1, int limit = 10}) async {
+  Future<getOrg.OrganizationByIdModel> getOrganizationList({String search = '',int page = 1, int limit = 15}) async {
     try {
       final DataState<getOrg.OrganizationByIdModel> result =
-      await appRepository.getOrganizationList(page: page, limit: limit);
+      await appRepository.getOrganizationList(search: search,page: page, limit: limit);
 
       if (result is DataSuccess && result.data != null) {
         AppLogger.log("getOrganizationList successful.");
@@ -109,7 +109,6 @@ class OrganizationService {
     );
   }
 
-
   Future<CreateOrganizationResponse> createOrganization(StandardOrganizationRequest data) async {
     try {
       final DataState<CreateOrganizationResponse> result = await appRepository.createOrganization(data);
@@ -135,7 +134,7 @@ class OrganizationService {
     try {
       final DataState<StandardDeleteResponse> result = await appRepository.deleteOrganizationById(id);
 
-      if (result is DataSuccess && result.data != null) {
+      if (result is DataSuccess ) {
         AppLogger.log("deleteOrganization successful.");
         return result.data!;
       } else if (result is DataFailed) {

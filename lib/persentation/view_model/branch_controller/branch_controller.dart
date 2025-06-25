@@ -9,6 +9,7 @@ import 'package:assest_managment/domain/model/branch/update_branch/update_branch
 import 'package:assest_managment/domain/model/branch/update_branch/update_branch_response_model.dart' as branch_response;
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
 
@@ -135,10 +136,17 @@ import 'package:get/get.dart';
 
 // lib/modules/branch/controllers/branch_controller.dart
 
+
 class BranchController extends BaseController {
   final BranchService branchService = BranchService();
-  var dummyBranchList = <DummyBranch>[].obs;
+  //var dummyBranchList = <DummyBranch>[].obs;
   var branchList = <Branch>[].obs;
+
+
+  final TextEditingController branchSearchController = TextEditingController();
+  var filteredBranchList = <Branch>[].obs;
+  RxString branchNameFilter = ''.obs;
+
   var branchListByOrgId = <BranchByOrg>[].obs;
 
   //var isLoading = false.obs;
@@ -149,73 +157,171 @@ class BranchController extends BaseController {
   Rxn<DateTime> endDate = Rxn<DateTime>();
   Rxn<String> selectedOrgId = Rxn<String>();
 
+  var isLoading = false.obs;
+  var isPaginationLoading = false.obs;
+  ScrollController scrollController = ScrollController();
+  int currentPage = 1;
+  int totalPages = 1;
+  bool hasShownEndMessage = false;
+
   @override
   void onInit() {
-    fetchBranches();
-    getAllBranches();
     super.onInit();
+    scrollController.addListener(() {
+      if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 50) {
+        getAllBranches(isPagination: true);
+      }
+    });
+    getAllBranches();
   }
 
-  Future<void> fetchBranches({bool useFilters = false}) async {
-    isLoading.value = true;
+  // Future<void> fetchBranches({bool useFilters = false}) async {
+  //   isLoading.value = true;
+  //
+  //   final response = await BranchService.fetchBranches(
+  //     startDate: useFilters ? startDate.value : null,
+  //     endDate: useFilters ? endDate.value : null,
+  //     organizationId: useFilters ? int.parse(selectedOrgId.value ?? '') : null,
+  //   );
 
-    final response = await BranchService.fetchBranches(
-      startDate: useFilters ? startDate.value : null,
-      endDate: useFilters ? endDate.value : null,
-      organizationId: useFilters ? int.parse(selectedOrgId.value ?? '') : null,
-    );
+  //  // dummyBranchList.assignAll(response);
+  //   isLoading.value = false;
+  // }
 
-    dummyBranchList.assignAll(response);
-    isLoading.value = false;
-  }
+  // Future<void> getAllBranches() async {
+  //   showLoader();
+  //   try {
+  //     // Fetch user list from the service
+  //     final BranchResponse branchResponse = await branchService.getBranchesList();
+  //
+  //     // Update observable list
+  //     branchList.value = branchResponse.data?.branches ?? [];
+  //
+  //     AppLogger.log("Fetched ${branchList.length} branches successfully.");
+  //   } catch (e) {
+  //     AppLogger.logError("Error fetching users: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   } finally {
+  //     hideLoader();
+  //   }
+  // }
 
-  Future<void> getAllBranches() async {
-    showLoader();
+  Future<void> getAllBranches({String search = '',bool isPagination = false}) async {
+    if (isPagination) {
+      if (isPaginationLoading.value || currentPage > totalPages) return;
+      isPaginationLoading.value = true;
+      update();
+    } else {
+      isLoading.value = true;
+      currentPage = 1;
+      branchList.clear();
+    }
+
     try {
-      // Fetch user list from the service
-      final BranchResponse branchResponse = await branchService.getBranchesList();
+      final BranchResponse branchResponse = await branchService.getBranchesList(search: search,page: currentPage, limit: 10);
+      totalPages = branchResponse.data?.pagination?.totalPages ?? 1;
+      AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
 
-      // Update observable list
-      branchList.value = branchResponse.data?.branches ?? [];
+      if (isPagination) {
+        branchList.addAll(branchResponse.data?.branches ?? []);
+      } else {
+        branchList.assignAll(branchResponse.data?.branches ?? []);
+      }
 
-      AppLogger.log("Fetched ${branchList.length} branches successfully.");
+      currentPage++;
+      if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
+        hasShownEndMessage = true;
+        Future.delayed(const Duration(milliseconds: 500), () {
+          showSuccessSnackBar(message: "No more branches");
+        });
+      }
     } catch (e) {
-      AppLogger.logError("Error fetching users: $e");
+      AppLogger.logError("Error fetching branches: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     } finally {
-      hideLoader();
+      isLoading.value = false;
+      isPaginationLoading.value = false;
+      update();
     }
   }
 
+  // void applyFilters() {
+  //   fetchBranches(useFilters: true);
+  // }
+
+  // void applyFilters() {
+  //   final DateTime? start = startDate.value;
+  //   final DateTime? end = endDate.value;
+  //   final String? orgId = selectedOrgId.value;
+  //
+  //   final result = branchList.where((branch) {
+  //     final matchesOrg = orgId == null || branch.company?.id == orgId;
+  //
+  //     final created = branch.createdAt;
+  //     final matchesStart = start == null || (created != null && created.isAfter(start.subtract(const Duration(days: 1))));
+  //     final matchesEnd = end == null || (created != null && created.isBefore(end.add(const Duration(days: 1))));
+  //
+  //     return matchesOrg && matchesStart && matchesEnd;
+  //   }).toList();
+  //
+  //   filteredBranchList.assignAll(result);
+  // }
 
   void applyFilters() {
-    fetchBranches(useFilters: true);
+    final DateTime? start = startDate.value;
+    final DateTime? end = endDate.value;
+    final String? orgId = selectedOrgId.value;
+    final String nameFilter = branchNameFilter.value.toLowerCase(); // ✅ name filter
+
+    final result = branchList.where((branch) {
+      final matchesOrg = orgId == null || orgId.isEmpty || branch.company?.id == orgId;
+
+      final created = branch.createdAt;
+      final matchesStart = start == null || (created != null && created.isAfter(start.subtract(const Duration(days: 1))));
+      final matchesEnd = end == null || (created != null && created.isBefore(end.add(const Duration(days: 1))));
+
+      // ✅ check branch name filter
+      final matchesName = nameFilter.isEmpty ||
+          (branch.branchName != null && branch.branchName!.toLowerCase().contains(nameFilter));
+
+      return matchesOrg && matchesStart && matchesEnd && matchesName;
+    }).toList();
+
+    filteredBranchList.assignAll(result);
   }
+
+
+  // void clearFilters() {
+  //   startDate.value = null;
+  //   endDate.value = null;
+  //   selectedOrgId.value = null;
+  //   fetchBranches();
+  // }
 
   void clearFilters() {
     startDate.value = null;
     endDate.value = null;
     selectedOrgId.value = null;
-    fetchBranches();
+    filteredBranchList.assignAll(branchList);
   }
 
-  List<DummyBranch> get filteredBranches {
-    return dummyBranchList.where((b) {
-      final matchesDate = (startDate.value == null || b.createdAt.isAfter(startDate.value!)) &&
-          (endDate.value == null || b.updatedAt.isBefore(endDate.value!));
-      final matchesOrg = selectedOrgId.value == null || b.organizationId == selectedOrgId.value;
-      return matchesDate && matchesOrg;
-    }).toList();
-  }
+  // List<DummyBranch> get filteredBranches {
+  //   return dummyBranchList.where((b) {
+  //     final matchesDate = (startDate.value == null || b.createdAt.isAfter(startDate.value!)) &&
+  //         (endDate.value == null || b.updatedAt.isBefore(endDate.value!));
+  //     final matchesOrg = selectedOrgId.value == null || b.organizationId == selectedOrgId.value;
+  //     return matchesDate && matchesOrg;
+  //   }).toList();
+  // }
 
-  void addBranch(String name, String location, String orgId) async {
+  void addBranch(String name, String state, String city, String orgId) async {
     isLoading.value = true;
     showLoader();
     try {
-      final CreateBranchRequestModel createBranchRequestModel = CreateBranchRequestModel(branchName: name, branchLocation: location, companyId: orgId);
+      final CreateBranchRequestModel createBranchRequestModel = CreateBranchRequestModel(branchName: name, state: state, city: city, companyId: orgId);
       final model.CreateBranchResponse? response = await branchService.createBranch(createBranchRequestModel);
       if (response != null) {
-        getAllBranches(); // Refresh list
+        await getAllBranches(); // Refresh list
         Get.back();
         showSuccessSnackBar(message: response.message ?? "");
       } else {
@@ -226,6 +332,7 @@ class BranchController extends BaseController {
       showErrorSnackBar(message: e.toString());
     } finally {
       hideLoader();
+      isLoading.value = false;
     }
     // final branch = DummyBranch(
     //   id: id,
@@ -237,8 +344,8 @@ class BranchController extends BaseController {
     // );
     // await BranchService.saveBranch(branch);
     // dummyBranchList.add(branch);
-    showSuccessSnackBar( message: AppString.branchAddSuccessfully);
-    isLoading.value = false;
+    // showSuccessSnackBar( message: AppString.branchAddSuccessfully);
+    // isLoading.value = false;
   }
 
   // void editBranch(int id, String name, String location) async {
@@ -275,20 +382,15 @@ class BranchController extends BaseController {
   Future<void> updateBranch(String id, UpdateBranchRequest data) async {
     showLoader();
     try {
-      final UpdateBranchRequest request = UpdateBranchRequest(
-        branchName: data.branchName,
-        branchLocation: data.branchLocation,
-      );
+      final response = await branchService.updateBranchById(id, data);
 
-      final branch_response.UpdateBranchResponse? updateBranchResponse = await branchService.updateBranchById(id, request);
-
-      if (updateBranchResponse != null) {
-        await getAllBranches();
-        Get.back();
-        showSuccessSnackBar(message: updateBranchResponse.message);
+      if (response != null && response.success == true) {
+        await getAllBranches(); // Refresh list
+        Get.back(); // Close modal
+        showSuccessSnackBar(message: response.message ?? "Branch updated successfully");
       } else {
         showErrorSnackBar(
-          message: updateBranchResponse?.message ?? AppString.defaultErrorMessage,
+          message: response?.message ?? AppString.defaultErrorMessage,
         );
       }
     } catch (e) {
@@ -298,6 +400,36 @@ class BranchController extends BaseController {
       hideLoader();
     }
   }
+
+
+  // Future<void> updateBranch(String id, UpdateBranchRequest data) async {
+  //   showLoader();
+  //   try {
+  //     final UpdateBranchRequest request = UpdateBranchRequest(
+  //       branchName: data.branchName,
+  //       state: data.state,
+  //       city: data.city,
+  //       //branchLocation: data.branchLocation,
+  //     );
+  //
+  //     final branch_response.UpdateBranchResponse? updateBranchResponse = await branchService.updateBranchById(id, request);
+  //
+  //     if (updateBranchResponse != null) {
+  //       await getAllBranches();
+  //       Get.back();
+  //       showSuccessSnackBar(message: updateBranchResponse.message);
+  //     } else {
+  //       showErrorSnackBar(
+  //         message: updateBranchResponse?.message ?? AppString.defaultErrorMessage,
+  //       );
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Error updating branch: $e");
+  //     showErrorSnackBar(message: e.toString());
+  //   } finally {
+  //     hideLoader();
+  //   }
+  // }
 
 
   // void deleteBranch(int id) {
@@ -331,10 +463,10 @@ class BranchController extends BaseController {
   }
 
 
-  Future<void> deleteSelectedBranches() async {
-    dummyBranchList.removeWhere((b) => selectedIds.contains(b.id));
-    selectedIds.clear();
-  }
+  // Future<void> deleteSelectedBranches() async {
+  //   dummyBranchList.removeWhere((b) => selectedIds.contains(b.id));
+  //   selectedIds.clear();
+  // }
 
 
   // void confirmDeleteBranch(Branch branch) {
@@ -365,13 +497,10 @@ class BranchController extends BaseController {
   //   );
   // }
 
-  void toggleSelection(int id) {
-    selectedIds.contains(id) ? selectedIds.remove(id) : selectedIds.add(id);
-  }
 
-  void toggleSelectAll(bool selected) {
-    selected ? selectedIds.addAll(filteredBranches.map((e) => e.id)) : selectedIds.clear();
-  }
+  // void toggleSelectAll(bool selected) {
+  //   selected ? selectedIds.addAll(filteredBranches.map((e) => e.id)) : selectedIds.clear();
+  // }
 
   Future<void> getBranchListByOrgID(String orgId) async {
     showLoader();
@@ -390,5 +519,16 @@ class BranchController extends BaseController {
       hideLoader();
     }
   }
+
+  void toggleSelection(int id) {
+    selectedIds.contains(id) ? selectedIds.remove(id) : selectedIds.add(id);
+  }
+
+  // @override
+  // void onClose() {
+  //   // branchSearchController.dispose();
+  //   scrollController.dispose();
+  //   super.onClose();
+  // }
 
 }

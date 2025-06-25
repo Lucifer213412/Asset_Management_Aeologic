@@ -25,52 +25,137 @@ class AssetView extends GetView<AssetController> {
         centerTitle: true,
       ),
       drawer: const AppDrawer(),
-      body: Obx(() {
+      body:
+      // Obx(() {
+      //   if (controller.isLoading.value) {
+      //     return  Center(child:  Helper.platformProgressWidget());
+      //   }
+      //   if (controller.assetData.value?.message == "No Assets found" ) {
+      //     return const Center(child: Text(AppString.noAssetsFound));
+      //   }
+      //   return SlidableAutoCloseBehavior(
+      //     child: ListView.separated(
+      //       padding:  EdgeInsets.all(Dimensions.px16.r),
+      //       itemCount: controller.assetData.value?.data?.assets?.length ?? 0,
+      //       //itemCount: controller.assetList.length + (controller.isPaginationLoading.value ? 1 : 0),
+      //       separatorBuilder: (_, __) =>  SizedBox(height: Dimensions.px10.h),
+      //       itemBuilder: (_, index) {
+      //         if (index == controller.assetList.length) {
+      //           return const Padding(
+      //             padding: EdgeInsets.all(16.0),
+      //             child: Center(child: CircularProgressIndicator()),
+      //           );
+      //         }
+      //       //  final dummyAsset = controller.assetList[index];
+      //         final asset = controller.assetData.value?.data?.assets?[index];
+      //         return Slidable(
+      //           key: ValueKey(asset?.id),
+      //           endActionPane: ActionPane(
+      //             motion: const ScrollMotion(),
+      //             children: [
+      //               _buildSlidableAction(
+      //                 color: Colors.blue.shade100,
+      //                 iconColor: Colors.blue.shade800,
+      //                 icon: Icons.edit,
+      //                 onPressed: (_) {
+      //                   Get.to(() => AddAssetPage(isEdit: true, asset: asset));
+      //                 },
+      //               ),
+      //               _buildSlidableAction(
+      //                 color: Colors.red.shade100,
+      //                 iconColor: Colors.red,
+      //                 icon: Icons.delete,
+      //                 onPressed: (_) => _confirmDelete(context, asset),
+      //               ),
+      //             ],
+      //           ),
+      //           child: _buildAssetCard(context, controller.assetData.value?.data?.assets?[index], index),
+      //         );
+      //       },
+      //     ),
+      //   );
+      // }),
+      Obx(() {
         if (controller.isLoading.value) {
-          return  Center(child:  Helper.platformProgressWidget());
+          return Center(child: Helper.platformProgressWidget());
         }
-        if (controller.assetData.value?.message == "No Assets found" ) {
+
+        if (controller.assetList.isEmpty) {
           return const Center(child: Text(AppString.noAssetsFound));
         }
-        return SlidableAutoCloseBehavior(
-          child: ListView.separated(
-            padding:  EdgeInsets.all(Dimensions.px16.r),
-            itemCount: controller.assetData.value?.data?.assets?.length ?? 0,
-            separatorBuilder: (_, __) =>  SizedBox(height: Dimensions.px10.h),
-            itemBuilder: (_, index) {
-            //  final dummyAsset = controller.assetList[index];
-              final asset = controller.assetData.value?.data?.assets?[index];
-              return Slidable(
-                key: ValueKey(asset?.id),
-                endActionPane: ActionPane(
-                  motion: const ScrollMotion(),
-                  children: [
-                    _buildSlidableAction(
-                      color: Colors.blue.shade100,
-                      iconColor: Colors.blue.shade800,
-                      icon: Icons.edit,
-                      onPressed: (_) {
-                        Get.to(() => AddAssetPage(isEdit: true, asset: asset));
-                      },
-                    ),
-                    _buildSlidableAction(
-                      color: Colors.red.shade100,
-                      iconColor: Colors.red,
-                      icon: Icons.delete,
-                      onPressed: (_) => _confirmDelete(context, asset),
-                    ),
-                  ],
+
+        return Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+              child: TextField(
+                controller: controller.assetSearchController,
+                onSubmitted: (val) {
+                  controller.getAssetList(search:  val.trim());
+                },
+                decoration: InputDecoration(
+                  hintText: "Search asset name...",
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: controller.assetSearchController.text.isNotEmpty
+                      ? IconButton(
+                    icon: const Icon(Icons.clear),
+                    onPressed: () {
+                      controller.assetSearchController.clear();
+                      controller.getAssetList(search: '');
+                    },
+                  )
+                      : null,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
                 ),
-                child: _buildAssetCard(context, controller.assetData.value?.data?.assets?[index], index),
-              );
-            },
-          ),
+              ),
+            ),
+            Expanded(
+              child: SlidableAutoCloseBehavior(
+                child: ListView.separated(
+                  padding: EdgeInsets.all(Dimensions.px16.r),
+                  itemCount: controller.assetList.length,
+                  separatorBuilder: (_, __) => SizedBox(height: Dimensions.px10.h),
+                  itemBuilder: (_, index) {
+                    final asset = controller.assetList[index];
+                    return Slidable(
+                      key: ValueKey(asset.id),
+                      endActionPane: ActionPane(
+                        motion: const ScrollMotion(),
+                        children: [
+                          _buildSlidableAction(
+                            color: Colors.blue.shade100,
+                            iconColor: Colors.blue.shade800,
+                            icon: Icons.edit,
+                            onPressed: (_) {
+                              Get.to(() => AddAssetPage(isEdit: true, asset: asset));
+                            },
+                          ),
+                          _buildSlidableAction(
+                            color: Colors.red.shade100,
+                            iconColor: Colors.red,
+                            icon: Icons.delete,
+                            onPressed: (_) => _confirmDelete(context, asset),
+                          ),
+                        ],
+                      ),
+                      child: _buildAssetCard(context, asset, index),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
         );
       }),
-      floatingActionButton: FloatingActionButton(
+        floatingActionButton: Obx(() => controller.isLoading.value
+    ?   const SizedBox.shrink()
+        :FloatingActionButton(
         onPressed: () => Get.to(() => const AddAssetPage(isEdit: false,)),
         child: const Icon(Icons.add),
-      ),
+      )
+        ),
     );
   }
 
