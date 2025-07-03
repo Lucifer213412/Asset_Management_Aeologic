@@ -1,10 +1,12 @@
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
+import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/data/service/organization_service.dart';
 import 'package:assest_managment/data/service/user_service.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
-import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
+import 'package:assest_managment/domain/model/organization/fetch_organization_model/fetch_org_by_id_response_model.dart' as fetchOrg;
+import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart' as orgResp;
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/user/standardRequestModel/standard_user_request_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
@@ -14,6 +16,8 @@ import 'package:assest_managment/persentation/view_model/base_controller/base_co
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+
+import '../../../domain/model/organization/fetch_organization_model/fetch_org_by_id_response_model.dart';
 
 // class UserController extends BaseController {
 //   final dummyUserList = <DummyUserModel>[].obs;
@@ -409,7 +413,9 @@ import 'package:flutter/material.dart';
 // }
 class UserController extends BaseController {
   final userList = <UserListModel>[].obs;
-  final organizationList = <OrganizationResult>[].obs;
+  final selectedOrganization = Rxn<fetchOrg.OrganizationResult>();
+  final organizationList = <orgResp.OrganizationResult>[].obs;
+  final fetchOrganizationList = <fetchOrg.OrganizationResult>[].obs;
   final branchList = <BranchByOrg>[].obs;
   final departmentList = <DepartmentsByBranch>[].obs;
 
@@ -424,11 +430,10 @@ class UserController extends BaseController {
 
   // Dropdown Data
   final superAdminAssignedRole = ["SUPERADMIN","ADMIN", "MANAGER","USER",];
-  final userAdminAssignedRole = ["MANAGER","USER","ADMIN"];
+  final userAdminAssignedRole = ["MANAGER","USER"];
   final statusList = ["ACTIVE", "IN_ACTIVE"];
 
   // Dropdown Selections
-  final selectedOrganization = Rxn<OrganizationResult>();
   final selectedBranch = Rxn<BranchByOrg>();
   final selectedDepartment = Rxn<DepartmentsByBranch>();
   final selectedUserType = RxnString();
@@ -438,6 +443,7 @@ class UserController extends BaseController {
 
   final TextEditingController userSearchController = TextEditingController();
   var isLoading = false.obs;
+  var isDropdownLoading = false.obs;
   var isPaginationLoading = false.obs;
   ScrollController scrollController = ScrollController();
   int currentPage = 1;
@@ -445,7 +451,7 @@ class UserController extends BaseController {
   bool hasShownEndMessage = false;
 
   @override
-  void onInit() {
+  void onInit() async {
     super.onInit();
     scrollController.addListener(() {
       if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 50) {
@@ -453,8 +459,9 @@ class UserController extends BaseController {
         fetchUsers(isPagination: true);
       }
     });
+    await initializeOrganization();
     fetchUsers();
-    getAllOrganizations();
+    //getAllOrganizations();
   }
 
   @override
@@ -612,7 +619,7 @@ class UserController extends BaseController {
   // }
 
   // Organization Selected
-  void onOrganizationSelected(OrganizationResult? org) async {
+  void onOrganizationSelected(fetchOrg.OrganizationResult? org) async {
     selectedOrganization.value = org;
     selectedBranch.value = null;
     selectedDepartment.value = null;
@@ -703,8 +710,7 @@ class UserController extends BaseController {
       return false;
     }
 
-    if (selectedOrganization.value == null ||
-        selectedBranch.value == null ||
+    if (selectedBranch.value == null ||
         selectedDepartment.value == null ||
         selectedUserType.value == null ||
         selectedStatus.value == null) {
@@ -813,32 +819,164 @@ class UserController extends BaseController {
   }
 
 
+  Future<FetchOrganizationById?> fetchOrganizationById(String id) async {
+    showLoader();
+    try {
+      final response = await organizationService.getOrganizationById(id);
+      if (response != null && response.data.result.organizationName.isNotEmpty) {
+        AppLogger.log("Organization fetched: ${response.data.result.organizationName}");
+        return response;
+      } else {
+        showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);
+      }
+    } catch (e) {
+      AppLogger.logError("Error fetching organization by ID: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    } finally {
+      hideLoader();
+    }
+    return null;
+  }
+
+
   // Populate Fields When Editing
+  // Future<void> populateFieldsForEdit(UserListModel user) async {
+  //   nameController.text = user.userName;
+  //   emailController.text = user.email;
+  //   phoneController.text = user.phone;
+  // //  passwordController.text = user.password;
+  //
+  //
+  //   final org = fetchOrganizationList.firstWhereOrNull((o) => o.id == user.company?.id);
+  //   selectedOrganization.value = org;
+  //   // final org = organizationList.firstWhereOrNull(
+  //   //         (o) => o.id == user.company?.id.toString());
+  //   // selectedOrganization.value = org;
+  //
+  //   if (org != null) {
+  //     await fetchBranchByOrgId(org.id.toString());
+  //     final branch = branchList.firstWhereOrNull(
+  //             (b) => b.id == user.branch?.id.toString());
+  //     selectedBranch.value = branch;
+  //
+  //     if (branch != null) {
+  //       await fetchDepartmentByBranchId(branch.id.toString());
+  //       final dept = departmentList.firstWhereOrNull(
+  //               (d) => d.id == user.department?.id.toString());
+  //       selectedDepartment.value = dept;
+  //     }
+  //   }
+  //
+  //   selectedUserType.value = user.userRole;
+  //   selectedStatus.value = user.status;
+  // }
+
   Future<void> populateFieldsForEdit(UserListModel user) async {
     nameController.text = user.userName;
     emailController.text = user.email;
     phoneController.text = user.phone;
-  //  passwordController.text = user.password;
 
-    final org = organizationList.firstWhereOrNull(
-            (o) => o.id == user.company?.id.toString());
-    selectedOrganization.value = org;
+    try {
+      final String? orgId = SharedPreference.getUserOrganizationId();
 
-    if (org != null) {
-      await fetchBranchByOrgId(org.id.toString());
-      final branch = branchList.firstWhereOrNull(
-              (b) => b.id == user.branch?.id.toString());
-      selectedBranch.value = branch;
-
-      if (branch != null) {
-        await fetchDepartmentByBranchId(branch.id.toString());
-        final dept = departmentList.firstWhereOrNull(
-                (d) => d.id == user.department?.id.toString());
-        selectedDepartment.value = dept;
+      if (orgId == null || orgId.isEmpty) {
+        AppLogger.logError("Admin's organization ID not found");
+        showErrorSnackBar(message: "Admin organization not found");
+        return;
       }
+
+      final orgResponse = await fetchOrganizationById(orgId);
+
+      if (orgResponse != null) {
+        final org = orgResponse.data.result;
+        selectedOrganization.value = org;
+        fetchOrganizationList.value = [org];
+
+        // Fetch branches for admin's org
+        await fetchBranchByOrgId(org.id);
+        final branch = branchList.firstWhereOrNull((b) => b.id == user.branch?.id.toString());
+        selectedBranch.value = branch;
+
+        if (branch != null) {
+          // Fetch departments under selected branch
+          await fetchDepartmentByBranchId(branch.id.toString());
+          final dept = departmentList.firstWhereOrNull((d) => d.id == user.department?.id.toString());
+          selectedDepartment.value = dept;
+        }
+      } else {
+        AppLogger.logError("Org not found for admin during edit");
+      }
+    } catch (e) {
+      AppLogger.logError("populateFieldsForEdit error: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
     }
 
     selectedUserType.value = user.userRole;
     selectedStatus.value = user.status;
   }
+
+
+  // Future<void> initializeOrganization() async {
+  //   try {
+  //     final String? orgId = SharedPreference.getUserOrganizationId();
+  //     if (orgId == null || orgId.isEmpty) {
+  //       AppLogger.logError("Organization ID not found in shared preferences.");
+  //       return;
+  //     }
+  //
+  //     // Fetch organization by ID
+  //     final response = await organizationService.getOrganizationById(orgId);
+  //     if (response?.data != null) {
+  //       final org = response?.data!;
+  //       selectedOrganization.value = org;
+  //       fetchOrganizationList.value = [org]; // In case dropdown is used
+  //
+  //       // Fetch branches
+  //       await fetchBranchByOrgId(org.id!);
+  //       if (branchList.isNotEmpty) {
+  //         selectedBranch.value = branchList.first;
+  //
+  //         // Fetch departments
+  //         await fetchDepartmentByBranchId(selectedBranch.value!.id!);
+  //         if (departmentList.isNotEmpty) {
+  //           selectedDepartment.value = departmentList.first;
+  //         }
+  //       }
+  //     } else {
+  //       AppLogger.logError("Organization not found for ID: $orgId");
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Error initializing organization: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   }
+  // }
+
+
+  Future<void> initializeOrganization() async {
+    showLoader();
+    try {
+      final userOrgId = await SharedPreference.getUserOrganizationId();
+
+      if (userOrgId == null) {
+        showErrorSnackBar(message: "Organization ID not found in Shared Preferences");
+        return;
+      }
+
+      final orgResponse = await fetchOrganizationById(userOrgId);
+
+      if (orgResponse != null) {
+        final org = orgResponse.data.result;
+        AppLogger.log("Fetched organization: ${org.organizationName}");
+        selectedOrganization.value = org;
+        //organizationList.value = [org];
+        await fetchBranchByOrgId(org.id);
+      }
+    } catch (e) {
+      AppLogger.logError("Initialization Error: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    } finally {
+      hideLoader();
+    }
+  }
+
 }

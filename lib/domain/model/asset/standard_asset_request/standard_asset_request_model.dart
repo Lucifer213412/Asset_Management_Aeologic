@@ -38,8 +38,23 @@ class StandardAssetRequest {
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
+  // Map<String, dynamic> toJson() {
+  //   return {
+  //     'assetName': assetName,
+  //     'uniqueId': uniqueId,
+  //     'brand': brand,
+  //     'model': model,
+  //     'serialNumber': serialNumber,
+  //     'status': status,
+  //     'description': description,
+  //     'branchId': branchId,
+  //     'departmentId': departmentId,
+  //     'companyId': companyId,
+  //   };
+  // }
+
+Map<String, dynamic> toJson() {
+    final Map<String, dynamic> json = {
       'assetName': assetName,
       'uniqueId': uniqueId,
       'brand': brand,
@@ -47,9 +62,44 @@ class StandardAssetRequest {
       'serialNumber': serialNumber,
       'status': status,
       'description': description,
-      'branchId': branchId,
-      'departmentId': departmentId,
-      'companyId': companyId,
     };
+
+    if (branchId != null) {
+      json['branch'] = {
+        'connect': {'id': branchId}
+      };
+    }
+
+    if (departmentId != null) {
+      json['department'] = {
+        'connect': {'id': departmentId}
+      };
+    }
+
+    if (companyId != null) {
+      json['company'] = {
+        'connect': {'id': companyId}
+      };
+    }
+
+    return json;
   }
+
+
+// Map<String, dynamic> toJson() {
+  //   return {
+  //     'assetName': assetName,
+  //     'uniqueId': uniqueId,
+  //     'brand': brand,
+  //     'model': model,
+  //     'serialNumber': serialNumber,
+  //     'status': status,
+  //     'description': description,
+  //     'branchId': branchId,
+  //     'departmentId': departmentId,
+  //     'companyId': companyId,
+  //   };
+  // }
+
+
 }

@@ -212,6 +212,15 @@ class OrganizationController extends BaseController {
   RxBool hasMoreData = true.obs;
   final ScrollController scrollController = ScrollController();
 
+  final RxString createdFrom = ''.obs;
+  final RxString createdTo = ''.obs;
+  final RxString selectedDate = ''.obs;
+  // final RxString updatedFrom = ''.obs;
+  // final RxString updatedTo = ''.obs;
+
+
+  final RxBool isLoading = false.obs;
+
 
   final TextEditingController organizationSearchController = TextEditingController();
   RxString organizationNameFilter = ''.obs;
@@ -247,33 +256,50 @@ class OrganizationController extends BaseController {
   // }
 
 //Pagination added here !!
-  Future<void> getAllOrganizations({String search = '',bool isPagination = false}) async {
-    //showLoader();
+
+  Future<void> getAllOrganizations({
+    String search = '',
+    bool isPagination = false,
+  }) async {
     if (isPagination) {
-      if (isPaginationLoading.value  || currentPage > totalPages) {
+      if (isPaginationLoading.value || currentPage > totalPages) {
         return;
       }
     }
+
     if (isPagination) {
       isPaginationLoading.value = true;
-      update(); // notify UI if needed
+      update();
     } else {
       isLoading.value = true;
       currentPage = 1;
       organizationList.clear();
     }
+
     try {
-      final response = await organizationService.getOrganizationList(search: search,page: currentPage, limit: 10);
+      final response = await organizationService.getOrganizationList(
+        search: search,
+        page: currentPage,
+        limit: 10,
+      );
+
       final data = response.data;
-      //final newList = data.organizations;
       totalPages = data.pagination.totalPages;
-      AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
+
+      final filtered = applyFrontendFilters(data.organizations);
 
       if (isPagination) {
-        organizationList.addAll(data.organizations);
+        organizationList.addAll(filtered);
       } else {
-        organizationList.assignAll(data.organizations);
+        organizationList.assignAll(filtered);
       }
+
+
+      // if (isPagination) {
+      //   organizationList.addAll(data.organizations);
+      // } else {
+      //   organizationList.assignAll(data.organizations);
+      // }
 
       currentPage++;
       if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
@@ -282,8 +308,6 @@ class OrganizationController extends BaseController {
           showSuccessSnackBar(message: "No more organizations");
         });
       }
-
-
     } catch (e) {
       AppLogger.logError("Error fetching organizations: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
@@ -292,11 +316,58 @@ class OrganizationController extends BaseController {
       isPaginationLoading.value = false;
       update();
     }
-
-    // if (currentPage > totalPages) {
-    //   showErrorSnackBar(message: "No more organizations");
-    // }
   }
+
+//   Future<void> getAllOrganizations({String search = '',bool isPagination = false}) async {
+//     //showLoader();
+//     if (isPagination) {
+//       if (isPaginationLoading.value  || currentPage > totalPages) {
+//         return;
+//       }
+//     }
+//     if (isPagination) {
+//       isPaginationLoading.value = true;
+//       update(); // notify UI if needed
+//     } else {
+//       isLoading.value = true;
+//       currentPage = 1;
+//       organizationList.clear();
+//     }
+//     try {
+//       final response = await organizationService.getOrganizationList(search: search,page: currentPage, limit: 10);
+//       final data = response.data;
+//       //final newList = data.organizations;
+//       totalPages = data.pagination.totalPages;
+//       AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
+//
+//       if (isPagination) {
+//         organizationList.addAll(data.organizations);
+//       } else {
+//         organizationList.assignAll(data.organizations);
+//       }
+//
+//       currentPage++;
+//       if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
+//         hasShownEndMessage = true;
+//         Future.delayed(const Duration(milliseconds: 500), () {
+//           showSuccessSnackBar(message: "No more organizations");
+//         });
+//       }
+//
+//
+//     } catch (e) {
+//       AppLogger.logError("Error fetching organizations: $e");
+//       showErrorSnackBar(message: AppString.defaultErrorMessage);
+//     } finally {
+//       isLoading.value = false;
+//       isPaginationLoading.value = false;
+//       update();
+//     }
+//
+//     // if (currentPage > totalPages) {
+//     //   showErrorSnackBar(message: "No more organizations");
+//     // }
+//   }
 
 
 
@@ -422,6 +493,10 @@ class OrganizationController extends BaseController {
     }
   }
 
+
+
+
+
   void toggleSelection(String id) {
     selectedIds.contains(id) ? selectedIds.remove(id) : selectedIds.add(id);
   }
@@ -434,11 +509,57 @@ class OrganizationController extends BaseController {
     }
   }
 
+
+
   @override
   void onClose() {
     //scrollController.removeListener(addListener );
     scrollController.dispose();
     super.onClose();
   }
+  //
+  // List<OrganizationResult> applyFrontendFilters(List<OrganizationResult> originalList) {
+  //   return originalList.where((org) {
+  //     final created = DateTime.tryParse(org.createdAt ?? '');
+  //     final selected = DateTime.tryParse(org.selectedDate ?? '');
+  //     //final updated = DateTime.tryParse(org.updatedAt ?? '');
+  //
+  //     final fromCreated = createdFrom.value.isEmpty ? null : DateTime.tryParse(createdFrom.value);
+  //     final toCreated = createdTo.value.isEmpty ? null : DateTime.tryParse(createdTo.value);
+  //     final toSelected = selectedDate.value.isEmpty ? null : DateTime.tryParse(selectedDate.value);
+  //     // final fromUpdated = updatedFrom.value.isEmpty ? null : DateTime.tryParse(updatedFrom.value);
+  //     // final toUpdated = updatedTo.value.isEmpty ? null : DateTime.tryParse(updatedTo.value);
+  //
+  //     final isCreatedMatch = (fromCreated == null || (created != null && created.isAfter(fromCreated.subtract(const Duration(days: 1)))))
+  //         && (toCreated == null || (created != null && created.isBefore(toCreated.add(const Duration(days: 1)))));
+  //
+  //     final isSelectedMatch = (selected == null || (toSelected != null && toSelected.isAfter(selected.subtract(const Duration(days: 1)))))
+  //         && (selected == null || (toSelected != null && toSelected.isBefore(selected.add(const Duration(days: 1)))));
+  //
+  //     // final isUpdatedMatch = (fromUpdated == null || (updated != null && updated.isAfter(fromUpdated.subtract(const Duration(days: 1)))))
+  //     //     && (toUpdated == null || (updated != null && updated.isBefore(toUpdated.add(const Duration(days: 1)))));
+  //
+  //     return isCreatedMatch && isSelectedMatch;
+  //   }).toList();
+  // }
+
+
+  List<OrganizationResult> applyFrontendFilters(List<OrganizationResult> originalList) {
+    return originalList.where((org) {
+      final created = DateTime.tryParse(org.createdAt ?? '');
+
+      final fromCreated = createdFrom.value.isEmpty ? null : DateTime.tryParse(createdFrom.value);
+      final toCreated = createdTo.value.isEmpty ? null : DateTime.tryParse(createdTo.value);
+      final selected = selectedDate.value.isEmpty ? null : DateTime.tryParse(selectedDate.value);
+
+      final isCreatedMatch = (fromCreated == null || (created != null && !created.isBefore(fromCreated))) &&
+          (toCreated == null || (created != null && !created.isAfter(toCreated)));
+
+      final isSelectedMatch = selected == null || (created != null && created.year == selected.year && created.month == selected.month && created.day == selected.day);
+
+      return isCreatedMatch && isSelectedMatch;
+    }).toList();
+  }
 
 }
+

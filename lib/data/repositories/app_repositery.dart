@@ -22,6 +22,7 @@ import 'package:assest_managment/domain/model/department/getDepartment/departmen
 import 'package:assest_managment/domain/model/department/update_department/update_department_request_model.dart';
 import 'package:assest_managment/domain/model/department/update_department/update_department_response_model.dart';
 import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
+import 'package:assest_managment/domain/model/organization/fetch_organization_model/fetch_org_by_id_response_model.dart';
 import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
@@ -57,8 +58,25 @@ class AppRepository {
 
   // Branch
   // Future<DataState<BranchResponse>> getBranchList() => _apiImpl.getBranchList();
-  Future<DataState<BranchResponse>> getBranchList({String search = '', int page = 1, int limit = 10}) =>
-      _apiImpl.getBranchList(search: search, page: page, limit: limit);
+  Future<DataState<BranchResponse>> getBranchList({
+    String search = '',
+    int page = 1,
+    int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    String? selectedDate,
+  }) =>
+      _apiImpl.getBranchList(
+        search: search,
+        page: page,
+        limit: limit,
+        createdFrom: createdFrom,
+        createdTo: createdTo,
+        selectedDate: selectedDate,
+      );
+
+  // Future<DataState<BranchResponse>> getBranchList({String search = '', int page = 1, int limit = 10}) =>
+  //     _apiImpl.getBranchList(search: search, page: page, limit: limit);
   Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId) =>
       _apiImpl.getBranchListByOrgID(orgId);
   Future<DataState<BranchByIdModel>> getBranchById(String id) =>
@@ -91,9 +109,29 @@ class AppRepository {
       _apiImpl.updateDepartmentById(id, data);
 
   // Organization
-  Future<DataState<OrganizationByIdModel>> getOrganizationList({String search = '',int page = 1, int limit = 10}) =>
-      _apiImpl.getOrganizationList(search: search,page: page, limit: limit);
-  Future<DataState<OrganizationByIdModel>> getOrganizationById(String id) =>
+  Future<DataState<OrganizationByIdModel>> getOrganizationList({
+    String search = '',
+    int page = 1,
+    int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    String? selectedDate,
+    // String? updatedFrom,
+    // String? updatedTo,
+  }) =>
+      _apiImpl.getOrganizationList(
+        search: search,
+        page: page,
+        limit: limit,
+        createdFrom: createdFrom,
+        createdTo: createdTo,
+        selectedDate: selectedDate,
+        // updatedFrom: updatedFrom,
+        // updatedTo: updatedTo,
+      );
+  // Future<DataState<OrganizationByIdModel>> getOrganizationList({String search = '',int page = 1, int limit = 10}) =>
+  //     _apiImpl.getOrganizationList(search: search,page: page, limit: limit);
+  Future<DataState<FetchOrganizationById>> getOrganizationById(String id) =>
       _apiImpl.getOrganizationById(id);
   Future<DataState<CreateOrganizationResponse>> createOrganization(StandardOrganizationRequest data) =>
       _apiImpl.createOrganization(data);
@@ -117,8 +155,11 @@ class AppRepository {
   Future<DataState<UpdateAssetResponse>> updateAssetById(String id, StandardAssetRequest data) =>
       _apiImpl.updateAssetById(id, data);
 
+
   // Dashboard
-  Future<DataState<DashboardResponse>> getDashboard() => _apiImpl.getDashboard();
+  Future<DataState<DashboardResponse>> getDashboard({String period = '7days'}) => _apiImpl.getDashboard(period: period);
+
+  //Future<DataState<DashboardResponse>> getDashboard() => _apiImpl.getDashboard();
 
   // Other
   Future<DataState<List<int>>> downloadExcelTemplate() =>

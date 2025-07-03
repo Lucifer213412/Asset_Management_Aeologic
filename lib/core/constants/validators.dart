@@ -19,14 +19,15 @@ class Validators {
   }
 
   static String? validateName(String? value) {
-    if (value == null || value.trim().isEmpty) return "Enter a name";
+    if (value == null || value.trim().isEmpty ) return "Enter a name";
     if (!RegExp(r'^[a-zA-Z0-9\s]+$').hasMatch(value)) return "Only letters/numbers allowed";
+    if (value.length < 3 || value.length > 25) return 'Name must be 3-25 characters';
     return null;
   }
 
   static String? validateInput(String? value, String inputTitle, int length ) {
-    if (value == null || value.trim().isEmpty) return 'Enter $inputTitle';
-    if (value.length < length) return '$inputTitle must be $length+ characters';
+    if (value == null || value.trim().isEmpty ) return 'Enter $inputTitle';
+    if (value.length < 25) return '$inputTitle must be $length+ characters';
     return null;
   }
 

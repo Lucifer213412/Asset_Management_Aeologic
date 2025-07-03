@@ -54,7 +54,7 @@ List<GetPage> getPages = [
       ),
   GetPage(
       name: Routes.profile,
-      page: () =>  const ProfileView(),
+      page: () =>  const ProfilePage(),
       ),
   GetPage(
       name: Routes.createUser,

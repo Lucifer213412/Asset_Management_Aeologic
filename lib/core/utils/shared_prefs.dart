@@ -30,6 +30,7 @@ class SharedPreference {
   static const String prefIsUserMobileNumberOtp = "user_mobile_number_otp";
   static const String prefsVideoQualityType = "video_quality_type";
   static const String prefsUserProfile = "user_profile";
+  static const String prefOrganizationId = "organization_id";
 
   static Future<void> init() async {
     _prefsInstance = await _prefs;
@@ -205,6 +206,24 @@ class SharedPreference {
     return _prefsInstance?.getString(prefIsUserRole) ?? '';
   }
 
+  void setUserOrganizationId(String organizationId) {
+    setString(prefOrganizationId, organizationId);
+  }
+
+  static String? getUserOrganizationId(){
+    return _prefsInstance!.getString(prefOrganizationId);
+  }
+
+  // static Future<void> setUserOrganizationId(String organizationId) async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //   await prefs.setString(prefOrganizationId, organizationId);
+  // }
+  //
+  // static Future<String?> getUserOrganizationId() async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //   return prefs.getString(prefOrganizationId);
+  // }
+
   void signOut() {
     setIsLoggedIn(false);
     setAccessToken('');
@@ -217,4 +236,22 @@ class SharedPreference {
     setUserMobileNumber('');
     setUserEmail('');
   }
+
+
+  void setOrganizationId(String? orgId) {
+    setString(prefOrganizationId, orgId ?? '');
+  }
+
+  static String? getOrganizationId() {
+    return _prefsInstance?.getString(prefOrganizationId);
+  }
+
+
+  static void clearAll() {
+    _prefsInstance?.clear();
+  }
+
+
+
+
 }

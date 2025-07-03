@@ -33,13 +33,46 @@ class _AddAssetPageState extends State<AddAssetPage> {
     super.initState();
     controller = Get.find<AssetController>();
 
-    // Handle editing scenario
-    if (widget.asset != null && widget.isEdit == true) {
-      controller.populateFieldsForEdit(widget.asset!);
-    } else {
-      controller.clearFormFields();
+    // Always clear form first
+    controller.clearFormFields();
+
+    if (widget.asset != null && widget.isEdit) {
+      final orgId = widget.asset?.company?.id ?? '';
+      if (orgId.isNotEmpty) {
+        Future.microtask(() async {
+          await controller.fetchBranchByOrgId(orgId); // Wait for branches
+
+          final branchId = widget.asset?.branch?.id ?? '';
+          if (branchId.isNotEmpty) {
+            await controller.fetchDepartmentByBranchId(branchId); // Wait for departments
+          }
+
+          // Now safely populate fields
+          controller.populateFieldsForEdit(widget.asset!);
+        });
+      } else {
+        controller.populateFieldsForEdit(widget.asset!); // fallback
+      }
     }
   }
+
+  // void initState() {
+  //   super.initState();
+  //   controller = Get.find<AssetController>();
+  //
+  //   final orgId = controller.selectedOrganization.value?.id ?? "";
+  //   if (orgId.isNotEmpty && controller.branchList.isEmpty) {
+  //     Future.microtask(() => controller.fetchBranchByOrgId(orgId));
+  //   }
+  //
+  //
+  //   // Handle editing scenario
+  //   if (widget.asset != null && widget.isEdit == true) {
+  //     controller.populateFieldsForEdit(widget.asset!);
+  //   } else {
+  //     controller.clearFormFields();
+  //   }
+  // }
   @override
   Widget build(BuildContext context) {
 
@@ -93,15 +126,24 @@ class _AddAssetPageState extends State<AddAssetPage> {
                   onChanged: (val) => controller.selectedStatus.value = val,
                   validatorMessage: AppString.pleaseSelectStatus,
                 ),
-                SizedBox(height: Dimensions.px16.h),
-                _buildDropdown<OrganizationResult>(
-                  label: AppString.selectOrganization,
-                  value: controller.selectedOrganization.value,
-                  items: controller.organizationList,
-                  display: (org) => org.organizationName ?? 'No Data',
-                  onChanged: controller.onOrganizationSelected,
-                  validatorMessage: AppString.pleaseSelectOrganization,
+
+                TextFormField(
+                  enabled: false,
+                  initialValue: controller.selectedOrganization.value?.organizationName ?? "Organization",
+                  decoration: const InputDecoration(
+                    labelText: AppString.organization,
+                    border: OutlineInputBorder(),
+                  ),
                 ),
+
+                // _buildDropdown<OrganizationResult>(
+                //   label: AppString.selectOrganization,
+                //   value: controller.selectedOrganization.value,
+                //   items: controller.organizationList,
+                //   display: (org) => org.organizationName ?? 'No Data',
+                //   onChanged: controller.onOrganizationSelected,
+                //   validatorMessage: AppString.pleaseSelectOrganization,
+                // ),
                 SizedBox(height: Dimensions.px12.h),
                 _buildDropdown<BranchByOrg>(
                   label: AppString.branch,
@@ -141,26 +183,49 @@ class _AddAssetPageState extends State<AddAssetPage> {
                   // ),
                   child: ElevatedButton.icon(
                     onPressed: () {
-                      // if (controller.formKey.currentState!.validate()) {
+                      // if (!controller.formKey.currentState!.validate()) return;
 
-                        if (widget.isEdit && widget.asset?.id != null) {
-                          final StandardAssetRequest request = StandardAssetRequest(
-                            assetName: controller.nameController.text.trim(),
-                            uniqueId: controller.uniqueIdController.text.trim(),
-                            brand: controller.brandController.text.trim(),
-                            model: controller.modelController.text.trim(),
-                            serialNumber: controller.serialNumberController.text.trim(),
-                            status: controller.selectedStatus.value,
-                            description: controller.descriptionController.text.trim(),
-                            branchId: controller.selectedBranch.value?.id,
-                            departmentId: controller.selectedDepartment.value?.id,
-                            companyId: controller.selectedOrganization.value?.id,
-                          );
-                          controller.updateAsset(widget.asset!.id!, request);
-                        } else {
-                          controller.createAsset();
-                        }
-                      },
+                      final request = StandardAssetRequest(
+                        assetName: controller.nameController.text.trim(),
+                        uniqueId: controller.uniqueIdController.text.trim(),
+                        brand: controller.brandController.text.trim(),
+                        model: controller.modelController.text.trim(),
+                        serialNumber: controller.serialNumberController.text.trim(),
+                        status: controller.selectedStatus.value,
+                        description: controller.descriptionController.text.trim(),
+                        branchId: controller.selectedBranch.value?.id,
+                        departmentId: controller.selectedDepartment.value?.id,
+                        companyId: controller.selectedOrganization.value?.id,
+                      );
+
+                      if (widget.isEdit && widget.asset?.id != null) {
+                        controller.updateAsset(widget.asset!.id!, request);
+                      } else {
+                        controller.createAsset();
+                      }
+                    },
+
+                    // onPressed: () {
+                    //   // if (controller.formKey.currentState!.validate()) {
+                    //
+                    //     if (widget.isEdit && widget.asset?.id != null) {
+                    //       final StandardAssetRequest request = StandardAssetRequest(
+                    //         assetName: controller.nameController.text.trim(),
+                    //         uniqueId: controller.uniqueIdController.text.trim(),
+                    //         brand: controller.brandController.text.trim(),
+                    //         model: controller.modelController.text.trim(),
+                    //         serialNumber: controller.serialNumberController.text.trim(),
+                    //         status: controller.selectedStatus.value,
+                    //         description: controller.descriptionController.text.trim(),
+                    //         branchId: controller.selectedBranch.value?.id,
+                    //         departmentId: controller.selectedDepartment.value?.id,
+                    //         companyId: controller.selectedOrganization.value?.id,
+                    //       );
+                    //       controller.updateAsset(widget.asset!.id!, request);
+                    //     } else {
+                    //       controller.createAsset();
+                    //     }
+                    //   },
                     // },
                     icon: Icon(widget.isEdit ? Icons.update : Icons.add),
                     label: Text(widget.isEdit ? AppString.editAsset : AppString.addAsset),
@@ -207,7 +272,8 @@ class _AddAssetPageState extends State<AddAssetPage> {
     required String validatorMessage,
   }) {
     return DropdownButtonFormField<T>(
-      value: value,
+      value: items.contains(value) ? value : null,
+      //value: value,
       isExpanded: true,
       isDense: true,
       decoration: InputDecoration(  filled: true,

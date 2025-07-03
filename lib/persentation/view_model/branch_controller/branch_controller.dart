@@ -140,29 +140,38 @@ import 'package:get/get.dart';
 class BranchController extends BaseController {
   final BranchService branchService = BranchService();
   //var dummyBranchList = <DummyBranch>[].obs;
-  var branchList = <Branch>[].obs;
+  RxList<Branch> branchList = <Branch>[].obs;
+  //var branchList = <Branch>[].obs;
 
+  //var isLoading = false.obs;
+  //var selectedIds = <int>{}.obs;
+  RxSet<String> selectedIds = <String>{}.obs;
+
+  int currentPage = 1;
+  int totalPages = 1;
+  var isPaginationLoading = false.obs;
+  bool hasShownEndMessage = false;
+  RxBool hasMoreData = true.obs;
+  ScrollController scrollController = ScrollController();
+
+  final RxString createdFrom = ''.obs;
+  final RxString createdTo = ''.obs;
+  final RxString selectedDate = ''.obs;
+
+  var isLoading = false.obs;
 
   final TextEditingController branchSearchController = TextEditingController();
-  var filteredBranchList = <Branch>[].obs;
+  //var filteredBranchList = <Branch>[].obs;
   RxString branchNameFilter = ''.obs;
 
   var branchListByOrgId = <BranchByOrg>[].obs;
 
-  //var isLoading = false.obs;
-  var selectedIds = <int>{}.obs;
+
 
   // Filters
   Rxn<DateTime> startDate = Rxn<DateTime>();
   Rxn<DateTime> endDate = Rxn<DateTime>();
   Rxn<String> selectedOrgId = Rxn<String>();
-
-  var isLoading = false.obs;
-  var isPaginationLoading = false.obs;
-  ScrollController scrollController = ScrollController();
-  int currentPage = 1;
-  int totalPages = 1;
-  bool hasShownEndMessage = false;
 
   @override
   void onInit() {
@@ -206,12 +215,72 @@ class BranchController extends BaseController {
   //   }
   // }
 
+// Filter applied below
+  // Future<void> getAllBranches({
+  //   String search = '',
+  //   bool isPagination = false,
+  // }) async {
+  //   if (isPagination) {
+  //     if (isPaginationLoading.value || currentPage > totalPages) return;
+  //     isPaginationLoading.value = true;
+  //   } else {
+  //     isLoading.value = true;
+  //     currentPage = 1;
+  //     branchList.clear();
+  //   }
+  //
+  //   try {
+  //     final response = await branchService.getBranchesList(
+  //       search: search,
+  //       page: currentPage,
+  //       limit: 10,
+  //       createdFrom: createdFrom.value,
+  //       createdTo: createdTo.value,
+  //       selectedDate: selectedDate.value,
+  //     );
+  //
+  //     final data = response.data;
+  //     totalPages = data?.pagination?.totalPages ?? 1;
+  //
+  //     final filtered = applyFrontendFilters(data?.branches ?? []);
+  //
+  //     if (isPagination) {
+  //       branchList.addAll(filtered);
+  //     } else {
+  //       branchList.assignAll(filtered);
+  //     }
+  //
+  //     currentPage++;
+  //
+  //     if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
+  //       hasShownEndMessage = true;
+  //       Future.delayed(const Duration(milliseconds: 500), () {
+  //         showSuccessSnackBar(message: "No more branches");
+  //       });
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Error fetching branches: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   } finally {
+  //     isLoading.value = false;
+  //     isPaginationLoading.value = false;
+  //     update();
+  //   }
+  // }
+
+
   Future<void> getAllBranches({String search = '',bool isPagination = false}) async {
     if (isPagination) {
-      if (isPaginationLoading.value || currentPage > totalPages) return;
+      if (isPaginationLoading.value || currentPage > totalPages) {
+        return;
+      }
+    }
+
+    if (isPagination){
       isPaginationLoading.value = true;
       update();
-    } else {
+    }
+    else {
       isLoading.value = true;
       currentPage = 1;
       branchList.clear();
@@ -222,10 +291,14 @@ class BranchController extends BaseController {
       totalPages = branchResponse.data?.pagination?.totalPages ?? 1;
       AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
 
+
+      final filtered = applyFrontendFilters(branchResponse.data?.branches ?? []);
+
+
       if (isPagination) {
-        branchList.addAll(branchResponse.data?.branches ?? []);
+        branchList.addAll(filtered);
       } else {
-        branchList.assignAll(branchResponse.data?.branches ?? []);
+        branchList.assignAll(filtered);
       }
 
       currentPage++;
@@ -267,28 +340,28 @@ class BranchController extends BaseController {
   //   filteredBranchList.assignAll(result);
   // }
 
-  void applyFilters() {
-    final DateTime? start = startDate.value;
-    final DateTime? end = endDate.value;
-    final String? orgId = selectedOrgId.value;
-    final String nameFilter = branchNameFilter.value.toLowerCase(); // ✅ name filter
-
-    final result = branchList.where((branch) {
-      final matchesOrg = orgId == null || orgId.isEmpty || branch.company?.id == orgId;
-
-      final created = branch.createdAt;
-      final matchesStart = start == null || (created != null && created.isAfter(start.subtract(const Duration(days: 1))));
-      final matchesEnd = end == null || (created != null && created.isBefore(end.add(const Duration(days: 1))));
-
-      // ✅ check branch name filter
-      final matchesName = nameFilter.isEmpty ||
-          (branch.branchName != null && branch.branchName!.toLowerCase().contains(nameFilter));
-
-      return matchesOrg && matchesStart && matchesEnd && matchesName;
-    }).toList();
-
-    filteredBranchList.assignAll(result);
-  }
+  // void applyFilters() {
+  //   final DateTime? start = startDate.value;
+  //   final DateTime? end = endDate.value;
+  //   final String? orgId = selectedOrgId.value;
+  //   final String nameFilter = branchNameFilter.value.toLowerCase(); // ✅ name filter
+  //
+  //   final result = branchList.where((branch) {
+  //     final matchesOrg = orgId == null || orgId.isEmpty || branch.company?.id == orgId;
+  //
+  //     final created = branch.createdAt;
+  //     final matchesStart = start == null || (created != null && created.isAfter(start.subtract(const Duration(days: 1))));
+  //     final matchesEnd = end == null || (created != null && created.isBefore(end.add(const Duration(days: 1))));
+  //
+  //     // ✅ check branch name filter
+  //     final matchesName = nameFilter.isEmpty ||
+  //         (branch.branchName != null && branch.branchName!.toLowerCase().contains(nameFilter));
+  //
+  //     return matchesOrg && matchesStart && matchesEnd && matchesName;
+  //   }).toList();
+  //
+  //   filteredBranchList.assignAll(result);
+  // }
 
 
   // void clearFilters() {
@@ -298,12 +371,12 @@ class BranchController extends BaseController {
   //   fetchBranches();
   // }
 
-  void clearFilters() {
-    startDate.value = null;
-    endDate.value = null;
-    selectedOrgId.value = null;
-    filteredBranchList.assignAll(branchList);
-  }
+  // void clearFilters() {
+  //   startDate.value = null;
+  //   endDate.value = null;
+  //   selectedOrgId.value = null;
+  //   filteredBranchList.assignAll(branchList);
+  // }
 
   // List<DummyBranch> get filteredBranches {
   //   return dummyBranchList.where((b) {
@@ -384,7 +457,7 @@ class BranchController extends BaseController {
     try {
       final response = await branchService.updateBranchById(id, data);
 
-      if (response != null && response.success == true) {
+      if (response != null) {
         await getAllBranches(); // Refresh list
         Get.back(); // Close modal
         showSuccessSnackBar(message: response.message ?? "Branch updated successfully");
@@ -520,11 +593,37 @@ class BranchController extends BaseController {
     }
   }
 
-  void toggleSelection(int id) {
-    selectedIds.contains(id) ? selectedIds.remove(id) : selectedIds.add(id);
+  void toggleSelection(bool isSelected) {
+    if (isSelected) {
+      selectedIds.addAll(branchList.map((e) => e.id!).toList());
+    } else {
+      selectedIds.clear();
+    }
+    //selectedIds.contains(id) ? selectedIds.remove(id) : selectedIds.add(id);
   }
 
-  // @override
+  List<Branch> applyFrontendFilters(List<Branch> originalList) {
+    return originalList.where((branch) {
+      final created = branch.createdAt;
+      //final created = DateTime.tryParse(branch.createdAt as String);
+      final fromCreated = createdFrom.value.isEmpty ? null : DateTime.tryParse(createdFrom.value);
+      final toCreated = createdTo.value.isEmpty ? null : DateTime.tryParse(createdTo.value);
+      final selected = selectedDate.value.isEmpty ? null : DateTime.tryParse(selectedDate.value);
+
+      final isCreatedMatch = (fromCreated == null || (created != null && !created.isBefore(fromCreated))) &&
+          (toCreated == null || (created != null && !created.isAfter(toCreated)));
+
+      final isSelectedMatch = selected == null || (created != null &&
+          created.year == selected.year &&
+          created.month == selected.month &&
+          created.day == selected.day);
+
+      return isCreatedMatch && isSelectedMatch;
+    }).toList();
+  }
+
+
+// @override
   // void onClose() {
   //   // branchSearchController.dispose();
   //   scrollController.dispose();

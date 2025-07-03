@@ -159,7 +159,7 @@ class AssetService {
       final DataState<UpdateAssetResponse> result =
       await appRepository.updateAssetById(id, request);
 
-      if (result is DataSuccess) {
+      if (result is DataSuccess  && result.data != null) {
         AppLogger.log("updateAsset successful.");
         return result.data;
       } else if (result is DataFailed) {

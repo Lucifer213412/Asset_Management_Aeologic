@@ -3,7 +3,7 @@ import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
-import 'package:assest_managment/domain/model/branch/getBranch/branch_model.dart';
+import 'package:assest_managment/domain/model/branch/getBranch/branch_model.dart' as branch_Model;
 import 'package:assest_managment/domain/model/branch/create_branch/create_branch_request_model.dart';
 import 'package:assest_managment/domain/model/branch/create_branch/create_branch_response_model.dart';
 import 'package:assest_managment/domain/model/branch/update_branch/update_branch_request_model.dart';
@@ -47,25 +47,71 @@ class BranchService {
   //   return true; // Simulate success
   // }
 
-  Future<BranchResponse> getBranchesList({String search = '', int page = 1, int limit = 10}) async {
+  Future<branch_Model.BranchResponse> getBranchesList({
+    String search = '',
+    int page = 1,
+    int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    String? selectedDate,
+  }) async {
     try {
-      final DataState<BranchResponse> result = await appRepository.getBranchList(search: search, page: page, limit: limit);
+      final result = await appRepository.getBranchList(
+        search: search,
+        page: page,
+        limit: limit,
+        createdFrom: createdFrom,
+        createdTo: createdTo,
+        selectedDate: selectedDate,
+      );
 
       if (result is DataSuccess && result.data != null) {
         AppLogger.log("getBranchList successful.");
         return result.data!;
       } else if (result is DataFailed) {
-        AppLogger.logError("getBranchList failed: ${result.error ?? 'Unknown error'}");
         showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage);
-        return BranchResponse();
       }
     } catch (e) {
-      AppLogger.logError("Unexpected error in getBranchList: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
-      return BranchResponse(message: e.toString());
     }
-    return BranchResponse();
+
+    // ✅ Safe default response
+    return branch_Model.BranchResponse(
+      success: false,
+      message: AppString.defaultErrorMessage,
+      data: branch_Model.BranchData(
+        branches: [],
+        pagination: branch_Model.Pagination(
+          total: 0,
+          page: 0,
+          limit: 0,
+          totalPages: 0,
+          mode: '',
+        ),
+      ),
+    );
   }
+
+
+  // Future<BranchResponse> getBranchesList({String search = '', int page = 1, int limit = 10}) async {
+  //   try {
+  //     final DataState<BranchResponse> result = await appRepository.getBranchList(search: search, page: page, limit: limit);
+  //
+  //     if (result is DataSuccess && result.data != null) {
+  //       AppLogger.log("getBranchList successful.");
+  //       return result.data!;
+  //     } else if (result is DataFailed) {
+  //       AppLogger.logError("getBranchList failed: ${result.error ?? 'Unknown error'}");
+  //       showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage);
+  //       return BranchResponse();
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Unexpected error in getBranchList: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //     return BranchResponse(message: e.toString());
+  //   }
+  //   return BranchResponse();
+  // }
 
   // Future<BranchResponse> getBranchesList() async {
   //   try {

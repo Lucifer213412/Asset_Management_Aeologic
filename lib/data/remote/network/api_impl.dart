@@ -30,6 +30,7 @@ import 'package:assest_managment/domain/model/department/getDepartment/departmen
 import 'package:assest_managment/domain/model/department/update_department/update_department_request_model.dart';
 import 'package:assest_managment/domain/model/department/update_department/update_department_response_model.dart';
 import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
+import 'package:assest_managment/domain/model/organization/fetch_organization_model/fetch_org_by_id_response_model.dart';
 import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
@@ -304,11 +305,33 @@ class ApiImpl extends ApiServices {
   // }
 
   @override
-  Future<DataState<BranchResponse>> getBranchList({String search = '' ,int page = 1, int limit = 10}) async {
+  Future<DataState<BranchResponse>> getBranchList({
+    String search = '',
+    int page = 1,
+    int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    String? selectedDate,
+  }) async {
     String accessToken = SharedPreference.accessToken();
+
+    final queryParams = {
+      'page': '$page',
+      'limit': '$limit',
+      'searchTerm': search,
+      if (createdFrom != null) 'createdFrom': createdFrom,
+      if (createdTo != null) 'createdTo': createdTo,
+      if (selectedDate != null) 'selectedDate': selectedDate,
+      // if (startDate != null) 'startDate': startDate,
+      // if (endDate != null) 'endDate': endDate,
+      // if (orgId != null) 'organizationId': orgId,
+    };
+
+    final uri = Uri.parse(ApiUrlsConstant.getAllBranchesUrl).replace(queryParameters: queryParams);
+
     try {
       final response = await dio.get(
-        "${ApiUrlsConstant.getAllBranchesUrl}?page=$page&limit=$limit&searchTerm=$search",
+        uri.toString(),
         options: Options(headers: {
           'Content-Type': 'application/json',
           'Authorization': "Bearer $accessToken",
@@ -330,6 +353,35 @@ class ApiImpl extends ApiServices {
       throw getErrorFromException(e);
     }
   }
+
+
+  // @override
+  // Future<DataState<BranchResponse>> getBranchList({String search = '' ,int page = 1, int limit = 10}) async {
+  //   String accessToken = SharedPreference.accessToken();
+  //   try {
+  //     final response = await dio.get(
+  //       "${ApiUrlsConstant.getAllBranchesUrl}?page=$page&limit=$limit&searchTerm=$search",
+  //       options: Options(headers: {
+  //         'Content-Type': 'application/json',
+  //         'Authorization': "Bearer $accessToken",
+  //       }),
+  //     );
+  //
+  //     if (response.statusCode == 200) {
+  //       AppLogger.log("getAllBranches response: ${response.data}");
+  //       return DataSuccess(BranchResponse.fromJson(response.data));
+  //     } else {
+  //       AppLogger.logError("getAllBranches Error: ${response.statusCode} ${response.statusMessage}");
+  //       return DataFailed(
+  //         error: response.data['message'] ?? AppString.defaultErrorMessage,
+  //         errorCode: response.statusCode,
+  //       );
+  //     }
+  //   } on DioException catch (e) {
+  //     AppLogger.log("getAllBranches error code ${e.response?.statusCode.toString()}");
+  //     throw getErrorFromException(e);
+  //   }
+  // }
 
   // @override
   // Future<DataState<BranchResponse>> getBranchList() async {
@@ -519,11 +571,34 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<OrganizationByIdModel>> getOrganizationList({String search = '', int page = 1, int limit = 10}) async {
+  Future<DataState<OrganizationByIdModel>> getOrganizationList({
+    String search = '',
+    int page = 1,
+    int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    String? selectedDate
+    // String? updatedFrom,
+    // String? updatedTo,
+  }) async {
     String accessToken = SharedPreference.accessToken();
+
+    final queryParams = {
+      'page': '$page',
+      'limit': '$limit',
+      'searchTerm': search,
+      if (createdFrom != null) 'createdFrom': createdFrom,
+      if (createdTo != null) 'createdTo': createdTo,
+      if (selectedDate != null) 'selectedDate': selectedDate,
+      // if (updatedFrom != null) 'updatedFrom': updatedFrom,
+      // if (updatedTo != null) 'updatedTo': updatedTo,
+    };
+
+    final uri = Uri.parse(ApiUrlsConstant.getAllOrganizationsUrl).replace(queryParameters: queryParams);
+
     try {
       final response = await dio.get(
-        "${ApiUrlsConstant.getAllOrganizationsUrl}?page=$page&limit=$limit&searchTerm=$search",
+        uri.toString(),
         options: Options(headers: {
           'Content-Type': 'application/json',
           'Authorization': "Bearer $accessToken",
@@ -531,38 +606,64 @@ class ApiImpl extends ApiServices {
       );
 
       if (response.statusCode == 200) {
-        AppLogger.log("getOrganizationList response: ${response.data}");
-
-        // List<OrganizationResponse> organizationList = (response.data as List)
-        //     .map((e) => OrganizationResponse.fromJson(e as Map<String, dynamic>))
-        //     .toList();
-
         return DataSuccess(OrganizationByIdModel.fromJson(response.data));
       } else {
-        AppLogger.logError(
-            "getOrganizationList Error: ${response.statusCode} ${response
-                .statusMessage}");
         return DataFailed(
           error: response.data['message'] ?? AppString.defaultErrorMessage,
           errorCode: response.statusCode,
         );
       }
     } on DioException catch (e) {
-      // final error = getErrorFromException(e);
-      // AppLogger.logError("Dio Exception in createUser: $error");
-      // return DataFailed(error: error, errorCode: e.response?.statusCode);
-      AppLogger.log("getOrganizationList error code ${e.response?.statusCode
-          .toString()}");
-      throw (getErrorFromException(e));
+      throw getErrorFromException(e);
     }
   }
 
+
+  // @override
+  // Future<DataState<OrganizationByIdModel>> getOrganizationList({String search = '', int page = 1, int limit = 10}) async {
+  //   String accessToken = SharedPreference.accessToken();
+  //   try {
+  //     final response = await dio.get(
+  //       "${ApiUrlsConstant.getAllOrganizationsUrl}?page=$page&limit=$limit&searchTerm=$search",
+  //       options: Options(headers: {
+  //         'Content-Type': 'application/json',
+  //         'Authorization': "Bearer $accessToken",
+  //       }),
+  //     );
+  //
+  //     if (response.statusCode == 200) {
+  //       AppLogger.log("getOrganizationList response: ${response.data}");
+  //
+  //       // List<OrganizationResponse> organizationList = (response.data as List)
+  //       //     .map((e) => OrganizationResponse.fromJson(e as Map<String, dynamic>))
+  //       //     .toList();
+  //
+  //       return DataSuccess(OrganizationByIdModel.fromJson(response.data));
+  //     } else {
+  //       AppLogger.logError(
+  //           "getOrganizationList Error: ${response.statusCode} ${response
+  //               .statusMessage}");
+  //       return DataFailed(
+  //         error: response.data['message'] ?? AppString.defaultErrorMessage,
+  //         errorCode: response.statusCode,
+  //       );
+  //     }
+  //   } on DioException catch (e) {
+  //     // final error = getErrorFromException(e);
+  //     // AppLogger.logError("Dio Exception in createUser: $error");
+  //     // return DataFailed(error: error, errorCode: e.response?.statusCode);
+  //     AppLogger.log("getOrganizationList error code ${e.response?.statusCode
+  //         .toString()}");
+  //     throw (getErrorFromException(e));
+  //   }
+  // }
+
   @override
-  Future<DataState<DashboardResponse>> getDashboard() async {
+  Future<DataState<DashboardResponse>> getDashboard({String period = '7days'}) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dio.get(
-        ApiUrlsConstant.dashboardUrl,
+        "${ApiUrlsConstant.dashboardUrl}?period=$period", // <-- Add query param
         options: Options(headers: {
           'Content-Type': 'application/json',
           'Authorization': "Bearer $accessToken",
@@ -571,30 +672,59 @@ class ApiImpl extends ApiServices {
 
       if (response.statusCode == 200) {
         AppLogger.log("DashboardList response: ${response.data}");
-
-        // List<OrganizationResponse> organizationList = (response.data as List)
-        //     .map((e) => OrganizationResponse.fromJson(e as Map<String, dynamic>))
-        //     .toList();
-
         return DataSuccess(DashboardResponse.fromJson(response.data));
       } else {
-        AppLogger.logError(
-            "DashboardList Error: ${response.statusCode} ${response
-                .statusMessage}");
+        AppLogger.logError("DashboardList Error: ${response.statusCode} ${response.statusMessage}");
         return DataFailed(
           error: response.data['message'] ?? AppString.defaultErrorMessage,
           errorCode: response.statusCode,
         );
       }
     } on DioException catch (e) {
-      // final error = getErrorFromException(e);
-      // AppLogger.logError("Dio Exception in createUser: $error");
-      // return DataFailed(error: error, errorCode: e.response?.statusCode);
-      AppLogger.log(
-          "DashboardList error code ${e.response?.statusCode.toString()}");
+      AppLogger.log("DashboardList error code ${e.response?.statusCode.toString()}");
       throw (getErrorFromException(e));
     }
   }
+
+
+  // @override
+  // Future<DataState<DashboardResponse>> getDashboard() async {
+  //   String accessToken = SharedPreference.accessToken();
+  //   try {
+  //     final response = await dio.get(
+  //       ApiUrlsConstant.dashboardUrl,
+  //       options: Options(headers: {
+  //         'Content-Type': 'application/json',
+  //         'Authorization': "Bearer $accessToken",
+  //       }),
+  //     );
+  //
+  //     if (response.statusCode == 200) {
+  //       AppLogger.log("DashboardList response: ${response.data}");
+  //
+  //       // List<OrganizationResponse> organizationList = (response.data as List)
+  //       //     .map((e) => OrganizationResponse.fromJson(e as Map<String, dynamic>))
+  //       //     .toList();
+  //
+  //       return DataSuccess(DashboardResponse.fromJson(response.data));
+  //     } else {
+  //       AppLogger.logError(
+  //           "DashboardList Error: ${response.statusCode} ${response
+  //               .statusMessage}");
+  //       return DataFailed(
+  //         error: response.data['message'] ?? AppString.defaultErrorMessage,
+  //         errorCode: response.statusCode,
+  //       );
+  //     }
+  //   } on DioException catch (e) {
+  //     // final error = getErrorFromException(e);
+  //     // AppLogger.logError("Dio Exception in createUser: $error");
+  //     // return DataFailed(error: error, errorCode: e.response?.statusCode);
+  //     AppLogger.log(
+  //         "DashboardList error code ${e.response?.statusCode.toString()}");
+  //     throw (getErrorFromException(e));
+  //   }
+  // }
 
   // @override
   // Future<DataState<AssetResponse>> getAssetList() async {
@@ -838,7 +968,7 @@ class ApiImpl extends ApiServices {
 
       if (response.statusCode == 200 || response.statusCode == 204) {
         AppLogger.log("Asset deleted successfully");
-        return const DataSuccess(null);
+        return DataSuccess(StandardDeleteResponse.fromJson(response.data));
       } else {
         AppLogger.logError(
             "Delete asset error: ${response.statusCode} ${response
@@ -903,7 +1033,7 @@ class ApiImpl extends ApiServices {
 
       if (response.statusCode == 200 || response.statusCode == 204) {
         AppLogger.log("Department deleted successfully");
-        return const DataSuccess(null);
+        return DataSuccess(StandardDeleteResponse.fromJson(response.data));
       } else {
         AppLogger.logError(
             "Delete department error: ${response.statusCode} ${response
@@ -968,7 +1098,7 @@ class ApiImpl extends ApiServices {
 
       if (response.statusCode == 200 || response.statusCode == 204) {
         AppLogger.log("User deleted successfully");
-        return const DataSuccess(null);
+        return DataSuccess(StandardDeleteResponse.fromJson(response.data));
       } else {
         AppLogger.logError("Delete user error: ${response.statusCode} ${response
             .statusMessage}");
@@ -1000,7 +1130,7 @@ class ApiImpl extends ApiServices {
 
       if (response.statusCode == 200 || response.statusCode == 204) {
         AppLogger.log("Asset updated successfully");
-        return const DataSuccess(null);
+        return DataSuccess(UpdateAssetResponse.fromJson(response.data));
       } else {
         AppLogger.logError(
             "Update asset error: ${response.statusCode} ${response
@@ -1033,7 +1163,7 @@ class ApiImpl extends ApiServices {
 
       if (response.statusCode == 200 || response.statusCode == 204) {
         AppLogger.log("Branch updated successfully");
-        return const DataSuccess(null);
+        return DataSuccess(UpdateBranchResponse.fromJson(response.data));
       } else {
         AppLogger.logError(
             "Update branch error: ${response.statusCode} ${response
@@ -1133,7 +1263,7 @@ class ApiImpl extends ApiServices {
 
       if (response.statusCode == 200 || response.statusCode == 204) {
         AppLogger.log("User updated successfully");
-        return const DataSuccess(null);
+        return DataSuccess(UpdateUserResponse.fromJson(response.data));
       } else {
         AppLogger.logError("Update user error: ${response.statusCode} ${response
             .statusMessage}");
@@ -1199,7 +1329,7 @@ class ApiImpl extends ApiServices {
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         AppLogger.log("Branch created successfully");
-        return const DataSuccess(null);
+        return DataSuccess(CreateBranchResponse.fromJson(response.data));
       } else {
         AppLogger.logError(
             "Create branch error: ${response.statusCode} ${response
@@ -1268,7 +1398,7 @@ class ApiImpl extends ApiServices {
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         AppLogger.log("Department created successfully");
-        return const DataSuccess(null);
+        return DataSuccess(CreateDepartmentResponse.fromJson(response.data));
       } else {
         AppLogger.logError(
             "Create department error: ${response.statusCode} ${response
@@ -1404,7 +1534,7 @@ class ApiImpl extends ApiServices {
 
 
   @override
-  Future<DataState<OrganizationByIdModel>> getOrganizationById(String id) async {
+  Future<DataState<FetchOrganizationById>> getOrganizationById(String id) async {
     String accessToken = SharedPreference.accessToken();
     String url = "${ApiUrlsConstant.getOrganizationByIdUrl}/$id";
 
@@ -1422,7 +1552,7 @@ class ApiImpl extends ApiServices {
       if (response.statusCode == 200) {
         AppLogger.log("get organizationById response: ${response.data}");
 
-        final organizationResponse = OrganizationByIdModel.fromJson(response.data);
+        final organizationResponse = FetchOrganizationById.fromJson(response.data);
         return DataSuccess(organizationResponse);
       } else {
         AppLogger.logError(

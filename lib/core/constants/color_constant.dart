@@ -36,4 +36,6 @@ class AppColors
   static const Color typeSevenColor  = Color(0xff515151);
   static const Color typeEightColor  = Color(0xff292929);
 
+  static const Color shade500BlueColor = Color(0xff2196F3);
+
 }

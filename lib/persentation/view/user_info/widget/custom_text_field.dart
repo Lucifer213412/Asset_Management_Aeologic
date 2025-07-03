@@ -1,4 +1,6 @@
+import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CustomInputField extends StatelessWidget {
   final TextEditingController controller;
@@ -29,10 +31,20 @@ class CustomInputField extends StatelessWidget {
       validator: validator,
       maxLength: maxLength,
       decoration: InputDecoration(
+        counterText: '',
         labelText: label,
-        border: const OutlineInputBorder(),
-        suffixIcon: suffixIcon,
+        border:
+        OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.px8.r)),
+        filled: true,
+        fillColor: Colors.blue.shade50,
       ),
+      // decoration: InputDecoration(
+      //   counterText: '',
+      //   labelText: label,
+      //   border: const OutlineInputBorder(),
+      //   suffixIcon: suffixIcon,
+      //
+      // ),
     );
   }
 }

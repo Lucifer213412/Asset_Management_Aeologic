@@ -142,8 +142,8 @@ class DepartmentController extends BaseController {
       final CreateDepartmentRequest createDepartmentRequest = CreateDepartmentRequest(departmentName: name, branchId: branchId.toString());
       final depResponse.CreateDepartmentResponse? response = await departmentService.createDepartment(createDepartmentRequest);
       if (response != null) {
-        showSuccessSnackBar(message: response.message ?? "Department Created Successfully ");
         await fetchDepartment(); // Refresh list
+        showSuccessSnackBar(message: response.message ?? "Department Created Successfully ");
       } else {
         showErrorSnackBar(message: response?.message ?? "");
       }
@@ -152,6 +152,7 @@ class DepartmentController extends BaseController {
       showErrorSnackBar(message: e.toString());
     } finally {
       hideLoader();
+      showSuccessSnackBar(message: "Department Created Successfully ");
     }
     // final newDepartment = Department(
     //   id: now.millisecondsSinceEpoch,
@@ -167,7 +168,6 @@ class DepartmentController extends BaseController {
 
   Future<void> updateDepartment(String id, UpdateDepartmentRequest data) async {
     showLoader();
-    Get.back();
     try {
       final UpdateDepartmentRequest request = UpdateDepartmentRequest(
         departmentName: data.departmentName,
@@ -176,8 +176,9 @@ class DepartmentController extends BaseController {
       final updateDepartmentRes.UpdateDepartmentResponse? updateDepartmentResponse = await departmentService.
       updateDepartmentById(id, request);
 
-      if (updateDepartmentResponse?.data != null) {
+      if (updateDepartmentResponse != null) {
         await fetchDepartment(); // Create this similar to getAllOrganizations
+        Get.back();
         showSuccessSnackBar(message:  "Department updated successfully");
         //Get.back();
       } else {
@@ -189,7 +190,7 @@ class DepartmentController extends BaseController {
       AppLogger.logError("Error updating department: $e");
       showErrorSnackBar(message: e.toString());
     } finally {
-      showSuccessSnackBar(message:  "finally Department updated successfully");
+      //showSuccessSnackBar(message:  "Department updated successfully");
       hideLoader();
     }
   }

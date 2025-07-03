@@ -1,15 +1,135 @@
-import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
+// import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
+// import 'package:flutter/material.dart';
+//
+// class ProfileView extends StatelessWidget {
+//   const ProfileView({super.key});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return  Scaffold(
+//       appBar: AppBar(title: const Text("Profile")),
+//       drawer: const AppDrawer(),
+//       body: const Center(child: Text("This is the Profile Page", style: TextStyle(fontSize: 18))),
+//     );
+//   }
+// }
+import 'package:assest_managment/core/constants/dimensions_constant.dart';
+import 'package:assest_managment/core/utils/shared_prefs.dart';
+import 'package:assest_managment/core/routing/routes.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
-class ProfileView extends StatelessWidget {
-  const ProfileView({super.key});
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return  Scaffold(
-      appBar: AppBar(title: const Text("Profile")),
-      drawer: const AppDrawer(),
-      body: const Center(child: Text("This is the Profile Page", style: TextStyle(fontSize: 18))),
+    final String? name = SharedPreference.getUserName();
+    final String? email = SharedPreference.getUserEmail();
+    final String? phone = SharedPreference.getUserMobileNumber();
+    final String role = SharedPreference.getUserRole();
+    final String? profileImage = SharedPreference.userProfileImage();
+
+    return Scaffold(
+      appBar: AppBar(
+        centerTitle: true,
+        title: const Text('My Profile'),
+        backgroundColor: Colors.white,
+        elevation: 1,
+        foregroundColor: Colors.black,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout, color: Colors.redAccent),
+            tooltip: 'Logout',
+            onPressed: () {
+              SharedPreference.clearAll();
+              Get.offAllNamed(Routes.loginViewRoute);
+            },
+          ),
+        ],
+      ),
+      body: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: Dimensions.px16.r,
+          vertical: Dimensions.px10.h,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              Center(
+                child: CircleAvatar(
+                  radius: Dimensions.px50.r,
+                  backgroundImage: (profileImage != null && profileImage.isNotEmpty)
+                      ? NetworkImage(profileImage)
+                      : null,
+                  backgroundColor: Colors.blue.shade50,
+                  child: (profileImage == null || profileImage.isEmpty)
+                      ? Text(
+                    (name != null && name.isNotEmpty ? name[0].toUpperCase() : '?'),
+                    style: TextStyle(
+                      fontSize: Dimensions.px28.sp,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blueAccent,
+                    ),
+                  )
+                      : null,
+                ),
+              ),
+              SizedBox(height: Dimensions.px20.h),
+              profileTile('Name', name),
+              profileTile('Email', email),
+              profileTile('Phone', phone),
+              profileTile('Role', role),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget profileTile(String label, String? value) {
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(bottom: Dimensions.px12.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: Dimensions.px16.w,
+        vertical: Dimensions.px14.h,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(Dimensions.px10.r),
+        border: Border.all(color: Colors.grey.shade300),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.blue.shade50,
+            blurRadius: 5,
+            spreadRadius: 0.5,
+            offset: const Offset(0, 2),
+          )
+        ],
+      ),
+      child: Row(
+        children: [
+          Text(
+            "$label: ",
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: Dimensions.px15.sp,
+              color: Colors.black87,
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value ?? 'Not Available',
+              style: TextStyle(
+                fontSize: Dimensions.px15.sp,
+                color: Colors.black87,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

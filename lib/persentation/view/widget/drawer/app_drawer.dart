@@ -1,4 +1,4 @@
-// import 'package:assest_managment/persentation/view_model/drawer_controller/drwaer_controller.dart';
+// import 'package:assest_managment/persentation/view_model/drawer_controller/drawer_controller.dart';
 // import 'package:flutter/material.dart';
 // import 'package:get/get.dart';
 //
@@ -69,8 +69,9 @@
 //   }
 // }
 
+import 'package:assest_managment/core/constants/color_constant.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
-import 'package:assest_managment/persentation/view_model/drawer_controller/drwaer_controller.dart';
+import 'package:assest_managment/persentation/view_model/drawer_controller/drawer_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -81,10 +82,13 @@ class AppDrawer extends StatefulWidget {
   State<AppDrawer> createState() => _AppDrawerState();
 }
 
+
+
 class _AppDrawerState extends State<AppDrawer> {
   String? userName = 'Guest User';
   String? userEmail = 'No Email';
   String? userProfile = '';
+  String? userRole = '';
 
   @override
   void initState() {
@@ -97,7 +101,8 @@ class _AppDrawerState extends State<AppDrawer> {
     setState(() {
       userName = SharedPreference.getUserName() ?? 'Guest User';
       userEmail = SharedPreference.getUserEmail() ?? 'No Email';
-      userProfile = SharedPreference.userProfileImage(); // Could be null
+      userProfile = SharedPreference.userProfileImage();
+      userRole = SharedPreference.getUserRole() ?? ''; // <-- Fetch userRole
     });
   }
 
@@ -111,26 +116,19 @@ class _AppDrawerState extends State<AppDrawer> {
           UserAccountsDrawerHeader(
             accountName: Text(userName ?? ''),
             accountEmail: Text(userEmail ?? ''),
-            decoration: BoxDecoration(
+            decoration:  BoxDecoration(
+              //color: AppColors.shade500BlueColor,
               color: Theme.of(context).primaryColor,
             ),
-            // currentAccountPicture: CircleAvatar(
-            //   backgroundColor: Theme.of(context).colorScheme.onPrimary,
-            //   backgroundImage: (userProfile != null && userProfile!.isNotEmpty)
-            //       ? NetworkImage(userProfile!)
-            //       : null,
-            //   child: (userProfile == null || userProfile!.isEmpty)
-            //       ? const Icon(Icons.person, color: Colors.white)
-            //       : null,
-            // ),
             currentAccountPicture: CircleAvatar(
-              //backgroundColor: Theme.of(context).colorScheme.onPrimary,
               backgroundImage: (userProfile != null && userProfile!.isNotEmpty)
                   ? NetworkImage(userProfile!)
                   : null,
               child: (userProfile == null || userProfile!.isEmpty)
                   ? Text(
-                (userName != null && userName!.isNotEmpty ? userName![0].toUpperCase() : '?'),
+                (userName != null && userName!.isNotEmpty
+                    ? userName![0].toUpperCase()
+                    : '?'),
                 style: const TextStyle(
                   color: Color(0xFF6A4FB6),
                   fontWeight: FontWeight.bold,
@@ -140,15 +138,31 @@ class _AppDrawerState extends State<AppDrawer> {
                   : null,
             ),
           ),
+
+
+
           Expanded(
             child: ListView(
               children: [
                 _drawerItem(icon: Icons.home, label: 'Home', index: 0, theme: Theme.of(context)),
-                _drawerItem(icon: Icons.business, label: 'Organization', index: 1, theme: Theme.of(context)),
-                _drawerItem(icon: Icons.apartment, label: 'Branch', index: 2, theme: Theme.of(context)),
-                _drawerItem(icon: Icons.account_tree, label: 'Department', index: 3, theme: Theme.of(context)),
-                _drawerItem(icon: Icons.person, label: 'User Info', index: 4, theme: Theme.of(context)),
-                _drawerItem(icon: Icons.devices, label: 'Add Asset', index: 5, theme: Theme.of(context)),
+
+                // List for SuperAdmin
+                if (userRole == 'SUPERADMIN') ...[
+                  _drawerItem(icon: Icons.business, label: 'Organization', index: 1, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.apartment, label: 'Branch', index: 2, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.account_tree, label: 'Department', index: 3, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.person, label: 'User Info', index: 4, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.devices, label: 'Add Asset', index: 5, theme: Theme.of(context)),
+                ],
+
+                // List for Admin
+                if (userRole == 'ADMIN' || userRole == 'MANAGER') ...[
+                  _drawerItem(icon: Icons.apartment, label: 'Branch', index: 2, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.account_tree, label: 'Department', index: 3, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.person, label: 'User Info', index: 4, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.devices, label: 'Add Asset', index: 5, theme: Theme.of(context)),
+                ],
+
                 const Divider(),
                 ListTile(
                   leading: Icon(Icons.account_circle, color: Theme.of(context).iconTheme.color),
@@ -158,6 +172,32 @@ class _AppDrawerState extends State<AppDrawer> {
               ],
             ),
           ),
+
+
+          // Expanded(
+          //   child: ListView(
+          //     children: [
+          //       _drawerItem(icon: Icons.home, label: 'Home', index: 0, theme: Theme.of(context)),
+          //
+          //       // Only show 'Organization' module if NOT Admin
+          //       if (userRole != 'Admin')
+          //         _drawerItem(icon: Icons.business, label: 'Organization', index: 1, theme: Theme.of(context)),
+          //
+          //       // These will always show but in your page logic, you can filter them by orgId
+          //       _drawerItem(icon: Icons.apartment, label: 'Branch', index: 2, theme: Theme.of(context)),
+          //       _drawerItem(icon: Icons.account_tree, label: 'Department', index: 3, theme: Theme.of(context)),
+          //       _drawerItem(icon: Icons.person, label: 'User Info', index: 4, theme: Theme.of(context)),
+          //       _drawerItem(icon: Icons.devices, label: 'Add Asset', index: 5, theme: Theme.of(context)),
+          //
+          //       const Divider(),
+          //       ListTile(
+          //         leading: Icon(Icons.account_circle, color: Theme.of(context).iconTheme.color),
+          //         title: Text('Profile', style: Theme.of(context).textTheme.bodyMedium),
+          //         onTap: () => controller.changePage(6),
+          //       ),
+          //     ],
+          //   ),
+          // ),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.red),
@@ -189,3 +229,113 @@ class _AppDrawerState extends State<AppDrawer> {
     ));
   }
 }
+
+
+// class _AppDrawerState extends State<AppDrawer> {
+//   String? userName = 'Guest User';
+//   String? userEmail = 'No Email';
+//   String? userProfile = '';
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     loadUserData();
+//   }
+//
+//   Future<void> loadUserData() async {
+//     await SharedPreference.init(); // Make sure prefs are initialized
+//     setState(() {
+//       userName = SharedPreference.getUserName() ?? 'Guest User';
+//       userEmail = SharedPreference.getUserEmail() ?? 'No Email';
+//       userProfile = SharedPreference.userProfileImage(); // Could be null
+//     });
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     final controller = Get.find<NavigationController>();
+//
+//     return Drawer(
+//       child: Column(
+//         children: [
+//           UserAccountsDrawerHeader(
+//             accountName: Text(userName ?? ''),
+//             accountEmail: Text(userEmail ?? ''),
+//             decoration: BoxDecoration(
+//               color: Theme.of(context).primaryColor,
+//             ),
+//             // currentAccountPicture: CircleAvatar(
+//             //   backgroundColor: Theme.of(context).colorScheme.onPrimary,
+//             //   backgroundImage: (userProfile != null && userProfile!.isNotEmpty)
+//             //       ? NetworkImage(userProfile!)
+//             //       : null,
+//             //   child: (userProfile == null || userProfile!.isEmpty)
+//             //       ? const Icon(Icons.person, color: Colors.white)
+//             //       : null,
+//             // ),
+//             currentAccountPicture: CircleAvatar(
+//               //backgroundColor: Theme.of(context).colorScheme.onPrimary,
+//               backgroundImage: (userProfile != null && userProfile!.isNotEmpty)
+//                   ? NetworkImage(userProfile!)
+//                   : null,
+//               child: (userProfile == null || userProfile!.isEmpty)
+//                   ? Text(
+//                 (userName != null && userName!.isNotEmpty ? userName![0].toUpperCase() : '?'),
+//                 style: const TextStyle(
+//                   color: Color(0xFF6A4FB6),
+//                   fontWeight: FontWeight.bold,
+//                   fontSize: 24,
+//                 ),
+//               )
+//                   : null,
+//             ),
+//           ),
+//           Expanded(
+//             child: ListView(
+//               children: [
+//                 _drawerItem(icon: Icons.home, label: 'Home', index: 0, theme: Theme.of(context)),
+//                 _drawerItem(icon: Icons.business, label: 'Organization', index: 1, theme: Theme.of(context)),
+//                 _drawerItem(icon: Icons.apartment, label: 'Branch', index: 2, theme: Theme.of(context)),
+//                 _drawerItem(icon: Icons.account_tree, label: 'Department', index: 3, theme: Theme.of(context)),
+//                 _drawerItem(icon: Icons.person, label: 'User Info', index: 4, theme: Theme.of(context)),
+//                 _drawerItem(icon: Icons.devices, label: 'Add Asset', index: 5, theme: Theme.of(context)),
+//                 const Divider(),
+//                 ListTile(
+//                   leading: Icon(Icons.account_circle, color: Theme.of(context).iconTheme.color),
+//                   title: Text('Profile', style: Theme.of(context).textTheme.bodyMedium),
+//                   onTap: () => controller.changePage(6),
+//                 ),
+//               ],
+//             ),
+//           ),
+//           const Divider(),
+//           ListTile(
+//             leading: const Icon(Icons.logout, color: Colors.red),
+//             title: Text(
+//               "Logout",
+//               style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.red),
+//             ),
+//             onTap: controller.logout,
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+//
+//   Widget _drawerItem({
+//     required IconData icon,
+//     required String label,
+//     required int index,
+//     required ThemeData theme,
+//   }) {
+//     final controller = Get.find<NavigationController>();
+//     return Obx(() => ListTile(
+//       leading: Icon(icon, color: theme.iconTheme.color),
+//       title: Text(label, style: theme.textTheme.bodyMedium),
+//       selected: controller.currentIndex.value == index,
+//       selectedTileColor: theme.primaryColorLight.withOpacity(0.2),
+//       selectedColor: theme.primaryColor,
+//       onTap: () => controller.changePage(index),
+//     ));
+//   }
+// }

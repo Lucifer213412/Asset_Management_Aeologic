@@ -3,6 +3,7 @@ import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
+import 'package:assest_managment/domain/model/organization/fetch_organization_model/fetch_org_by_id_response_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart' as getOrg;
 import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_model.dart';
@@ -42,57 +43,38 @@ class OrganizationService {
   //   return getOrg.OrganizationByIdModel();
   // }
 
-  Future<getOrg.OrganizationByIdModel> getOrganizationList({String search = '',int page = 1, int limit = 15}) async {
+  Future<getOrg.OrganizationByIdModel> getOrganizationList({
+    String search = '',
+    int page = 1,
+    int limit = 15,
+    String? createdFrom,
+    String? createdTo,
+    String? selectedDate,
+    // String? updatedFrom,
+    // String? updatedTo,
+  }) async {
     try {
-      final DataState<getOrg.OrganizationByIdModel> result =
-      await appRepository.getOrganizationList(search: search,page: page, limit: limit);
+      final result = await appRepository.getOrganizationList(
+        search: search,
+        page: page,
+        limit: limit,
+        createdFrom: createdFrom,
+        createdTo: createdTo,
+        selectedDate: selectedDate,
+        // updatedFrom: updatedFrom,
+        // updatedTo: updatedTo,
+      );
 
       if (result is DataSuccess && result.data != null) {
         AppLogger.log("getOrganizationList successful.");
         return result.data!;
       } else if (result is DataFailed) {
-        AppLogger.logError("getOrganizationList failed: ${result.error ?? 'Unknown error'}");
-
-        showErrorSnackBar(
-          message: result.error ?? AppString.defaultErrorMessage,
-        );
-
-        return getOrg.OrganizationByIdModel(
-          statusCode: result.errorCode ?? 500,
-          message: result.error ?? AppString.defaultErrorMessage,
-          data: getOrg.OrganizationData(
-            organizations: [],
-            pagination: getOrg.Pagination(
-              totalData: 0,
-              page: 0,
-              limit: 0,
-              totalPages: 0,
-              mode: '',
-            ),
-          ),
-        );
+        showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage);
       }
     } catch (e) {
-      AppLogger.logError("Unexpected error in getOrganizationList: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
-
-      return getOrg.OrganizationByIdModel(
-        statusCode: 500,
-        message: AppString.defaultErrorMessage,
-        data: getOrg.OrganizationData(
-          organizations: [],
-          pagination: getOrg.Pagination(
-            totalData: 0,
-            page: 0,
-            limit: 0,
-            totalPages: 0,
-            mode: '',
-          ),
-        ),
-      );
     }
 
-    // ✅ Final fallback return to avoid null return
     return getOrg.OrganizationByIdModel(
       statusCode: 500,
       message: AppString.defaultErrorMessage,
@@ -108,6 +90,74 @@ class OrganizationService {
       ),
     );
   }
+
+
+  // Future<getOrg.OrganizationByIdModel> getOrganizationList({String search = '',int page = 1, int limit = 15}) async {
+  //   try {
+  //     final DataState<getOrg.OrganizationByIdModel> result =
+  //     await appRepository.getOrganizationList(search: search,page: page, limit: limit);
+  //
+  //     if (result is DataSuccess && result.data != null) {
+  //       AppLogger.log("getOrganizationList successful.");
+  //       return result.data!;
+  //     } else if (result is DataFailed) {
+  //       AppLogger.logError("getOrganizationList failed: ${result.error ?? 'Unknown error'}");
+  //
+  //       showErrorSnackBar(
+  //         message: result.error ?? AppString.defaultErrorMessage,
+  //       );
+  //
+  //       return getOrg.OrganizationByIdModel(
+  //         statusCode: result.errorCode ?? 500,
+  //         message: result.error ?? AppString.defaultErrorMessage,
+  //         data: getOrg.OrganizationData(
+  //           organizations: [],
+  //           pagination: getOrg.Pagination(
+  //             totalData: 0,
+  //             page: 0,
+  //             limit: 0,
+  //             totalPages: 0,
+  //             mode: '',
+  //           ),
+  //         ),
+  //       );
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Unexpected error in getOrganizationList: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //
+  //     return getOrg.OrganizationByIdModel(
+  //       statusCode: 500,
+  //       message: AppString.defaultErrorMessage,
+  //       data: getOrg.OrganizationData(
+  //         organizations: [],
+  //         pagination: getOrg.Pagination(
+  //           totalData: 0,
+  //           page: 0,
+  //           limit: 0,
+  //           totalPages: 0,
+  //           mode: '',
+  //         ),
+  //       ),
+  //     );
+  //   }
+  //
+  //   // ✅ Final fallback return to avoid null return
+  //   return getOrg.OrganizationByIdModel(
+  //     statusCode: 500,
+  //     message: AppString.defaultErrorMessage,
+  //     data: getOrg.OrganizationData(
+  //       organizations: [],
+  //       pagination: getOrg.Pagination(
+  //         totalData: 0,
+  //         page: 0,
+  //         limit: 0,
+  //         totalPages: 0,
+  //         mode: '',
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Future<CreateOrganizationResponse> createOrganization(StandardOrganizationRequest data) async {
     try {
@@ -186,6 +236,27 @@ class OrganizationService {
     }
     return null;
   }
+
+
+  Future<FetchOrganizationById?> getOrganizationById(String id) async {
+    try {
+      final result = await appRepository.getOrganizationById(id);
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("getOrganizationById successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("getOrganizationById failed: ${result.error}");
+        showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage);
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in getOrganizationById: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    }
+
+    return null;
+  }
+
 
 }
 

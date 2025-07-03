@@ -11,6 +11,9 @@ class HomeController extends BaseController {
   final DashboardService dashboardService = DashboardService();
   var chartData = <ChartData>[].obs;
   var dashboardData =Rxn<DashboardData>();
+  var selectedFilter = '7days'.obs;
+
+
   @override
   void onInit() {
     getDashboard();
@@ -21,7 +24,7 @@ class HomeController extends BaseController {
     showLoader();
     try {
       // Fetch user list from the service
-      final DashboardResponse dashboardResponse = await dashboardService.getDashboard();
+      final DashboardResponse dashboardResponse = await dashboardService.getDashboard(period: selectedFilter.value,);
 
       // Update observable list
       dashboardData.value = dashboardResponse.data;
@@ -43,6 +46,11 @@ class HomeController extends BaseController {
     } finally {
       hideLoader();
     }
+  }
+
+  void updateFilter(String newFilter) {
+    selectedFilter.value = newFilter;
+    getDashboard(); // refresh data with new filter
   }
   // void fetchChartData() async {
   //   showLoader();

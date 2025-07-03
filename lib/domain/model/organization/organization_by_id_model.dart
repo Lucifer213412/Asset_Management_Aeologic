@@ -67,11 +67,17 @@ class Pagination {
 class OrganizationResult {
   final String id;
   final String organizationName;
+  final String? selectedDate;
+  final String? createdAt;   // ✅ Add this
+  // final String? updatedAt;   // ✅ Add this
   final List<Branch> branches;
 
   OrganizationResult({
     required this.id,
     required this.organizationName,
+    this.selectedDate,
+    this.createdAt,
+    // this.updatedAt,
     required this.branches,
   });
 
@@ -79,6 +85,9 @@ class OrganizationResult {
     return OrganizationResult(
       id: json['id'] ?? '',
       organizationName: json['organizationName'] ?? '',
+      selectedDate: json['selectedDate'],
+      createdAt: json['createdAt'],   // ✅ Parse this
+      // updatedAt: json['updatedAt'],   // ✅ Parse this
       branches: (json['branches'] as List<dynamic>?)
           ?.map((e) => Branch.fromJson(e))
           .toList() ??
@@ -86,6 +95,30 @@ class OrganizationResult {
     );
   }
 }
+
+
+// class OrganizationResult {
+//   final String id;
+//   final String organizationName;
+//   final List<Branch> branches;
+//
+//   OrganizationResult({
+//     required this.id,
+//     required this.organizationName,
+//     required this.branches,
+//   });
+//
+//   factory OrganizationResult.fromJson(Map<String, dynamic> json) {
+//     return OrganizationResult(
+//       id: json['id'] ?? '',
+//       organizationName: json['organizationName'] ?? '',
+//       branches: (json['branches'] as List<dynamic>?)
+//           ?.map((e) => Branch.fromJson(e))
+//           .toList() ??
+//           [],
+//     );
+//   }
+// }
 
 class Branch {
   final String? id;
