@@ -11,7 +11,16 @@ class HomeController extends BaseController {
   final DashboardService dashboardService = DashboardService();
   var chartData = <ChartData>[].obs;
   var dashboardData =Rxn<DashboardData>();
-  var selectedFilter = '7days'.obs;
+  final filterMap = {
+    '7 Days': '7days',
+    '4 Weeks': '4weeks',
+    '6 Months': '6months',
+    '12 Months': '12months',
+  };
+
+  var selectedFilterKey = '7 Days'.obs; // shown in dropdown
+  var selectedFilter = '7days'.obs;     // sent to API
+
 
 
   @override
@@ -24,8 +33,12 @@ class HomeController extends BaseController {
     showLoader();
     try {
       // Fetch user list from the service
-      final DashboardResponse dashboardResponse = await dashboardService.getDashboard(period: selectedFilter.value,);
+      //final DashboardResponse dashboardResponse = await dashboardService.getDashboard(period: selectedFilter.value,);
 
+      final String period = filterMap[selectedFilter.value] ?? '7days';
+
+      final DashboardResponse dashboardResponse =
+      await dashboardService.getDashboard(period: period);
       // Update observable list
       dashboardData.value = dashboardResponse.data;
         var response = [
@@ -48,10 +61,17 @@ class HomeController extends BaseController {
     }
   }
 
-  void updateFilter(String newFilter) {
-    selectedFilter.value = newFilter;
-    getDashboard(); // refresh data with new filter
+  void updateFilter(String newKey) {
+    selectedFilterKey.value = newKey;
+    selectedFilter.value = filterMap[newKey]!;
+    getDashboard();
   }
+
+
+// void updateFilter(String newFilter) {
+  //   selectedFilter.value = newFilter;
+  //   getDashboard(); // refresh data with new filter
+  // }
   // void fetchChartData() async {
   //   showLoader();
   //   await Future.delayed(const Duration(seconds: 1)); // Simulating API delay

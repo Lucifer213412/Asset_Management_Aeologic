@@ -28,6 +28,8 @@ class CustomTextField extends StatelessWidget {
       decoration: InputDecoration(
         counterText: '',
         labelText: label,
+        //floatingLabelBehavior: FloatingLabelBehavior.always,
+        alignLabelWithHint: true,
         border:
         OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.px8.r)),
         filled: true,

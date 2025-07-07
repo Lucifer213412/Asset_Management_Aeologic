@@ -316,53 +316,74 @@ class BranchFilterBottomSheet extends StatelessWidget {
               ElevatedButton.icon(
                 icon: const Icon(Icons.filter_alt),
                 label: const Text("Apply Filters"),
-                onPressed: () {
-                  final createdFrom = controller.createdFrom.value;
-                  final createdTo = controller.createdTo.value;
+                  onPressed: () {
+                    final createdFrom = controller.createdFrom.value;
+                    final createdTo = controller.createdTo.value;
 
-                  // ✅ Check if all filters are empty
-                  if (createdFrom.isEmpty &&
-                      createdTo.isEmpty &&
-                      controller.selectedDate.value.isEmpty) {
-                    showErrorSnackBar(message: "Please select at least one filter before applying.");
-                    return;
-                  }
-
-                  // ✅ Check if createdFrom == createdTo (same day)
-                  if (createdFrom.isNotEmpty && createdTo.isNotEmpty) {
-                    final fromDate = DateTime.parse(createdFrom);
-                    final toDate = DateTime.parse(createdTo);
-
-                    if (fromDate.isAfter(toDate)) {
-                      showErrorSnackBar(message: "Created From date cannot be after Created To date.");
+                    if (createdFrom.isEmpty && createdTo.isEmpty && controller.selectedDate.value.isEmpty) {
+                      showErrorSnackBar(message: "Please select at least one filter before applying.");
                       return;
                     }
 
-                    // if (fromDate.year == toDate.year &&
-                    //     fromDate.month == toDate.month &&
-                    //     fromDate.day == toDate.day) {
-                    //   showErrorSnackBar(message: "Created From and Created To dates should not be the same.");
-                    //   return;
-                    // }
+                    if (createdFrom.isNotEmpty && createdTo.isNotEmpty) {
+                      final fromDate = DateTime.parse(createdFrom);
+                      final toDate = DateTime.parse(createdTo);
+
+                      if (fromDate.isAfter(toDate)) {
+                        showErrorSnackBar(message: "Created From date cannot be after Created To date.");
+                        return;
+                      }
+
+                      // ✅ If same date, expand to end of day
+                      if (fromDate.year == toDate.year &&
+                          fromDate.month == toDate.month &&
+                          fromDate.day == toDate.day) {
+                        controller.createdTo.value = toDate
+                            .add(const Duration(hours: 23, minutes: 59, seconds: 59))
+                            .toIso8601String();
+                      }
+                    }
+
+                    controller.getAllBranches(search: controller.branchNameFilter.value.trim());
+                    Get.back();
                   }
 
-                  controller.getAllBranches(
-                    search: controller.branchNameFilter.value.trim(),
-                  );
-                  Get.back();
-                },
                 // onPressed: () {
-                //   if (controller.createdFrom.value.isEmpty &&
-                //       controller.createdTo.value.isEmpty &&
+                //   final createdFrom = controller.createdFrom.value;
+                //   final createdTo = controller.createdTo.value;
+                //
+                //   // ✅ Check if all filters are empty
+                //   if (createdFrom.isEmpty &&
+                //       createdTo.isEmpty &&
                 //       controller.selectedDate.value.isEmpty) {
                 //     showErrorSnackBar(message: "Please select at least one filter before applying.");
-                //   } else {
-                //     controller.getAllBranches(
-                //       search: controller.branchNameFilter.value.trim(),
-                //     );
-                //     Get.back();
+                //     return;
                 //   }
+                //
+                //   // ✅ Check if createdFrom == createdTo (same day)
+                //   if (createdFrom.isNotEmpty && createdTo.isNotEmpty) {
+                //     final fromDate = DateTime.parse(createdFrom);
+                //     final toDate = DateTime.parse(createdTo);
+                //
+                //     if (fromDate.isAfter(toDate)) {
+                //       showErrorSnackBar(message: "Created From date cannot be after Created To date.");
+                //       return;
+                //     }
+                //
+                //     // if (fromDate.year == toDate.year &&
+                //     //     fromDate.month == toDate.month &&
+                //     //     fromDate.day == toDate.day) {
+                //     //   showErrorSnackBar(message: "Created From and Created To dates should not be the same.");
+                //     //   return;
+                //     // }
+                //   }
+                //
+                //   controller.getAllBranches(
+                //     search: controller.branchNameFilter.value.trim(),
+                //   );
+                //   Get.back();
                 // },
+
               ),
               TextButton(
                 child: const Text("Reset"),

@@ -8,6 +8,7 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
+import 'package:assest_managment/domain/model/asset/create_asset/create_asset_request_model.dart';
 import 'package:assest_managment/domain/model/asset/standard_asset_request/standard_asset_request_model.dart';
 import 'package:assest_managment/domain/model/asset/create_asset/create_asset_response_model.dart';
 import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
@@ -1280,7 +1281,7 @@ class ApiImpl extends ApiServices {
   }
 
   @override
-  Future<DataState<CreateAssetResponse>> createAsset(StandardAssetRequest data) async {
+  Future<DataState<CreateAssetResponse>> createAsset(CreateAssetRequest data) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.post(

@@ -70,6 +70,7 @@
 // }
 
 import 'package:assest_managment/core/constants/color_constant.dart';
+import 'package:assest_managment/core/utils/dialog_box_widget.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/persentation/view_model/drawer_controller/drawer_controller.dart';
 import 'package:flutter/material.dart';
@@ -205,8 +206,26 @@ class _AppDrawerState extends State<AppDrawer> {
               "Logout",
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.red),
             ),
-            onTap: controller.logout,
+            onTap: () {
+              DialogsBox.showLogoutDialog(
+                context: context,
+                onCancel: () => Get.back(),
+                onConfirm: () {
+                  Get.back(); // Close the dialog
+                  controller.logout(); // Call your logout logic
+                },
+              );
+            },
           ),
+
+          // ListTile(
+          //   leading: const Icon(Icons.logout, color: Colors.red),
+          //   title: Text(
+          //     "Logout",
+          //     style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.red),
+          //   ),
+          //   onTap: controller.logout,
+          // ),
         ],
       ),
     );

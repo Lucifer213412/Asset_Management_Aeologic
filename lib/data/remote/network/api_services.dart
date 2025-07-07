@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:assest_managment/core/utils/data_state.dart';
+import 'package:assest_managment/domain/model/asset/create_asset/create_asset_request_model.dart';
 import 'package:assest_managment/domain/model/asset/standard_asset_request/standard_asset_request_model.dart';
 import 'package:assest_managment/domain/model/asset/create_asset/create_asset_response_model.dart';
 import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
@@ -84,7 +85,7 @@ abstract class ApiServices {
   Future<DataState<CreateOrganizationResponse>> createOrganization(StandardOrganizationRequest data);
   Future<DataState<CreateBranchResponse>> createBranch(CreateBranchRequestModel data);
   Future<DataState<CreateDepartmentResponse>> createDepartment(CreateDepartmentRequest data);
-  Future<DataState<CreateAssetResponse>> createAsset(StandardAssetRequest data);
+  Future<DataState<CreateAssetResponse>> createAsset(CreateAssetRequest data);
 
 
   //Update APIs

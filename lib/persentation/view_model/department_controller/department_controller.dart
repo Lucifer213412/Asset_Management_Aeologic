@@ -178,7 +178,7 @@ class DepartmentController extends BaseController {
 
       if (updateDepartmentResponse != null) {
         await fetchDepartment(); // Create this similar to getAllOrganizations
-        Get.back();
+         Get.back();
         showSuccessSnackBar(message:  "Department updated successfully");
         //Get.back();
       } else {

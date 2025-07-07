@@ -159,6 +159,7 @@ class BranchController extends BaseController {
   final RxString selectedDate = ''.obs;
 
   var isLoading = false.obs;
+  final isAddButtonLoading = false.obs;
 
   final TextEditingController branchSearchController = TextEditingController();
   //var filteredBranchList = <Branch>[].obs;
@@ -521,8 +522,9 @@ class BranchController extends BaseController {
       final response = await branchService.deleteBranch(branchId);
 
       if (response != null) {
+        Get.back();
         await getAllBranches(); // Refresh list
-        Get.back(); // Close modal/dialog
+        // Get.back(); // Close modal/dialog
         showSuccessSnackBar(message: response.message);
       } else {
         showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);

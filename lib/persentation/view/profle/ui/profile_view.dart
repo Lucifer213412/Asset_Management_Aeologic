@@ -14,6 +14,7 @@
 //   }
 // }
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
+import 'package:assest_managment/core/utils/dialog_box_widget.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/core/routing/routes.dart';
 import 'package:flutter/material.dart';
@@ -38,53 +39,140 @@ class ProfilePage extends StatelessWidget {
         backgroundColor: Colors.white,
         elevation: 1,
         foregroundColor: Colors.black,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout, color: Colors.redAccent),
-            tooltip: 'Logout',
-            onPressed: () {
-              SharedPreference.clearAll();
-              Get.offAllNamed(Routes.loginViewRoute);
-            },
-          ),
-        ],
+        // actions: [
+        //   IconButton(
+        //     icon: const Icon(Icons.logout, color: Colors.redAccent, semanticLabel: 'Logout'),
+        //     tooltip: 'Logout',
+        //     onPressed: () {
+        //       SharedPreference.clearAll();
+        //       Get.offAllNamed(Routes.loginViewRoute);
+        //     },
+        //   ),
+        // ],
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: Dimensions.px16.r,
           vertical: Dimensions.px10.h,
         ),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Center(
-                child: CircleAvatar(
-                  radius: Dimensions.px50.r,
-                  backgroundImage: (profileImage != null && profileImage.isNotEmpty)
-                      ? NetworkImage(profileImage)
-                      : null,
-                  backgroundColor: Colors.blue.shade50,
-                  child: (profileImage == null || profileImage.isEmpty)
-                      ? Text(
-                    (name != null && name.isNotEmpty ? name[0].toUpperCase() : '?'),
-                    style: TextStyle(
-                      fontSize: Dimensions.px28.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.blueAccent,
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    Center(
+                      child: CircleAvatar(
+                        radius: Dimensions.px50.r,
+                        backgroundImage: (profileImage != null && profileImage.isNotEmpty)
+                            ? NetworkImage(profileImage)
+                            : null,
+                        backgroundColor: Colors.blue.shade50,
+                        child: (profileImage == null || profileImage.isEmpty)
+                            ? Text(
+                          (name != null && name.isNotEmpty ? name[0].toUpperCase() : '?'),
+                          style: TextStyle(
+                            fontSize: Dimensions.px28.sp,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blueAccent,
+                          ),
+                        )
+                            : null,
+                      ),
                     ),
-                  )
-                      : null,
+                    SizedBox(height: Dimensions.px20.h),
+                    profileTile('Name', name),
+                    profileTile('Email', email),
+                    profileTile('Phone', phone),
+                    profileTile('Role', role),
+                  ],
                 ),
               ),
-              SizedBox(height: Dimensions.px20.h),
-              profileTile('Name', name),
-              profileTile('Email', email),
-              profileTile('Phone', phone),
-              profileTile('Role', role),
-            ],
-          ),
+            ),
+            SizedBox(height: Dimensions.px20.h),
+            Center(
+              child: ElevatedButton.icon(
+                icon: const Icon(Icons.logout, color: Colors.white),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.redAccent,
+                  padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 12.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                ),
+                label: Text(
+                  'Logout',
+                  style: TextStyle(fontSize: 16.sp, color: Colors.white),
+                ),
+                onPressed: () {
+                  DialogsBox.showLogoutDialog(
+                    context: context,
+                    onCancel: () => Get.back(),
+                    onConfirm: () {
+                      SharedPreference.clearAll();
+                      Get.offAllNamed(Routes.loginViewRoute);
+                    },
+                  );
+                },
+
+                // onPressed: () {
+                //   Get.defaultDialog(
+                //     title: "Logout",
+                //     middleText: "Are you sure you want to logout?",
+                //     textConfirm: "Yes",
+                //     textCancel: "Cancel",
+                //     confirmTextColor: Colors.white,
+                //     buttonColor: Colors.redAccent,
+                //     onConfirm: () {
+                //       SharedPreference.clearAll();
+                //       Get.offAllNamed(Routes.loginViewRoute);
+                //     },
+                //   );
+                // },
+              ),
+            ),
+
+            SizedBox(height: Dimensions.px20.h),
+          ],
         ),
       ),
+
+      // body: Padding(
+      //   padding: EdgeInsets.symmetric(
+      //     horizontal: Dimensions.px16.r,
+      //     vertical: Dimensions.px10.h,
+      //   ),
+      //   child: SingleChildScrollView(
+      //     child: Column(
+      //       children: [
+      //         Center(
+      //           child: CircleAvatar(
+      //             radius: Dimensions.px50.r,
+      //             backgroundImage: (profileImage != null && profileImage.isNotEmpty)
+      //                 ? NetworkImage(profileImage)
+      //                 : null,
+      //             backgroundColor: Colors.blue.shade50,
+      //             child: (profileImage == null || profileImage.isEmpty)
+      //                 ? Text(
+      //               (name != null && name.isNotEmpty ? name[0].toUpperCase() : '?'),
+      //               style: TextStyle(
+      //                 fontSize: Dimensions.px28.sp,
+      //                 fontWeight: FontWeight.bold,
+      //                 color: Colors.blueAccent,
+      //               ),
+      //             )
+      //                 : null,
+      //           ),
+      //         ),
+      //         SizedBox(height: Dimensions.px20.h),
+      //         profileTile('Name', name),
+      //         profileTile('Email', email),
+      //         profileTile('Phone', phone),
+      //         profileTile('Role', role),
+      //       ],
+      //     ),
+      //   ),
+      // ),
     );
   }
 

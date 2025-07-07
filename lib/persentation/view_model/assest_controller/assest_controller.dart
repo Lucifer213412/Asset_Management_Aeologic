@@ -563,6 +563,7 @@ import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/service/assest_service.dart';
 import 'package:assest_managment/data/service/organization_service.dart';
 import 'package:assest_managment/data/service/user_service.dart';
+import 'package:assest_managment/domain/model/asset/create_asset/create_asset_request_model.dart';
 import 'package:assest_managment/domain/model/asset/standard_asset_request/standard_asset_request_model.dart';
 import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart' as asset;
@@ -841,8 +842,8 @@ class AssetController extends BaseController {
     }
   }
 
-  StandardAssetRequest _createAssetModel() {
-    return StandardAssetRequest(
+  CreateAssetRequest _createAssetModel() {
+    return CreateAssetRequest(
       assetName: nameController.text.trim(),
       uniqueId: uniqueIdController.text.trim(),
       brand: brandController.text.trim(),

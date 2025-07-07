@@ -241,7 +241,7 @@ import 'package:country_state_city_picker/country_state_city_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-void showCreateBranchDialog({bool isEdit = false, Branch? branch}) async {
+Future<void> showCreateBranchDialog({bool isEdit = false, Branch? branch}) async {
   final branchController = Get.put(BranchController());
   final orgController = Get.put(OrganizationController());
 
@@ -276,20 +276,34 @@ void showCreateBranchDialog({bool isEdit = false, Branch? branch}) async {
                 validator: Validators.validateName,
               ),
               const SizedBox(height: 10),
-              SelectState(
-                onCountryChanged: (country) {
-                  // Not required in your case, but still mandatory
-                },
-                onStateChanged: (state) {
-                  selectedState = state;
-                },
-                onCityChanged: (city) {
-                  selectedCity = city;
-                },
-                // country: 'India',
-                // initialState: selectedState,
-                // initialCity: selectedCity,
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  border: Border.all(color: Colors.grey),
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                child: SelectState(
+                  onCountryChanged: (country) {},
+                  onStateChanged: (state) => selectedState = state,
+                  onCityChanged: (city) => selectedCity = city,
+                ),
               ),
+
+              // SelectState(
+              //   onCountryChanged: (country) {
+              //     // Not required in your case, but still mandatory
+              //   },
+              //   onStateChanged: (state) {
+              //     selectedState = state;
+              //   },
+              //   onCityChanged: (city) {
+              //     selectedCity = city;
+              //   },
+              //   // country: 'India',
+              //   // initialState: selectedState,
+              //   // initialCity: selectedCity,
+              // ),
 
               const SizedBox(height: 10),
               if (!isEdit)
@@ -354,5 +368,6 @@ void showCreateBranchDialog({bool isEdit = false, Branch? branch}) async {
         )
       ],
     ),
+    barrierDismissible: false,
   );
 }

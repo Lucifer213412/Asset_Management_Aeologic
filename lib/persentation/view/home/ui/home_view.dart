@@ -34,36 +34,80 @@ class HomeView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: EdgeInsets.symmetric(vertical: Dimensions.px10.h),
+                padding: EdgeInsets.symmetric(horizontal: Dimensions.px12.w,vertical: Dimensions.px10.h),
                 //alignment: Alignment.topRight,
 
-                child: Obx(() => Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                child:
+                Obx(() => Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(horizontal: Dimensions.px12.w, vertical: Dimensions.px6.h),
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.grey),
                     borderRadius: BorderRadius.circular(8),
                     color: Colors.white,
                   ),
-                  child: DropdownButtonHideUnderline( // Removes default underline
+                  child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
-                      value: controller.selectedFilter.value,
-                      alignment: AlignmentDirectional.center,
-                      isExpanded: true,
-                      items: ['7days', '4weeks', '6months', '12months'].map((String value) {
+                      isExpanded: true, // makes it take full width
+                      value: controller.selectedFilterKey.value,
+                      items: controller.filterMap.keys.map((String key) {
                         return DropdownMenuItem<String>(
-                          value: value,
-                          child: Text(value),
+                          value: key,
+                          child: Text(key),
                         );
                       }).toList(),
                       onChanged: (value) {
-                        if (value != null) controller.updateFilter(value);
+                        if (value != null) {
+                          controller.updateFilter(value);
+                        }
                       },
-                      icon: const Icon(Icons.arrow_drop_down),
-                      dropdownColor: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                )),
+                ))
+
+                // Obx(() => Container(
+                //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                //   decoration: BoxDecoration(
+                //     border: Border.all(color: Colors.grey),
+                //     borderRadius: BorderRadius.circular(8),
+                //     color: Colors.white,
+                //   ),
+                //   child: DropdownButtonHideUnderline( // Removes default underline
+                //     child:
+                //     DropdownButton<String>(
+                //       value: controller.selectedFilter.value,
+                //       items: controller.filterMap.keys.map((String key) {
+                //         return DropdownMenuItem<String>(
+                //           value: key,
+                //           child: Text(key),
+                //         );
+                //       }).toList(),
+                //       onChanged: (value) {
+                //         if (value != null) {
+                //           controller.updateFilter(value);
+                //         }
+                //       },
+                //     )
+                //
+                //     // DropdownButton<String>(
+                //     //   value: controller.selectedFilter.value,
+                //     //   alignment: AlignmentDirectional.center,
+                //     //   isExpanded: true,
+                //     //   items: ['7days', '4weeks', '6months', '12months'].map((String value) {
+                //     //     return DropdownMenuItem<String>(
+                //     //       value: value,
+                //     //       child: Text(value),
+                //     //     );
+                //     //   }).toList(),
+                //     //   onChanged: (value) {
+                //     //     if (value != null) controller.updateFilter(value);
+                //     //   },
+                //     //   icon: const Icon(Icons.arrow_drop_down),
+                //     //   dropdownColor: Colors.white,
+                //     //   borderRadius: BorderRadius.circular(8),
+                //     // ),
+                //   ),
+                // )),
               ),
 
               SizedBox(height: Dimensions.px10.h),

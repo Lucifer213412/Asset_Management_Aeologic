@@ -707,12 +707,36 @@ class BranchPage extends GetView<BranchController> {
       }),
 
       // 🔴 Hide Floating Action Button for SuperAdmin
-      floatingActionButton: Obx(() => controller.isLoading.value || isSuperAdmin
+      floatingActionButton: Obx(() =>
+      controller.isLoading.value || isSuperAdmin
           ? const SizedBox.shrink()
           : FloatingActionButton(
-        onPressed: () => showCreateBranchDialog(),
-        child: const Icon(Icons.add),
-      )),
+        onPressed: () {
+          controller.isAddButtonLoading.value = true;
+
+          showCreateBranchDialog().whenComplete(() {
+            controller.isAddButtonLoading.value = false;
+          });
+        },
+        child: Obx(() => controller.isAddButtonLoading.value
+            ? const SizedBox(
+          height: 22,
+          width: 22,
+          child: CircularProgressIndicator(
+            color: Colors.white,
+            strokeWidth: 2,
+          ),
+        )
+            : const Icon(Icons.add)),
+      ),
+      ),
+
+      // floatingActionButton: Obx(() => controller.isLoading.value || isSuperAdmin
+      //     ? const SizedBox.shrink()
+      //     : FloatingActionButton(
+      //   onPressed: () => showCreateBranchDialog(),
+      //   child: const Icon(Icons.add),
+      // )),
     );
   }
 }

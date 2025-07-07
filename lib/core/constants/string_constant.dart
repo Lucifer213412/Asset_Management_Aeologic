@@ -161,4 +161,6 @@ class AppString {
   static const String defaultErrorMessage = 'Oops Something Went Wrong';
   static const String connectionTimeout = 'Connection Timeout';
   static const String cancelRequest = 'Cancel Request';
+
+  static const String logout = 'Logout';
 }

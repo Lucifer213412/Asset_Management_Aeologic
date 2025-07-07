@@ -126,7 +126,7 @@ class _AddAssetPageState extends State<AddAssetPage> {
                   onChanged: (val) => controller.selectedStatus.value = val,
                   validatorMessage: AppString.pleaseSelectStatus,
                 ),
-
+                SizedBox(height: Dimensions.px12.h),
                 TextFormField(
                   enabled: false,
                   initialValue: controller.selectedOrganization.value?.organizationName ?? "Organization",

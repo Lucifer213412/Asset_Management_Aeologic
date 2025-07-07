@@ -518,15 +518,18 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
 
     final request = UpdateDepartmentRequest(departmentName: name);
 
+
+
     if (widget.isEdit) {
       await deptController.updateDepartment(widget.department!.id ?? '', request);
+      // Get.back();
     } else {
       await deptController.addDepartment(
         nameCtrl.text.trim(),
         (selectedBranch.value ?? '0'),
       );
     }
-    Get.back();
+    // Get.back();
     nameCtrl.clear();
   }
 }

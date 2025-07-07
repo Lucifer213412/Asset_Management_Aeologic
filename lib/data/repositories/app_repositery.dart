@@ -1,5 +1,6 @@
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/remote/network/api_impl.dart';
+import 'package:assest_managment/domain/model/asset/create_asset/create_asset_request_model.dart';
 import 'package:assest_managment/domain/model/asset/standard_asset_request/standard_asset_request_model.dart';
 import 'package:assest_managment/domain/model/asset/create_asset/create_asset_response_model.dart';
 import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
@@ -146,7 +147,7 @@ class AppRepository {
   // Future<DataState<AssetResponse>> getAssetList() => _apiImpl.getAssetList();
   Future<DataState<AssetResponse>> getAssetList({String search = '',int page = 1, int limit = 10}) =>
       _apiImpl.getAssetList(search: search,page: page, limit: limit);
-  Future<DataState<CreateAssetResponse>> createAsset(StandardAssetRequest data) =>
+  Future<DataState<CreateAssetResponse>> createAsset(CreateAssetRequest data) =>
       _apiImpl.createAsset(data);
   Future<DataState<StandardDeleteResponse>> deleteAssetById(String id, DeleteAssetRequest data) =>
       _apiImpl.deleteAssetById(id, data);

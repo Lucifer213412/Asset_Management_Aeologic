@@ -550,9 +550,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
                 _buildDropdown<String>(
                   label: AppString.selectUserType,
                   value: controller.selectedUserType.value,
-                  items: (SharedPreference.getUserRole() == "SUPER ADMIN")
-                      ? controller.superAdminAssignedRole
-                      : controller.userAdminAssignedRole,
+                  items: controller.superAdminAssignedRole,
                   onChanged: (val) => controller.selectedUserType.value = val,
                   validatorMessage: AppString.pleaseSelectUserType,
                 ),
