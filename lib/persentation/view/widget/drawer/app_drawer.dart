@@ -110,6 +110,8 @@ class _AppDrawerState extends State<AppDrawer> {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<NavigationController>();
+    final Color headerColor = Theme.of(context).primaryColor;
+    final Color lightBackground = headerColor.withOpacity(0.05);
 
     return Drawer(
       child: Column(
@@ -119,7 +121,7 @@ class _AppDrawerState extends State<AppDrawer> {
             accountEmail: Text(userEmail ?? ''),
             decoration:  BoxDecoration(
               //color: AppColors.shade500BlueColor,
-              color: Theme.of(context).primaryColor,
+              color: headerColor,
             ),
             currentAccountPicture: CircleAvatar(
               backgroundImage: (userProfile != null && userProfile!.isNotEmpty)

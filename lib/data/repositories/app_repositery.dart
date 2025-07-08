@@ -44,7 +44,15 @@ class AppRepository {
   // User
   Future<DataState<CreateUserResponse>> createUser(StandardUserRequest data) =>
       _apiImpl.createUser(data);
-  Future<DataState<UserListResponse>> getUserList({String search = '', int page = 1, int limit = 10}) => _apiImpl.getUserList(search: search, page: page, limit: limit);
+  Future<DataState<UserListResponse>> getUserList({String search = '', int page = 1, int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    String? selectedDate,
+  }) => _apiImpl.getUserList(search: search, page: page, limit: limit,
+    createdFrom: createdFrom,
+    createdTo: createdTo,
+    selectedDate: selectedDate,
+  );
   Future<DataState<UserListResponse>> getAllUsers() => _apiImpl.getAllUsers();
   Future<DataState<UserListModel>> getUserById(String id) =>
       _apiImpl.getUserById(id);
@@ -92,8 +100,18 @@ class AppRepository {
       _apiImpl.updateBranchById(id, data);
 
   // Department
-  Future<DataState<DepartmentResponse>> getDepartmentList({String search = '',int page = 1, int limit = 10}) =>
-      _apiImpl.getDepartmentList(search: search, page: page, limit: limit);
+  Future<DataState<DepartmentResponse>> getDepartmentList({String search = '',int page = 1, int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    //String? selectedDate,
+  }) =>
+      _apiImpl.getDepartmentList(search: search, page: page, limit: limit,
+        createdFrom: createdFrom,
+        createdTo: createdTo,
+        //selectedDate: selectedDate,
+        // updatedFrom: updatedFrom,
+        // updatedTo: updatedTo,
+      );
   // Future<DataState<DepartmentResponse>> getDepartmentList() =>
   //     _apiImpl.getDepartmentList();
   Future<DataState<DepartmentResponseByBranchID>> getDepartmentListByBranchID(String branchId) =>
@@ -145,8 +163,20 @@ class AppRepository {
 
   // Asset
   // Future<DataState<AssetResponse>> getAssetList() => _apiImpl.getAssetList();
-  Future<DataState<AssetResponse>> getAssetList({String search = '',int page = 1, int limit = 10}) =>
-      _apiImpl.getAssetList(search: search,page: page, limit: limit);
+  Future<DataState<AssetResponse>> getAssetList({String search = '',int page = 1, int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    //String? selectedDate,
+    // String? updatedFrom,
+    // String? updatedTo,
+  }) =>
+      _apiImpl.getAssetList(search: search,page: page, limit: limit,
+        createdFrom: createdFrom,
+        createdTo: createdTo,
+        //selectedDate: selectedDate,
+        // updatedFrom: updatedFrom,
+        // updatedTo: updatedTo,
+      );
   Future<DataState<CreateAssetResponse>> createAsset(CreateAssetRequest data) =>
       _apiImpl.createAsset(data);
   Future<DataState<StandardDeleteResponse>> deleteAssetById(String id, DeleteAssetRequest data) =>

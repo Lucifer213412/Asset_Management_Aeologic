@@ -122,9 +122,17 @@ class UserService {
   //   }
   //   return CreateUserResponse();
   // }
-  Future<UserListResponse?> getUserList({String search = '', int page = 1, int limit = 10}) async {
+  Future<UserListResponse?> getUserList({String search = '', int page = 1, int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    String? selectedDate,
+  }) async {
     try {
-      final DataState<UserListResponse> result = await appRepository.getUserList(search: search, page: page, limit: limit);
+      final DataState<UserListResponse> result = await appRepository.getUserList(search: search, page: page, limit: limit,
+        createdFrom: createdFrom,
+        createdTo: createdTo,
+        selectedDate: selectedDate,
+      );
 
       if (result is DataSuccess && result.data != null) {
         final users = result.data?.data?.users ?? [];

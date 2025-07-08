@@ -65,9 +65,17 @@ class AssetService {
   //   if (index != -1) _dummyAssets[index] = updatedAsset;
   // }
 
-  Future<AssetResponse> getAssetList({String search = '',int page = 1, int limit = 10}) async {
+  Future<AssetResponse> getAssetList({String search = '',int page = 1, int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    //String? selectedDate,
+  }) async {
     try {
-      final DataState<AssetResponse> result = await appRepository.getAssetList(search: search,page: page, limit: limit);
+      final DataState<AssetResponse> result = await appRepository.getAssetList(search: search,page: page, limit: limit,
+        createdFrom: createdFrom,
+        createdTo: createdTo,
+        //selectedDate: selectedDate,
+      );
 
       if (result is DataSuccess && result.data != null) {
         AppLogger.log("getAssetList successful.");

@@ -122,7 +122,7 @@
 //               Center(child: Helper.platformProgressWidget())
 //             else if (branchController.selectedOrgId.value == null)
 //               const Text(AppString.pleaseSelectOrganization, style: TextStyle(color: Colors.red))
-//             else if (branchController.filteredBranches.isEmpty)
+//             else if (branchController.branchNameFilter.isEmpty)
 //                 const Text(AppString.noBranches, style: TextStyle(color: Colors.red)),
 //               // else
 //               //   DropdownButtonFormField<int>(

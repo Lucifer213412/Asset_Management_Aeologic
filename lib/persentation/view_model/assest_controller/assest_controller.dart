@@ -618,6 +618,13 @@ class AssetController extends BaseController {
   int totalPages = 1;
   bool hasShownEndMessage = false;
 
+  final RxString createdFrom = ''.obs;
+  final RxString createdTo = ''.obs;
+  final RxString selectedDate = ''.obs;
+  // final RxString updatedFrom = ''.obs;
+  // final RxString updatedTo = ''.obs;
+
+
   @override
   void onInit() async {
     scrollController.addListener(() {
@@ -634,6 +641,7 @@ class AssetController extends BaseController {
     if (isPagination) {
       if (isPaginationLoading.value || currentPage > totalPages) return;
       isPaginationLoading.value = true;
+      update();
     } else {
       isLoading.value = true;
       currentPage = 1;
@@ -641,11 +649,19 @@ class AssetController extends BaseController {
     }
 
     try {
-      final asset.AssetResponse response = await assetService.getAssetList(
+      final response = await assetService.getAssetList(
         search: search,
         page: currentPage,
         limit: 10,
+        createdFrom: createdFrom.value.isNotEmpty ? createdFrom.value : null,
+        createdTo: createdTo.value.isNotEmpty ? createdTo.value : null,
+        //selectedDate: selectedDate.value.isNotEmpty ? selectedDate.value : null,
       );
+      // final asset.AssetResponse response = await assetService.getAssetList(
+      //   search: search,
+      //   page: currentPage,
+      //   limit: 10,
+      // );
 
       totalPages = response.data?.pagination?.totalPages ?? 1;
       AppLogger.log("Page: $currentPage / Total Pages: $totalPages");

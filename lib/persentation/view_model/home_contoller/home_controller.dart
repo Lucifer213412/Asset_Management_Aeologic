@@ -11,6 +11,10 @@ class HomeController extends BaseController {
   final DashboardService dashboardService = DashboardService();
   var chartData = <ChartData>[].obs;
   var dashboardData =Rxn<DashboardData>();
+
+  var isGridLoaded = false.obs;
+  var isChartLoaded = false.obs;
+
   final filterMap = {
     '7 Days': '7days',
     '4 Weeks': '4weeks',
@@ -21,7 +25,7 @@ class HomeController extends BaseController {
   var selectedFilterKey = '7 Days'.obs; // shown in dropdown
   var selectedFilter = '7days'.obs;     // sent to API
 
-
+  //var isLoading = true.obs;
 
   @override
   void onInit() {
@@ -30,7 +34,9 @@ class HomeController extends BaseController {
   }
 
   Future<void> getDashboard() async {
-    showLoader();
+    //showLoader();
+    isGridLoaded.value = false;
+    isChartLoaded.value = false;
     try {
       // Fetch user list from the service
       //final DashboardResponse dashboardResponse = await dashboardService.getDashboard(period: selectedFilter.value,);
@@ -41,6 +47,9 @@ class HomeController extends BaseController {
       await dashboardService.getDashboard(period: period);
       // Update observable list
       dashboardData.value = dashboardResponse.data;
+      isGridLoaded.value = true; // ✅ Grid ready
+      await Future.delayed(const Duration(milliseconds: 300));
+
         var response = [
           ChartData(category: 'Organization', quantity: dashboardResponse.data?.counts?.organizations ?? 0 ),
           ChartData(category: 'Branch', quantity: dashboardResponse.data?.counts?.branches ?? 0),
@@ -51,6 +60,7 @@ class HomeController extends BaseController {
         ];
 
         chartData.assignAll(response);
+      isChartLoaded.value = true;
 
       AppLogger.log("Fetched ${dashboardData} users successfully.");
     } catch (e) {

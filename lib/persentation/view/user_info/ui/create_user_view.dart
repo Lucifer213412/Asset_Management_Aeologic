@@ -468,6 +468,8 @@ class _CreateUserPageState extends State<CreateUserPage> {
   late UserController controller;
   final _formKey = GlobalKey<FormState>();
 
+  get isSuperAdmin => SharedPreference.getUserRole();
+
   @override
   void initState() {
     super.initState();
@@ -579,24 +581,64 @@ class _CreateUserPageState extends State<CreateUserPage> {
                 //   onChanged: controller.onOrganizationSelected,
                 //   validatorMessage: AppString.pleaseSelectOrganization,
                 // ),
-                SizedBox(height: Dimensions.px16.h),
-                _buildDropdown<BranchByOrg>(
-                  label: AppString.selectBranch,
-                  value: controller.selectedBranch.value,
-                  items: controller.branchList,
-                  display: (branch) => branch.branchName ?? 'No Data',
-                  onChanged: controller.onBranchSelected,
-                  validatorMessage: AppString.pleaseSelectBranch,
-                ),
-                SizedBox(height: Dimensions.px16.h),
-                _buildDropdown<DepartmentsByBranch>(
-                  label: AppString.selectDepartment,
-                  value: controller.selectedDepartment.value,
-                  items: controller.departmentList,
-                  display: (dept) => dept.departmentName ?? "No Data",
-                  onChanged: (val) => controller.selectedDepartment.value = val,
-                  validatorMessage: AppString.pleaseSelectDepartment,
-                ),
+                // SizedBox(height: Dimensions.px16.h),
+                // _buildDropdown<BranchByOrg>(
+                //   label: AppString.selectBranch,
+                //   value: controller.selectedBranch.value,
+                //   items: controller.branchList,
+                //   display: (branch) => branch.branchName ?? 'No Data',
+                //   onChanged: controller.onBranchSelected,
+                //   validatorMessage: AppString.pleaseSelectBranch,
+                // ),
+                // SizedBox(height: Dimensions.px16.h),
+                // _buildDropdown<DepartmentsByBranch>(
+                //   label: AppString.selectDepartment,
+                //   value: controller.selectedDepartment.value,
+                //   items: controller.departmentList,
+                //   display: (dept) => dept.departmentName ?? "No Data",
+                //   onChanged: (val) => controller.selectedDepartment.value = val,
+                //   validatorMessage: AppString.pleaseSelectDepartment,
+                // ),
+                if (SharedPreference.getUserRole() == "SUPER ADMIN") ...[
+                  SizedBox(height: Dimensions.px16.h),
+                  TextFormField(
+                    enabled: false,
+                    initialValue: "N/A",
+                    decoration: const InputDecoration(
+                      labelText: AppString.selectBranch,
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  SizedBox(height: Dimensions.px16.h),
+                  TextFormField(
+                    enabled: false,
+                    initialValue: "N/A",
+                    decoration: const InputDecoration(
+                      labelText: AppString.selectDepartment,
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ] else ...[
+                  SizedBox(height: Dimensions.px16.h),
+                  _buildDropdown<BranchByOrg>(
+                    label: AppString.selectBranch,
+                    value: controller.selectedBranch.value,
+                    items: controller.branchList,
+                    display: (branch) => branch.branchName ?? 'No Data',
+                    onChanged: controller.onBranchSelected,
+                    validatorMessage: AppString.pleaseSelectBranch,
+                  ),
+                  SizedBox(height: Dimensions.px16.h),
+                  _buildDropdown<DepartmentsByBranch>(
+                    label: AppString.selectDepartment,
+                    value: controller.selectedDepartment.value,
+                    items: controller.departmentList,
+                    display: (dept) => dept.departmentName ?? "No Data",
+                    onChanged: (val) => controller.selectedDepartment.value = val,
+                    validatorMessage: AppString.pleaseSelectDepartment,
+                  ),
+                ],
+
                 SizedBox(height: Dimensions.px40.h),
                 SizedBox(
                   width: double.infinity,
@@ -611,8 +653,10 @@ class _CreateUserPageState extends State<CreateUserPage> {
                           userRole: controller.selectedUserType.value ?? "",
                           status: controller.selectedStatus.value ?? "",
                           companyId: controller.selectedOrganization.value?.id ?? "",
-                          branchId: controller.selectedBranch.value?.id ?? "",
-                          departmentId: controller.selectedDepartment.value?.id ?? "",
+                          branchId: isSuperAdmin == 'SUPERADMIN' ? "N/A" : controller.selectedBranch.value?.id ?? "",
+                          departmentId: isSuperAdmin == 'SUPERADMIN' ? "N/A" : controller.selectedDepartment.value?.id ?? "",
+                          // branchId: controller.selectedBranch.value?.id ?? "",
+                          // departmentId: controller.selectedDepartment.value?.id ?? "",
                         );
 
                         if (widget.isEdit == true && widget.user?.id != null) {

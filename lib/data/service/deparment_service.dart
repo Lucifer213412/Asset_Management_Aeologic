@@ -60,9 +60,21 @@ class DepartmentService {
   // }
 
 
-  Future<DepartmentResponse> getDepartmentList({String search = '',int page = 1, int limit = 10}) async {
+  Future<DepartmentResponse> getDepartmentList({String search = '',int page = 1, int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    //String? selectedDate,
+    // String? updatedFrom,
+    // String? updatedTo,
+  }) async {
     try {
-      final DataState<DepartmentResponse> result = await appRepository.getDepartmentList(search: search, page: page, limit: limit);
+      final DataState<DepartmentResponse> result = await appRepository.getDepartmentList(search: search, page: page, limit: limit,
+        createdFrom: createdFrom,
+        createdTo: createdTo,
+        //selectedDate: selectedDate,
+        // updatedFrom: updatedFrom,
+        // updatedTo: updatedTo,
+      );
 
       if (result is DataSuccess && result.data != null) {
         AppLogger.log("getDepartmentList successful.");

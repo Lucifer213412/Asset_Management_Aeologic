@@ -327,6 +327,7 @@ import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
 import 'package:assest_managment/core/utils/helper.dart';
+import 'package:assest_managment/persentation/view/user_info/widget/user_filter_bottom_sheet.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
 import 'package:assest_managment/persentation/view_model/user_info_controller/user_info_controller.dart';
 import 'package:flutter/material.dart';
@@ -342,7 +343,27 @@ class UserInfoView extends GetView<UserController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(centerTitle: true, title: const Text(AppString.userInfo)),
+      //appBar: AppBar(centerTitle: true, title: const Text(AppString.userInfo)),
+      appBar: AppBar(
+        centerTitle: true,
+        title: const Text(AppString.userInfo),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.filter_alt),
+            onPressed: () {
+              showModalBottomSheet(
+                context: context,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+                ),
+                isScrollControlled: true,
+                builder: (_) => UserFilterBottomSheet(),
+              );
+            },
+          ),
+        ],
+      ),
+
       drawer: const AppDrawer(),
       body: Obx(() {
         if (controller.isLoading.value) {

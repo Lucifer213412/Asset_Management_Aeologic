@@ -37,7 +37,11 @@ import 'package:assest_managment/domain/model/user/update_user/update_user_respo
 abstract class ApiServices {
   Future<DataState<LoginResponse>> loginUser(String userEmailId, String password);
   Future<DataState<CreateUserResponse>> createUser(StandardUserRequest data);
-  Future<DataState<UserListResponse>> getUserList({String search = '', int page = 1, int limit = 10});
+  Future<DataState<UserListResponse>> getUserList({String search = '', int page = 1, int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    String? selectedDate,
+  });
   Future<DataState<OrganizationByIdModel>> getOrganizationList({
     String search = '',
     int page = 1,
@@ -62,12 +66,20 @@ abstract class ApiServices {
   // Future<DataState<BranchResponse>> getBranchList({String search,int page = 1, int limit = 10});
   Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId); //
   //Future<DataState<DepartmentResponse>> getDepartmentList();
-  Future<DataState<DepartmentResponse>> getDepartmentList({String search = '',int page = 1, int limit = 10});
+  Future<DataState<DepartmentResponse>> getDepartmentList({String search = '',int page = 1, int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    //String? selectedDate,
+  });
   Future<DataState<DepartmentResponseByBranchID>> getDepartmentListByBranchID(String branchId); //
   Future<DataState<DashboardResponse>> getDashboard({String period});
   // Future<DataState<DashboardResponse>> getDashboard();
   // Future<DataState<AssetResponse>> getAssetList();
-  Future<DataState<AssetResponse>> getAssetList({String search = '',int page = 1, int limit = 10});
+  Future<DataState<AssetResponse>> getAssetList({String search = '',int page = 1, int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    //String? selectedDate,
+  });
 
 
 

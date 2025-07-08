@@ -257,6 +257,7 @@ import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/domain/model/department/getDepartment/department_model.dart';
 import 'package:assest_managment/persentation/view/department/ui/widget/department_filter.dart';
+import 'package:assest_managment/persentation/view/department/ui/widget/department_filter_bottom_sheet.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
 import 'package:assest_managment/persentation/view_model/department_controller/department_controller.dart';
 import 'package:flutter/material.dart';
@@ -276,6 +277,22 @@ class DepartmentView extends GetView<DepartmentController> {
       appBar: AppBar(
         centerTitle: true,
         title: const Text(AppString.departments),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.filter_alt),
+            onPressed: () {
+              showModalBottomSheet(
+                context: context,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+                ),
+                isScrollControlled: true,
+                builder: (_) => DepartmentFilterBottomSheet(),
+              );
+            },
+          ),
+        ],
+
       ),
       drawer: const AppDrawer(),
       body: Obx(() {

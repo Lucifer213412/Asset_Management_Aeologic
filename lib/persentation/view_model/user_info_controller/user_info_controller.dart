@@ -445,6 +445,12 @@ class UserController extends BaseController {
   var isLoading = false.obs;
   var isDropdownLoading = false.obs;
   var isPaginationLoading = false.obs;
+
+  final createdFrom = ''.obs;
+  final createdTo = ''.obs;
+  final selectedDate = ''.obs;
+
+
   ScrollController scrollController = ScrollController();
   int currentPage = 1;
   int totalPages = 1;
@@ -504,7 +510,11 @@ class UserController extends BaseController {
     }
 
     try {
-      final UserListResponse? users = await userService.getUserList(search: search,page: currentPage,limit: 10);
+      final UserListResponse? users = await userService.getUserList(search: search,page: currentPage,limit: 10,
+        createdFrom: createdFrom.value.isNotEmpty ? createdFrom.value : null,
+        createdTo: createdTo.value.isNotEmpty ? createdTo.value : null,
+        selectedDate: selectedDate.value.isNotEmpty ? selectedDate.value : null,
+      );
       // if (users?.data != null) {
         totalPages = users?.data?.pagination?.totalPages ?? 1;
         AppLogger.log("Page: $currentPage / Total Pages: $totalPages");

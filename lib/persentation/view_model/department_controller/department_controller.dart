@@ -27,6 +27,12 @@ class DepartmentController extends BaseController {
   //var isLoading = false.obs;
   var selectedIds = <int>{}.obs;
 
+  final RxString createdFrom = ''.obs;
+  final RxString createdTo = ''.obs;
+  //final RxString selectedDate = ''.obs;
+  // final RxString updatedFrom = ''.obs;
+  // final RxString updatedTo = ''.obs;
+
   final TextEditingController departmentSearchController = TextEditingController();
   RxString departmentNameFilter = ''.obs;
 
@@ -95,14 +101,29 @@ class DepartmentController extends BaseController {
     }
 
     try {
-      final DepartmentResponse department = await departmentService.getDepartmentList(search: search, page: currentPage, limit: 10);
-      totalPages = department.data?.pagination?.totalPages ?? 1;
-      AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
+
+      final response = await departmentService.getDepartmentList(
+        search: search,
+        page: currentPage,
+        limit: 10,
+        createdFrom: createdFrom.value.isNotEmpty ? createdFrom.value : null,
+        createdTo: createdTo.value.isNotEmpty ? createdTo.value : null,
+        //selectedDate: selectedDate.value.isNotEmpty ? selectedDate.value : null,
+      );
+
+      totalPages = response.data?.pagination?.totalPages ?? 1;
+
+      // final DepartmentResponse department = await departmentService.getDepartmentList(search: search, page: currentPage, limit: 10);
+      // totalPages = department.data?.pagination?.totalPages ?? 1;
+      // AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
+
+
+      //final filtered = applyFrontendFilters(department.data?.departments);
 
       if (isPagination) {
-        departmentList.addAll(department.data?.departments ?? []);
+        departmentList.addAll(response.data?.departments ?? []);
       } else {
-        departmentList.assignAll(department.data?.departments ?? []);
+        departmentList.assignAll(response.data?.departments ?? []);
       }
 
       currentPage++;
@@ -123,7 +144,7 @@ class DepartmentController extends BaseController {
   }
 
 
-  void applyFilters() => fetchDepartments(useFilters: true);
+  //void applyFilters() => fetchDepartment();
 
   void clearFilters() {
     startDate.value = null;

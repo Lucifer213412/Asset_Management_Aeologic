@@ -265,6 +265,14 @@ class BranchFilterBottomSheet extends StatelessWidget {
   BranchFilterBottomSheet({super.key});
   final controller = Get.find<BranchController>();
 
+  bool get isCreatedDateRangeValid {
+    final from = controller.createdFrom.value;
+    final to = controller.createdTo.value;
+
+    return (from.isEmpty && to.isEmpty) || (from.isNotEmpty && to.isNotEmpty);
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -317,6 +325,12 @@ class BranchFilterBottomSheet extends StatelessWidget {
                 icon: const Icon(Icons.filter_alt),
                 label: const Text("Apply Filters"),
                   onPressed: () {
+
+                    if (!isCreatedDateRangeValid) {
+                      showErrorSnackBar(message: "Please select both 'Created From' and 'Created To' dates.");
+                      return;
+                    }
+
                     final createdFrom = controller.createdFrom.value;
                     final createdTo = controller.createdTo.value;
 
@@ -408,31 +422,87 @@ class BranchFilterBottomSheet extends StatelessWidget {
     );
   }
 
+  // Widget _dateButton({
+  //   required String label,
+  //   required IconData icon,
+  //   required RxString dateValue,
+  //   required BuildContext context,
+  // }) {
+  //   return Obx(() => TextButton.icon(
+  //     icon: Icon(icon),
+  //     label: Text(
+  //       dateValue.value.isEmpty
+  //           ? label
+  //           : DateFormat('yyyy-MM-dd').format(DateTime.parse(dateValue.value)),
+  //     ),
+  //     onPressed: () async {
+  //       final date = await showDatePicker(
+  //         context: context,
+  //         initialDate: DateTime.now(),
+  //         firstDate: DateTime(2000),
+  //         lastDate: DateTime.now(),
+  //       );
+  //       if (date != null) {
+  //         dateValue.value = date.toIso8601String();
+  //       }
+  //     },
+  //   ));
+  // }
+
   Widget _dateButton({
     required String label,
     required IconData icon,
     required RxString dateValue,
     required BuildContext context,
   }) {
-    return Obx(() => TextButton.icon(
-      icon: Icon(icon),
-      label: Text(
-        dateValue.value.isEmpty
-            ? label
-            : DateFormat('yyyy-MM-dd').format(DateTime.parse(dateValue.value)),
-      ),
-      onPressed: () async {
-        final date = await showDatePicker(
-          context: context,
-          initialDate: DateTime.now(),
-          firstDate: DateTime(2000),
-          lastDate: DateTime.now(),
-        );
-        if (date != null) {
-          dateValue.value = date.toIso8601String();
+    return Obx(() {
+      DateTime now = DateTime.now();
+      DateTime initialDate = now;
+      DateTime firstDate = DateTime(2000);
+      DateTime lastDate = now;
+
+      if (label == 'Created From') {
+        if (controller.createdTo.value.isNotEmpty) {
+          lastDate = DateTime.parse(controller.createdTo.value);
+
+          // ⚠️ Set initialDate within allowed range
+          if (initialDate.isAfter(lastDate)) {
+            initialDate = lastDate;
+          }
         }
-      },
-    ));
+      } else if (label == 'Created To') {
+        if (controller.createdFrom.value.isNotEmpty) {
+          firstDate = DateTime.parse(controller.createdFrom.value);
+
+          // ⚠️ Set initialDate within allowed range
+          if (initialDate.isBefore(firstDate)) {
+            initialDate = firstDate;
+          }
+        }
+      }
+
+      return TextButton.icon(
+        icon: Icon(icon),
+        label: Text(
+          dateValue.value.isEmpty
+              ? label
+              : DateFormat('yyyy-MM-dd').format(DateTime.parse(dateValue.value)),
+        ),
+        onPressed: () async {
+          final pickedDate = await showDatePicker(
+            context: context,
+            initialDate: initialDate,
+            firstDate: firstDate,
+            lastDate: lastDate,
+          );
+
+          if (pickedDate != null) {
+            dateValue.value = pickedDate.toIso8601String();
+          }
+        },
+      );
+    });
   }
+
 }
 

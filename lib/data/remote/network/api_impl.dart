@@ -238,13 +238,30 @@ class ApiImpl extends ApiServices {
   // }
 
   @override
-  Future<DataState<UserListResponse>> getUserList({String search = '', int page = 1, int limit = 10}) async {
+  Future<DataState<UserListResponse>> getUserList({String search = '', int page = 1, int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    String? selectedDate,
+  }) async {
     String accessToken = SharedPreference.accessToken();
     AppLogger.log(accessToken);
 
+    final queryParams = {
+      'page': '$page',
+      'limit': '$limit',
+      'searchTerm': search,
+      if (createdFrom != null) 'from_date': createdFrom,
+      if (createdTo != null) 'to_date': createdTo,
+      if (selectedDate != null) 'selectedDate': selectedDate,
+      // if (startDate != null) 'startDate': startDate,
+      // if (endDate != null) 'endDate': endDate,
+      // if (orgId != null) 'organizationId': orgId,
+    };
+
+    final uri = Uri.parse(ApiUrlsConstant.getCreateUserUrl).replace(queryParameters: queryParams);
     try {
-      final response = await dioClient.get(
-        "${ApiUrlsConstant.getCreateUserUrl}/?page=$page&limit=$limit&searchTerm=$search",
+      final response = await dio.get(
+        uri.toString(),
         options: Options(headers: {
           'Content-Type': 'application/json',
           'Authorization': "Bearer $accessToken",
@@ -505,17 +522,43 @@ class ApiImpl extends ApiServices {
   // }
 
   @override
-  Future<DataState<DepartmentResponse>> getDepartmentList({String search = '',int page = 1, int limit = 10}) async {
+  Future<DataState<DepartmentResponse>> getDepartmentList({String search = '',int page = 1, int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    //String? selectedDate,
+  }) async {
     String accessToken = SharedPreference.accessToken();
+
+
+    final queryParams = {
+      'page': '$page',
+      'limit': '$limit',
+      'searchTerm': search,
+      if (createdFrom != null) 'from_date': createdFrom,
+      if (createdTo != null) 'to_date': createdTo,
+      //if (selectedDate != null) 'selectedDate': selectedDate,
+      // if (startDate != null) 'startDate': startDate,
+      // if (endDate != null) 'endDate': endDate,
+      // if (orgId != null) 'organizationId': orgId,
+    };
+
+    final uri = Uri.parse(ApiUrlsConstant.getAllDepartmentsUrl).replace(queryParameters: queryParams);
+
     try {
       final response = await dio.get(
-          // "${ApiUrlsConstant.getAllDepartmentsUrl}/?page=1&limit=10",
-        "${ApiUrlsConstant.getAllDepartmentsUrl}?page=$page&limit=$limit&searchTerm=$search",
-          options: Options(headers: {
+        uri.toString(),
+        options: Options(headers: {
           'Content-Type': 'application/json',
           'Authorization': "Bearer $accessToken",
         }),
       );
+      // final response = await dio.get(
+      //   "${ApiUrlsConstant.getAllDepartmentsUrl}?page=$page&limit=$limit&searchTerm=$search",
+      //     options: Options(headers: {
+      //     'Content-Type': 'application/json',
+      //     'Authorization': "Bearer $accessToken",
+      //   }),
+      // );
 
       if (response.statusCode == 200) {
         AppLogger.log("getDepartmentList response: ${response.data}");
@@ -762,18 +805,44 @@ class ApiImpl extends ApiServices {
   // }
 
   @override
-  Future<DataState<AssetResponse>> getAssetList({String search = '',int page = 1, int limit = 10}) async {
+  Future<DataState<AssetResponse>> getAssetList({String search = '',int page = 1, int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    //String? selectedDate,
+  }) async {
     String accessToken = SharedPreference.accessToken();
+
+    final queryParams = {
+      'page': '$page',
+      'limit': '$limit',
+      'searchTerm': search,
+      if (createdFrom != null) 'from_date': createdFrom,
+      if (createdTo != null) 'to_date': createdTo,
+      //if (selectedDate != null) 'selectedDate': selectedDate,
+      // if (startDate != null) 'startDate': startDate,
+      // if (endDate != null) 'endDate': endDate,
+      // if (orgId != null) 'organizationId': orgId,
+    };
+
+    final uri = Uri.parse(ApiUrlsConstant.assetListUrl).replace(queryParameters: queryParams);
+
     try {
       final response = await dio.get(
-        "${ApiUrlsConstant.assetListUrl}?page=$page&limit=$limit&searchTerm=$search",
-        options: Options(
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': "Bearer $accessToken",
-          },
-        ),
+        uri.toString(),
+        options: Options(headers: {
+          'Content-Type': 'application/json',
+          'Authorization': "Bearer $accessToken",
+        }),
       );
+      // final response = await dio.get(
+      //   "${ApiUrlsConstant.assetListUrl}?page=$page&limit=$limit&searchTerm=$search",
+      //   options: Options(
+      //     headers: {
+      //       'Content-Type': 'application/json',
+      //       'Authorization': "Bearer $accessToken",
+      //     },
+      //   ),
+      // );
 
       if (response.statusCode == 200) {
         AppLogger.log("AssetList response: ${response.data}");

@@ -104,6 +104,14 @@ import '../../../view_model/organization_controller/organization_controller.dart
 class OrganizationFilterBottomSheet extends StatelessWidget {
   OrganizationFilterBottomSheet({super.key});
 
+  bool get isCreatedDateRangeValid {
+    final from = controller.createdFrom.value;
+    final to = controller.createdTo.value;
+
+    return (from.isEmpty && to.isEmpty) || (from.isNotEmpty && to.isNotEmpty);
+  }
+
+
   final controller = Get.find<OrganizationController>();
 
   @override
@@ -178,6 +186,12 @@ class OrganizationFilterBottomSheet extends StatelessWidget {
                 icon: const Icon(Icons.filter_alt),
                 label: const Text("Apply Filters"),
                 onPressed: () {
+
+                  if (!isCreatedDateRangeValid) {
+                    showErrorSnackBar(message: "Please select both 'Created From' and 'Created To' dates.");
+                    return;
+                  }
+
                   final createdFrom = controller.createdFrom.value;
                   final createdTo = controller.createdTo.value;
 
@@ -284,6 +298,7 @@ class OrganizationFilterBottomSheet extends StatelessWidget {
 //     ));
 //   }
 // }
+//
 
   Widget _dateButton({
     required String label,
@@ -291,42 +306,98 @@ class OrganizationFilterBottomSheet extends StatelessWidget {
     required RxString dateValue,
     required BuildContext context,
   }) {
-    return Obx(() =>
-        TextButton.icon(
-          icon: Icon(icon),
-          label: Text(
-            dateValue.value.isEmpty
-                ? label
-                : DateFormat('yyyy-MM-dd').format(
-                DateTime.parse(dateValue.value)),
-          ),
-          onPressed: () async {
-            DateTime initialDate = DateTime.now();
-            DateTime firstDate = DateTime(2000);
-            DateTime lastDate = DateTime.now();
+    return Obx(() {
+      DateTime now = DateTime.now();
+      DateTime initialDate = now;
+      DateTime firstDate = DateTime(2000);
+      DateTime lastDate = now;
 
-            // Handle constraints for Created From and Created To
-            if (label == 'Created From' &&
-                controller.createdTo.value.isNotEmpty) {
-              lastDate = DateTime.parse(controller.createdTo
-                  .value); // Prevent selecting after createdTo
-            } else if (label == 'Created To' &&
-                controller.createdFrom.value.isNotEmpty) {
-              firstDate = DateTime.parse(controller.createdFrom
-                  .value); // Prevent selecting before createdFrom
-            }
+      if (label == 'Created From') {
+        if (controller.createdTo.value.isNotEmpty) {
+          lastDate = DateTime.parse(controller.createdTo.value);
 
-            final pickedDate = await showDatePicker(
-              context: context,
-              initialDate: initialDate,
-              firstDate: firstDate,
-              lastDate: lastDate,
-            );
+          // ⚠️ Set initialDate within allowed range
+          if (initialDate.isAfter(lastDate)) {
+            initialDate = lastDate;
+          }
+        }
+      } else if (label == 'Created To') {
+        if (controller.createdFrom.value.isNotEmpty) {
+          firstDate = DateTime.parse(controller.createdFrom.value);
 
-            if (pickedDate != null) {
-              dateValue.value = pickedDate.toIso8601String();
-            }
-          },
-        ));
+          // ⚠️ Set initialDate within allowed range
+          if (initialDate.isBefore(firstDate)) {
+            initialDate = firstDate;
+          }
+        }
+      }
+
+      return TextButton.icon(
+        icon: Icon(icon),
+        label: Text(
+          dateValue.value.isEmpty
+              ? label
+              : DateFormat('yyyy-MM-dd').format(DateTime.parse(dateValue.value)),
+        ),
+        onPressed: () async {
+          final pickedDate = await showDatePicker(
+            context: context,
+            initialDate: initialDate,
+            firstDate: firstDate,
+            lastDate: lastDate,
+          );
+
+          if (pickedDate != null) {
+            dateValue.value = pickedDate.toIso8601String();
+          }
+        },
+      );
+    });
   }
+
+
+//   Widget _dateButton({
+//     required String label,
+//     required IconData icon,
+//     required RxString dateValue,
+//     required BuildContext context,
+//   }) {
+//     return Obx(() =>
+//         TextButton.icon(
+//           icon: Icon(icon),
+//           label: Text(
+//             dateValue.value.isEmpty
+//                 ? label
+//                 : DateFormat('yyyy-MM-dd').format(
+//                 DateTime.parse(dateValue.value)),
+//           ),
+//           onPressed: () async {
+//             DateTime initialDate = DateTime.now();
+//             DateTime firstDate = DateTime(2000);
+//             DateTime lastDate = DateTime.now();
+//
+//             // Handle constraints for Created From and Created To
+//             if (label == 'Created From' &&
+//                 controller.createdTo.value.isNotEmpty) {
+//               lastDate = DateTime.parse(controller.createdTo
+//                   .value); // Prevent selecting after createdTo
+//             } else if (label == 'Created To' &&
+//                 controller.createdFrom.value.isNotEmpty) {
+//               firstDate = DateTime.parse(controller.createdFrom
+//                   .value); // Prevent selecting before createdFrom
+//             }
+//
+//             final pickedDate = await showDatePicker(
+//               context: context,
+//               initialDate: initialDate,
+//               firstDate: firstDate,
+//               lastDate: lastDate,
+//             );
+//
+//             if (pickedDate != null) {
+//               dateValue.value = pickedDate.toIso8601String();
+//             }
+//           },
+//         ));
+//   }
 }
