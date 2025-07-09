@@ -364,4 +364,25 @@ class UserService {
     return null;
   }
 
+
+  Future<UserListModel?> getUserById(String id) async {
+    try {
+      final result = await appRepository.getUserById(id);
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("getUserById successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        AppLogger.logError("getUserById failed: ${result.error}");
+        showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage);
+      }
+    } catch (e) {
+      AppLogger.logError("Unexpected error in getUserById: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    }
+
+    return null;
+  }
+
+
 }

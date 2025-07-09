@@ -450,6 +450,9 @@ class UserController extends BaseController {
   final createdTo = ''.obs;
   final selectedDate = ''.obs;
 
+  Rxn<UserListModel> selectedUser = Rxn<UserListModel>();
+
+
 
   ScrollController scrollController = ScrollController();
   int currentPage = 1;
@@ -988,5 +991,27 @@ class UserController extends BaseController {
       hideLoader();
     }
   }
+
+  Future<void> fetchUserById(String id) async {
+    showLoader();
+    try {
+      final user = await userService.getUserById(id);
+
+      if (user != null) {
+        // Use the fetched user object as needed
+        // Example: update Rx variable or controller state
+        selectedUser.value = user;
+      } else {
+        showErrorSnackBar(message: AppString.defaultErrorMessage);
+      }
+    } catch (e) {
+      AppLogger.logError("Error fetching user by ID: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    } finally {
+      hideLoader();
+    }
+  }
+
+
 
 }

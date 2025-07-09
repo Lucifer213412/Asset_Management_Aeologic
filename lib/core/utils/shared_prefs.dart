@@ -254,4 +254,88 @@ class SharedPreference {
 
 
 
+
+  //Profile Page
+  void setUserISDCode(String? code) {
+    setString("user_isd_code", code ?? '');
+  }
+
+  static String? getUserISDCode() {
+    return _prefsInstance!.getString("user_isd_code");
+  }
+
+  void setUserStatus(String? status) {
+    setString("user_status", status ?? '');
+  }
+
+  static String? getUserStatus() {
+    return _prefsInstance!.getString("user_status");
+  }
+
+  void setUserEmailVerified(bool value) {
+    setBool("user_email_verified", value);
+  }
+
+  static bool? getUserEmailVerified() {
+    return _prefsInstance?.getBool("user_email_verified");
+  }
+
+  void setUserDeleted(bool value) {
+    setBool("user_deleted", value);
+  }
+
+  static bool? getUserDeleted() {
+    return _prefsInstance?.getBool("user_deleted");
+  }
+
+  void setUserDeletedAt(String? dateTime) {
+    setString("user_deleted_at", dateTime ?? '');
+  }
+
+  static String? getUserDeletedAt() {
+    return _prefsInstance!.getString("user_deleted_at");
+  }
+
+  void setUserCreatedAt(String? dateTime) {
+    setString("user_created_at", dateTime ?? '');
+  }
+
+  static String? getUserCreatedAt() {
+    return _prefsInstance!.getString("user_created_at");
+  }
+
+  void setUserUpdatedAt(String? dateTime) {
+    setString("user_updated_at", dateTime ?? '');
+  }
+
+  static String? getUserUpdatedAt() {
+    return _prefsInstance!.getString("user_updated_at");
+  }
+
+  void setUserBranchId(String? id) {
+    setString("user_branch_id", id ?? '');
+  }
+
+  static String? getUserBranchId() {
+    return _prefsInstance!.getString("user_branch_id");
+  }
+
+
+  void setUserDepartmentId(String? id) {
+    setString("user_department_id", id ?? '');
+  }
+
+  static String? getUserDepartmentId() {
+    return _prefsInstance!.getString("user_department_id");
+  }
+
+
+  void setUserCompanyId(String? id) {
+    setString("user_company_id", id ?? '');
+  }
+
+  static String? getUserCompanyId() {
+    return _prefsInstance!.getString("user_company_id");
+  }
+
 }

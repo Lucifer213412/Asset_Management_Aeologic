@@ -217,22 +217,12 @@ class OrganizationService {
       } else if (result is DataFailed) {
         AppLogger.logError("updateOrganization failed: ${result.error ?? 'Unknown error'}");
 
-        return UpdateOrganizationResponse(
-          status: result.errorCode,
-          success: false,
-          message: result.error ?? AppString.defaultErrorMessage,
-          data: null,
-        );
+        return UpdateOrganizationResponse();
       }
     } catch (e) {
       AppLogger.logError("Unexpected error in updateOrganizationById: $e");
 
-      return UpdateOrganizationResponse(
-        status: 500,
-        success: false,
-        message: e.toString(),
-        data: null,
-      );
+      return UpdateOrganizationResponse();
     }
     return null;
   }

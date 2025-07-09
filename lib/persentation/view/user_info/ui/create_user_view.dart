@@ -475,25 +475,51 @@ class _CreateUserPageState extends State<CreateUserPage> {
     super.initState();
     controller = Get.find<UserController>();
 
-
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (widget.user != null && widget.isEdit == true) {
         await controller.populateFieldsForEdit(widget.user!);
+      } else {
+        controller.clearFields();
+
+        final orgId = await SharedPreference.getUserOrganizationId();
+        if (orgId != null && orgId.isNotEmpty) {
+          final orgResponse = await controller.fetchOrganizationById(orgId);
+          if (orgResponse != null) {
+            final org = orgResponse.data.result;
+            controller.selectedOrganization.value = org;
+            await controller.fetchBranchByOrgId(org.id.toString());
+          }
+        }
       }
     });
-
-    // WidgetsBinding.instance.addPostFrameCallback((_) async {
-    //   if (widget.user != null && widget.isEdit == true) {
-    //     await controller.populateFieldsForEdit(widget.user!);
-    //   } else {
-    //     controller.clearFields();
-    //
-    //     if (controller.selectedOrganization.value != null) {
-    //       await controller.fetchBranchByOrgId(controller.selectedOrganization.value!.id.toString());
-    //     }
-    //   }
-    // });
   }
+
+
+  //
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   controller = Get.find<UserController>();
+  //
+  //
+  //   // WidgetsBinding.instance.addPostFrameCallback((_) async {
+  //   //   if (widget.user != null && widget.isEdit == true) {
+  //   //     await controller.populateFieldsForEdit(widget.user!);
+  //   //   }
+  //   // });
+  //
+  //   WidgetsBinding.instance.addPostFrameCallback((_) async {
+  //     if (widget.user != null && widget.isEdit == true) {
+  //       await controller.populateFieldsForEdit(widget.user!);
+  //     } else {
+  //       controller.clearFields();
+  //
+  //       if (controller.selectedOrganization.value != null) {
+  //         await controller.fetchBranchByOrgId(controller.selectedOrganization.value!.id.toString());
+  //       }
+  //     }
+  //   });
+  // }
 
   @override
   void dispose() {
