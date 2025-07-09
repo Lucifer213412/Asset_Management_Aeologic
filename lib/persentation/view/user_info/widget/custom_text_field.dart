@@ -19,7 +19,7 @@ class CustomInputField extends StatelessWidget {
     required this.validator,
     this.isObscure = false,
     this.suffixIcon,
-    this.maxLength = 20,
+    this.maxLength = 30,
   });
 
   @override

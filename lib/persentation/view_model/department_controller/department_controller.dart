@@ -164,7 +164,7 @@ class DepartmentController extends BaseController {
       final depResponse.CreateDepartmentResponse? response = await departmentService.createDepartment(createDepartmentRequest);
       if (response != null) {
         await fetchDepartment(); // Refresh list
-        showSuccessSnackBar(message: response.message ?? "Department Created Successfully ");
+        showSuccessSnackBar(message: response.message ?? '');
       } else {
         showErrorSnackBar(message: response?.message ?? "");
       }
@@ -173,7 +173,7 @@ class DepartmentController extends BaseController {
       showErrorSnackBar(message: e.toString());
     } finally {
       hideLoader();
-      showSuccessSnackBar(message: "Department Created Successfully ");
+      //showSuccessSnackBar(message: "Department Created Successfully ");
     }
     // final newDepartment = Department(
     //   id: now.millisecondsSinceEpoch,
@@ -189,6 +189,7 @@ class DepartmentController extends BaseController {
 
   Future<void> updateDepartment(String id, UpdateDepartmentRequest data) async {
     showLoader();
+    Get.back();
     try {
       final UpdateDepartmentRequest request = UpdateDepartmentRequest(
         departmentName: data.departmentName,
@@ -199,7 +200,7 @@ class DepartmentController extends BaseController {
 
       if (updateDepartmentResponse != null) {
         await fetchDepartment(); // Create this similar to getAllOrganizations
-         Get.back();
+        // Get.back();
         showSuccessSnackBar(message:  "Department updated successfully");
         //Get.back();
       } else {

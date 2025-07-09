@@ -2,6 +2,7 @@ import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
 import 'package:assest_managment/core/utils/helper.dart';
+import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
 import 'package:assest_managment/domain/model/asset/standard_asset_request/standard_asset_request_model.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
@@ -28,33 +29,80 @@ class AddAssetPage extends StatefulWidget {
 
 class _AddAssetPageState extends State<AddAssetPage> {
   late AssetController controller;
+
   @override
   void initState() {
     super.initState();
     controller = Get.find<AssetController>();
-
-    // Always clear form first
     controller.clearFormFields();
 
     if (widget.asset != null && widget.isEdit) {
       final orgId = widget.asset?.company?.id ?? '';
       if (orgId.isNotEmpty) {
         Future.microtask(() async {
-          await controller.fetchBranchByOrgId(orgId); // Wait for branches
+          // ✅ Ensure organization is fetched by ID and assigned
+          final orgResponse = await controller.fetchOrganizationById(orgId);
+          if (orgResponse != null) {
+            final org = orgResponse.data.result;
+            controller.selectedOrganization.value = org;
+          }
+
+          await controller.fetchBranchByOrgId(orgId);
 
           final branchId = widget.asset?.branch?.id ?? '';
           if (branchId.isNotEmpty) {
-            await controller.fetchDepartmentByBranchId(branchId); // Wait for departments
+            await controller.fetchDepartmentByBranchId(branchId);
           }
 
-          // Now safely populate fields
           controller.populateFieldsForEdit(widget.asset!);
         });
       } else {
-        controller.populateFieldsForEdit(widget.asset!); // fallback
+        controller.populateFieldsForEdit(widget.asset!);
       }
+    } else {
+      // Non-edit mode
+      Future.microtask(() async {
+        final orgId = await SharedPreference.getUserOrganizationId();
+        if (orgId != null && orgId.isNotEmpty) {
+          final orgResponse = await controller.fetchOrganizationById(orgId);
+          if (orgResponse != null) {
+            final org = orgResponse.data.result;
+            controller.selectedOrganization.value = org;
+            await controller.fetchBranchByOrgId(org.id);
+          }
+        }
+      });
     }
   }
+
+
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   controller = Get.find<AssetController>();
+  //
+  //   // Always clear form first
+  //   controller.clearFormFields();
+  //
+  //   if (widget.asset != null && widget.isEdit) {
+  //     final orgId = widget.asset?.company?.id ?? '';
+  //     if (orgId.isNotEmpty) {
+  //       Future.microtask(() async {
+  //         await controller.fetchBranchByOrgId(orgId); // Wait for branches
+  //
+  //         final branchId = widget.asset?.branch?.id ?? '';
+  //         if (branchId.isNotEmpty) {
+  //           await controller.fetchDepartmentByBranchId(branchId); // Wait for departments
+  //         }
+  //
+  //         // Now safely populate fields
+  //         controller.populateFieldsForEdit(widget.asset!);
+  //       });
+  //     } else {
+  //       controller.populateFieldsForEdit(widget.asset!); // fallback
+  //     }
+  //   }
+  // }
 
   // void initState() {
   //   super.initState();

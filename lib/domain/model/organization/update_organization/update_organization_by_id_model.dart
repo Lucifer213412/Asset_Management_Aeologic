@@ -1,20 +1,17 @@
 class UpdateOrganizationResponse {
-  final int? status;
-  final bool? success;
+  final int? statusCode;
   final String? message;
   final OrganizationData? data;
 
   UpdateOrganizationResponse({
-    this.status,
-    this.success,
+    this.statusCode,
     this.message,
     this.data,
   });
 
   factory UpdateOrganizationResponse.fromJson(Map<String, dynamic> json) {
     return UpdateOrganizationResponse(
-      status: json['status'],
-      success: json['success'],
+      statusCode: json['statusCode'],
       message: json['message'],
       data: json['data'] != null ? OrganizationData.fromJson(json['data']) : null,
     );
@@ -64,7 +61,8 @@ class OrganizationResult {
 class Branch {
   final String id;
   final String branchName;
-  final String branchLocation;
+  final String state;
+  final String city;
   final List<Department>? departments;
   final List<User>? users;
   final List<Asset>? assets;
@@ -72,7 +70,8 @@ class Branch {
   Branch({
     required this.id,
     required this.branchName,
-    required this.branchLocation,
+    required this.state,
+    required this.city,
     this.departments,
     this.users,
     this.assets,
@@ -82,7 +81,8 @@ class Branch {
     return Branch(
       id: json['id'],
       branchName: json['branchName'],
-      branchLocation: json['branchLocation'],
+      state: json['state'],
+      city: json['city'],
       departments: (json['departments'] as List<dynamic>?)
           ?.map((e) => Department.fromJson(e))
           .toList(),

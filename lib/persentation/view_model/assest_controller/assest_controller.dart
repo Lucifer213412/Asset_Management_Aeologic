@@ -624,6 +624,9 @@ class AssetController extends BaseController {
   // final RxString updatedFrom = ''.obs;
   // final RxString updatedTo = ''.obs;
 
+  final TextEditingController organizationTextController = TextEditingController();
+
+
 
   @override
   void onInit() async {
@@ -702,6 +705,8 @@ class AssetController extends BaseController {
     // selectedOrganization.value = fetchOrganizationList.firstWhereOrNull((o) => o.organizationName == org);
     final org = fetchOrganizationList.firstWhereOrNull((o) => o.id == asset.company?.id);
     selectedOrganization.value = org;
+    organizationTextController.text = org?.organizationName ?? '';
+
 
     final branch = branchList.firstWhereOrNull((b) => b.id == asset.branch?.id);
     selectedBranch.value = branch;
@@ -801,6 +806,7 @@ class AssetController extends BaseController {
     serialNumberController.clear();
     descriptionController.clear();
     selectedStatus.value = null;
+    organizationTextController.clear();
     //selectedOrganization.value = null;
     selectedBranch.value = null;
     selectedDepartment.value = null;
@@ -926,8 +932,12 @@ class AssetController extends BaseController {
         final org = orgResponse.data.result;
         AppLogger.log("Fetched organization: ${org.organizationName}");
         selectedOrganization.value = org;
-        //organizationList.value = [org];
+        organizationTextController.text = org.organizationName ?? '';
+        fetchOrganizationList.value = [org]; // ✅ Important to make edit mode work
         await fetchBranchByOrgId(org.id);
+        // selectedOrganization.value = org;
+        // //organizationList.value = [org];
+        // await fetchBranchByOrgId(org.id);
       }
     } catch (e) {
       AppLogger.logError("Initialization Error: $e");
@@ -946,6 +956,7 @@ class AssetController extends BaseController {
     serialNumberController.dispose();
     descriptionController.dispose();
     assetSearchController.dispose();
+    organizationTextController.dispose();
     super.onClose();
   }
 }
