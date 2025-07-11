@@ -531,6 +531,7 @@ class BranchPage extends GetView<BranchController> {
                 builder: (_) => BranchFilterBottomSheet(),
               );
             },
+
           ),
         ],
       ),

@@ -92,8 +92,9 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
                   Get.back();
                 },
               ),
-              TextButton(
-                child: const Text("Reset"),
+              ElevatedButton.icon(
+                icon: const Icon(Icons.delete),
+                label: const Text("Clear Filters"),
                 onPressed: () {
                   if (controller.createdFrom.value.isEmpty &&
                       controller.createdTo.value.isEmpty
