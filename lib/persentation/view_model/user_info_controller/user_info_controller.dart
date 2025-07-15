@@ -1,4 +1,5 @@
 import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/constants/validators.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/data/service/organization_service.dart';
@@ -429,7 +430,7 @@ class UserController extends BaseController {
   final passwordController = TextEditingController();
 
   // Dropdown Data
-  final superAdminAssignedRole = ["SUPERADMIN","ADMIN", "MANAGER","USER",];
+  final superAdminAssignedRole = ["ADMIN", "MANAGER","USER",];
   final userAdminAssignedRole = ["MANAGER","USER"];
   final statusList = ["ACTIVE", "IN_ACTIVE"];
 
@@ -450,7 +451,22 @@ class UserController extends BaseController {
   final createdTo = ''.obs;
   final selectedDate = ''.obs;
 
+  final RxString userNameError = ''.obs;
+  final RxString emailError = ''.obs;
+  final RxString phoneError = ''.obs;
+  final RxString userTypeError = ''.obs;
+  final RxString statusError = ''.obs;
+  final RxString branchError = ''.obs;
+  final RxString departmentError = ''.obs;
+
+
   Rxn<UserListModel> selectedUser = Rxn<UserListModel>();
+
+
+  final isNameDirty = false.obs;
+  final isEmailDirty = false.obs;
+  final isPhoneDirty = false.obs;
+
 
 
 
@@ -462,6 +478,9 @@ class UserController extends BaseController {
   @override
   void onInit() async {
     super.onInit();
+    nameController.addListener(_validateUserName);
+    emailController.addListener(_validateEmail);
+    phoneController.addListener(_validatePhone);
     scrollController.addListener(() {
       if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 50) {
         AppLogger.log("Pagination triggered");
@@ -473,8 +492,31 @@ class UserController extends BaseController {
     //getAllOrganizations();
   }
 
+  void _validateUserName() {
+    if (isNameDirty.value) {
+      userNameError.value = Validators.validateName(nameController.text, "User Name", 3) ?? '';
+    }
+  }
+
+  void _validateEmail() {
+    if (isEmailDirty.value) {
+      emailError.value = Validators.validateEmail(emailController.text) ?? '';
+    }
+  }
+
+  void _validatePhone() {
+    if (isPhoneDirty.value) {
+      phoneError.value = Validators.validatePhone(phoneController.text) ?? '';
+    }
+  }
+
+
+
   @override
   void onClose() {
+    nameController.removeListener(_validateUserName);
+    emailController.removeListener(_validateEmail);
+    phoneController.removeListener(_validatePhone);
     nameController.dispose();
     emailController.dispose();
     phoneController.dispose();
@@ -700,7 +742,33 @@ class UserController extends BaseController {
     selectedStatus.value = null;
     branchList.clear();
     departmentList.clear();
+
+    userNameError.value = '';
+    emailError.value = '';
+    phoneError.value = '';
+    userTypeError.value = '';
+    statusError.value = '';
+    branchError.value = '';
+    departmentError.value = '';
+
+    isNameDirty.value = false;
+    isEmailDirty.value = false;
+    isPhoneDirty.value = false;
   }
+
+  // void clearFields() {
+  //   nameController.clear();
+  //   emailController.clear();
+  //   phoneController.clear();
+  //   passwordController.clear();
+  //   selectedOrganization.value = null;
+  //   selectedBranch.value = null;
+  //   selectedDepartment.value = null;
+  //   selectedUserType.value = null;
+  //   selectedStatus.value = null;
+  //   branchList.clear();
+  //   departmentList.clear();
+  // }
 
   // Create User Model for Submission
   StandardUserRequest _createUser() {

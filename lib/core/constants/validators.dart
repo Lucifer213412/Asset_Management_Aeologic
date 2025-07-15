@@ -1,3 +1,42 @@
+// class Validators {
+//   static String? validateEmail(String? value) {
+//     if (value == null || value.trim().isEmpty) return 'Enter email';
+//     final emailRegex = RegExp(r'^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$');
+//     return emailRegex.hasMatch(value) ? null : 'Enter valid email';
+//   }
+//
+//   static String? validatePhone(String? value) {
+//     if (value == null || value.trim().isEmpty) return 'Enter phone number';
+//     if(value.length != 10)return "Enter 10 digit number";
+//     final phoneRegex = RegExp(r'^\+?\d{10,15}$');
+//     return phoneRegex.hasMatch(value) ? null : 'Enter valid phone number';
+//   }
+//
+//   static String? validatePassword(String? value) {
+//     if (value == null || value.trim().isEmpty) return 'Enter password';
+//     if (value.length < 6) return 'Password must be 6+ characters';
+//     return null;
+//   }
+//
+//   static String? validateName(String? value) {
+//     if (value == null || value.trim().isEmpty ) return "Enter a name";
+//     if (!RegExp(r'^[a-zA-Z0-9\s]+$').hasMatch(value)) return "Only letters/numbers allowed";
+//     if (value.length < 3 || value.length > 25) return 'Name must be 3-25 characters';
+//     return null;
+//   }
+//
+//   static String? validateInput(String? value, String inputTitle, int length ) {
+//     if (value == null || value.trim().isEmpty ) return 'Enter $inputTitle';
+//     if (value.length < 25) return '$inputTitle must be $length+ characters';
+//     return null;
+//   }
+//
+//   // static String? validateSerialNumber(String? value) {
+//   //   if (value == null || value.trim().isEmpty) return 'Serial Number';
+//   //   if (value.length < 6) return 'SerialNumber must be 6+ characters';
+//   //   return null;
+//   // }
+// }
 class Validators {
   static String? validateEmail(String? value) {
     if (value == null || value.trim().isEmpty) return 'Enter email';
@@ -7,8 +46,9 @@ class Validators {
 
   static String? validatePhone(String? value) {
     if (value == null || value.trim().isEmpty) return 'Enter phone number';
-    if(value.length != 10)return "Enter 10 digit number";
-    final phoneRegex = RegExp(r'^\+?\d{10,15}$');
+    if (value.length != 10) return 'Enter 10-digit number';
+    if (RegExp(r'^0+$').hasMatch(value)) return 'Phone number cannot be all 0s';
+    final phoneRegex = RegExp(r'^\d{10}$');
     return phoneRegex.hasMatch(value) ? null : 'Enter valid phone number';
   }
 
@@ -18,22 +58,29 @@ class Validators {
     return null;
   }
 
-  static String? validateName(String? value) {
-    if (value == null || value.trim().isEmpty ) return "Enter a name";
-    if (!RegExp(r'^[a-zA-Z0-9\s]+$').hasMatch(value)) return "Only letters/numbers allowed";
-    if (value.length < 3 || value.length > 25) return 'Name must be 3-25 characters';
+  static String? validateName(String? value, String fieldName, int minLength) {
+    if (value == null || value.trim().isEmpty) return 'Enter $fieldName';
+    if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value)) return '$fieldName must contain alphabets only';
+    if (RegExp(r'^0+$').hasMatch(value)) return '$fieldName cannot be all 0s';
+    if (value.length < minLength || value.length > 25) return '$fieldName must be $minLength–25 characters';
     return null;
   }
 
-  static String? validateInput(String? value, String inputTitle, int length ) {
-    if (value == null || value.trim().isEmpty ) return 'Enter $inputTitle';
-    if (value.length < 25) return '$inputTitle must be $length+ characters';
+
+  static String? validateInput(String? value, String inputTitle, int length) {
+    if (value == null || value.trim().isEmpty) return 'Enter $inputTitle';
+    if (!RegExp(r'^[a-zA-Z0-9\s]+$').hasMatch(value)) return '$inputTitle allows only letters and numbers';
+    if (RegExp(r'^0+$').hasMatch(value)) return '$inputTitle cannot be all 0s';
+    if (value.length < 3 || value.length > 25) return '$inputTitle must be 3-25 characters';
     return null;
   }
 
-  // static String? validateSerialNumber(String? value) {
-  //   if (value == null || value.trim().isEmpty) return 'Serial Number';
-  //   if (value.length < 6) return 'SerialNumber must be 6+ characters';
-  //   return null;
-  // }
+// Uncomment and use if needed for serial no specifically
+// static String? validateSerialNumber(String? value) {
+//   if (value == null || value.trim().isEmpty) return 'Enter Serial Number';
+//   if (!RegExp(r'^[a-zA-Z0-9\s]+$').hasMatch(value)) return 'Only letters and numbers allowed';
+//   if (RegExp(r'^0+$').hasMatch(value)) return 'Serial Number cannot be all 0s';
+//   if (value.length < 3 || value.length > 25) return 'Serial Number must be 3-25 characters';
+//   return null;
+// }
 }

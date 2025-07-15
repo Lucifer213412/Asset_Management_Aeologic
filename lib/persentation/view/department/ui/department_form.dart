@@ -387,6 +387,7 @@
 //
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/constants/validators.dart';
 import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/domain/model/department/getDepartment/department_model.dart';
@@ -416,6 +417,9 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
   final selectedOrg = RxnString();
   final selectedBranch = RxnString();
 
+  final _formKey = GlobalKey<FormState>();
+
+
   @override
   void initState() {
     super.initState();
@@ -438,53 +442,61 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(widget.isEdit ? AppString.editDepartment : AppString.newDepartment),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CustomTextField(
-              controller: nameCtrl,
-              label: AppString.nameDepartment,
-            ),
-            SizedBox(height: Dimensions.px12.h),
-            if (!widget.isEdit) ...[
-              Obx(() {
-                if (branchController.isLoading.value) {
-                  return Center(child: Helper.platformProgressWidget());
-                }
+      content: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomTextField(
+                controller: nameCtrl,
+                label: AppString.nameDepartment,
+                validator: (val) => Validators.validateInput(val, AppString.nameDepartment, 3),
+              ),
+              // CustomTextField(
+              //   controller: nameCtrl,
+              //   label: AppString.nameDepartment,
+              // ),
+              SizedBox(height: Dimensions.px12.h),
+              if (!widget.isEdit) ...[
+                Obx(() {
+                  if (branchController.isLoading.value) {
+                    return Center(child: Helper.platformProgressWidget());
+                  }
 
-                if (branchController.branchListByOrgId.isEmpty) {
-                  return const Text(
-                    AppString.noBranches,
-                    style: TextStyle(color: Colors.red),
-                  );
-                }
-
-                return DropdownButtonFormField<String>(
-                  value: selectedBranch.value,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: AppString.selectBranch,
-                    filled: true,
-                    fillColor: Colors.blue.shade50,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: Colors.grey.shade300),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                  ),
-                  items: branchController.branchListByOrgId.map((branch) {
-                    return DropdownMenuItem<String>(
-                      value: branch.id.toString(),
-                      child: Text(branch.branchName ?? ''),
+                  if (branchController.branchListByOrgId.isEmpty) {
+                    return const Text(
+                      AppString.noBranches,
+                      style: TextStyle(color: Colors.red),
                     );
-                  }).toList(),
-                  onChanged: (val) => selectedBranch.value = val,
-                  validator: (val) => val == null ? AppString.pleaseSelectBranch : null,
-                );
-              }),
+                  }
+
+                  return DropdownButtonFormField<String>(
+                    value: selectedBranch.value,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: AppString.selectBranch,
+                      filled: true,
+                      fillColor: Colors.blue.shade50,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(color: Colors.grey.shade300),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    ),
+                    items: branchController.branchListByOrgId.map((branch) {
+                      return DropdownMenuItem<String>(
+                        value: branch.id.toString(),
+                        child: Text(branch.branchName ?? ''),
+                      );
+                    }).toList(),
+                    onChanged: (val) => selectedBranch.value = val,
+                    validator: (val) => val == null ? AppString.pleaseSelectBranch : null,
+                  );
+                }),
+              ],
             ],
-          ],
+          ),
         ),
       ),
       actions: [
@@ -504,12 +516,16 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
   }
 
   Future<void> _submit() async {
-    final name = nameCtrl.text.trim();
 
-    if (name.isEmpty) {
-      Get.snackbar(AppString.error, AppString.requiredNameDepartment);
-      return;
-    }
+
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final name = nameCtrl.text.trim();
+    //
+    // if (name.isEmpty) {
+    //   Get.snackbar(AppString.error, AppString.requiredNameDepartment);
+    //   return;
+    // }
 
     if (!widget.isEdit && (selectedOrg.value == null || selectedBranch.value == null)) {
       Get.snackbar(AppString.error, AppString.requiredOrganizationBranch);

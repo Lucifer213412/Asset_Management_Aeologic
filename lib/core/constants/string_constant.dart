@@ -26,6 +26,7 @@ class AppString {
   static const String branchId = 'Branch ID:';
   static const String nameBranch = 'Branch Name';
   static const String editBranch = 'Edit Branch';
+  static const String addBranch= 'Add Branch';
   static const String newBranch= 'New Branch';
   static const String selectBranch = 'Select Branch';
   static const String filterBranches = 'Filter Branches';
@@ -56,6 +57,7 @@ class AppString {
 
   ///createUser
   static const String createUser = 'Create User';
+  static const String addUser = 'Add User';
   static const String editUser = 'Edit User';
   static const String basicInformation = "Basic Information";
   static const String user = 'User';
@@ -90,7 +92,7 @@ class AppString {
   static const String clearFilter = 'Clear Filter';
   static const String noFilterApplied = 'No Filters Applied';
   static const String pleaseSelectFilter = 'Please select at least one filter option (Start Date, End Date, or Organization).';
-  static const String description = 'Description';
+  static const String description = 'Enter Description';
   static const String pleaseDescription = 'Please select description';
 
   ///errorMessages

@@ -559,6 +559,7 @@
 
 
 import 'package:assest_managment/core/constants/string_constant.dart';
+import 'package:assest_managment/core/constants/validators.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/service/assest_service.dart';
 import 'package:assest_managment/data/service/organization_service.dart';
@@ -624,12 +625,30 @@ class AssetController extends BaseController {
   // final RxString updatedFrom = ''.obs;
   // final RxString updatedTo = ''.obs;
 
+  // Error text fields
+  final RxString nameError = ''.obs;
+  final RxString uniqueIdError = ''.obs;
+  final RxString brandError = ''.obs;
+  final RxString modelError = ''.obs;
+  final RxString serialNumberError = ''.obs;
+  final RxString descriptionError = ''.obs;
+
+// Dirty tracking
+  final RxBool isNameDirty = false.obs;
+  final RxBool isUniqueIdDirty = false.obs;
+  final RxBool isBrandDirty = false.obs;
+  final RxBool isModelDirty = false.obs;
+  final RxBool isSerialDirty = false.obs;
+  final RxBool isDescriptionDirty = false.obs;
+
+
   final TextEditingController organizationTextController = TextEditingController();
 
 
 
   @override
   void onInit() async {
+    initializeValidationListeners();
     scrollController.addListener(() {
       if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 50) {
         getAssetList(isPagination: true);
@@ -798,6 +817,7 @@ class AssetController extends BaseController {
     }
   }
 
+
   void clearFormFields() {
     nameController.clear();
     uniqueIdController.clear();
@@ -807,10 +827,40 @@ class AssetController extends BaseController {
     descriptionController.clear();
     selectedStatus.value = null;
     organizationTextController.clear();
-    //selectedOrganization.value = null;
     selectedBranch.value = null;
     selectedDepartment.value = null;
+
+    // Reset errors
+    nameError.value = '';
+    uniqueIdError.value = '';
+    brandError.value = '';
+    modelError.value = '';
+    serialNumberError.value = '';
+    descriptionError.value = '';
+
+    // Reset dirty flags
+    isNameDirty.value = false;
+    isUniqueIdDirty.value = false;
+    isBrandDirty.value = false;
+    isModelDirty.value = false;
+    isSerialDirty.value = false;
+    isDescriptionDirty.value = false;
   }
+
+
+  // void clearFormFields() {
+  //   nameController.clear();
+  //   uniqueIdController.clear();
+  //   brandController.clear();
+  //   modelController.clear();
+  //   serialNumberController.clear();
+  //   descriptionController.clear();
+  //   selectedStatus.value = null;
+  //   organizationTextController.clear();
+  //   //selectedOrganization.value = null;
+  //   selectedBranch.value = null;
+  //   selectedDepartment.value = null;
+  // }
 
   Future<void> deleteAsset(String assetId, DeleteAssetRequest requestData) async {
     showLoader();
@@ -946,6 +996,46 @@ class AssetController extends BaseController {
       hideLoader();
     }
   }
+
+
+  void initializeValidationListeners() {
+    nameController.addListener(() {
+      if (isNameDirty.value) {
+        nameError.value = Validators.validateInput(nameController.text, AppString.lcAssetName, 3) ?? '';
+      }
+    });
+
+    uniqueIdController.addListener(() {
+      if (isUniqueIdDirty.value) {
+        uniqueIdError.value = Validators.validateInput(uniqueIdController.text, AppString.lcUniqueId, 3) ?? '';
+      }
+    });
+
+    brandController.addListener(() {
+      if (isBrandDirty.value) {
+        brandError.value = Validators.validateInput(brandController.text, AppString.lcBrand, 3) ?? '';
+      }
+    });
+
+    modelController.addListener(() {
+      if (isModelDirty.value) {
+        modelError.value = Validators.validateInput(modelController.text, AppString.lcModel, 3) ?? '';
+      }
+    });
+
+    serialNumberController.addListener(() {
+      if (isSerialDirty.value) {
+        serialNumberError.value = Validators.validateInput(serialNumberController.text, AppString.lcSerialNumber, 3) ?? '';
+      }
+    });
+
+    descriptionController.addListener(() {
+      if (isDescriptionDirty.value) {
+        descriptionError.value = Validators.validateInput(descriptionController.text, AppString.description, 3) ?? '';
+      }
+    });
+  }
+
 
   @override
   void onClose() {

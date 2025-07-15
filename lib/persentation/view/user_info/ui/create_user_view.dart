@@ -531,7 +531,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.isEdit == true ? AppString.editUser : AppString.createUser),
+        title: Text(widget.isEdit == true ? AppString.editUser : AppString.addUser),
         centerTitle: true,
         elevation: 0,
       ),
@@ -545,60 +545,130 @@ class _CreateUserPageState extends State<CreateUserPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  widget.isEdit == true
-                      ? AppString.updateUserDetails
-                      : AppString.fillUserInformation,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                SizedBox(height: Dimensions.px24.h),
-                _buildSectionTitle(AppString.basicInformation),
+                // Text(
+                //   widget.isEdit == true
+                //       ? AppString.updateUserDetails
+                //       : AppString.fillUserInformation,
+                //   style: Theme.of(context).textTheme.bodyMedium,
+                // ),
+                // SizedBox(height: Dimensions.px24.h),
+                // _buildSectionTitle(AppString.basicInformation),
+                // SizedBox(height: Dimensions.px12.h),
+                _buildSectionTitle(AppString.userName),
+                Obx(() => CustomInputField(
+                  controller: controller.nameController,
+                  //label: AppString.userName,
+                  inputType: TextInputType.name,
+                  errorText: controller.userNameError.value.isEmpty ? null : controller.userNameError.value,
+                  onChanged: (val) {
+                    controller.isNameDirty.value = true;
+                    controller.userNameError.value = Validators.validateName(val, AppString.userName, 3) ?? '';
+                  },
+                  validator: (val) => Validators.validateName(val, AppString.userName, 3),
+                )),
+
+                // CustomInputField(
+                //     controller: controller.nameController,
+                //     label: AppString.userName,
+                //     inputType: TextInputType.name,
+                //   validator: (val) => Validators.validateName(val, AppString.userName, 3),
+                //   // validator: Validators.validateName
+                //
+                // ),
                 SizedBox(height: Dimensions.px12.h),
-                CustomInputField(
-                    controller: controller.nameController,
-                    label: AppString.userName,
-                    inputType: TextInputType.name,
-                    validator: Validators.validateName),
-                SizedBox(height: Dimensions.px16.h),
-                CustomInputField(
-                    controller: controller.phoneController,
-                    label: AppString.phone,
-                    inputType: TextInputType.phone,
-                    validator: Validators.validatePhone,
-                    maxLength: 10),
-                SizedBox(height: Dimensions.px16.h),
-                CustomInputField(
-                    controller: controller.emailController,
-                    label: AppString.email,
-                    inputType: TextInputType.emailAddress,
-                    validator: Validators.validateEmail),
-                SizedBox(height: Dimensions.px32.h),
+                // CustomInputField(
+                //     controller: controller.phoneController,
+                //     label: AppString.phone,
+                //     inputType: TextInputType.phone,
+                //     validator: Validators.validatePhone,
+                //     maxLength: 10),
+                _buildSectionTitle(AppString.phone),
+                Obx(() => CustomInputField(
+                  controller: controller.phoneController,
+                  //label: AppString.phone,
+                  inputType: TextInputType.phone,
+                  maxLength: 10,
+                  errorText: controller.phoneError.value.isEmpty ? null : controller.phoneError.value,
+                  onChanged: (val) {
+                    controller.isPhoneDirty.value = true;
+                    controller.phoneError.value = Validators.validatePhone(val) ?? '';
+                  },
+                  validator: Validators.validatePhone,
+                )),
+                SizedBox(height: Dimensions.px10.h),
+                _buildSectionTitle(AppString.email),
+                Obx(() => CustomInputField(
+                  controller: controller.emailController,
+                  //label: AppString.email,
+                  inputType: TextInputType.emailAddress,
+                  errorText: controller.emailError.value.isEmpty ? null : controller.emailError.value,
+                  onChanged: (val) {
+                    controller.isEmailDirty.value = true;
+                    controller.emailError.value = Validators.validateEmail(val) ?? '';
+                  },
+                  validator: Validators.validateEmail,
+                )),
+
+                // CustomInputField(
+                //     controller: controller.emailController,
+                //     label: AppString.email,
+                //     inputType: TextInputType.emailAddress,
+                //     validator: Validators.validateEmail),
+                SizedBox(height: Dimensions.px12.h),
                 _buildSectionTitle(AppString.userRole),
-                SizedBox(height: Dimensions.px12.h),
-                _buildDropdown<String>(
-                  label: AppString.selectUserType,
+                Obx(() => _buildDropdown<String>(
+                  //label: AppString.userRole,
                   value: controller.selectedUserType.value,
                   items: controller.superAdminAssignedRole,
-                  onChanged: (val) => controller.selectedUserType.value = val,
+                  onChanged: (val) {
+                    controller.selectedUserType.value = val;
+                    controller.userTypeError.value = '';
+                  },
+                  errorText: controller.userTypeError.value,
                   validatorMessage: AppString.pleaseSelectUserType,
-                ),
+                    hintText: 'Select Role'
+                )),
+                // _buildDropdown<String>(
+                //   label: AppString.selectUserType,
+                //   value: controller.selectedUserType.value,
+                //   items: controller.superAdminAssignedRole,
+                //   onChanged: (val) => controller.selectedUserType.value = val,
+                //   validatorMessage: AppString.pleaseSelectUserType,
+                // ),
                 SizedBox(height: Dimensions.px16.h),
-                _buildDropdown<String>(
-                  label: AppString.selectStatus,
+                _buildSectionTitle(AppString.selectStatus),
+                Obx(() => _buildDropdown<String>(
+                  //label: AppString.selectStatus,
                   value: controller.selectedStatus.value,
                   items: controller.statusList,
-                  onChanged: (val) => controller.selectedStatus.value = val,
+                  onChanged: (val) {
+                    controller.selectedStatus.value = val;
+                    controller.statusError.value = '';
+                  },
+                  errorText: controller.statusError.value,
                   validatorMessage: AppString.pleaseSelectStatus,
-                ),
-                SizedBox(height: Dimensions.px32.h),
-                TextFormField(
-                  enabled: false,
-                  initialValue: controller.selectedOrganization.value?.organizationName ?? "Organization",
-                  decoration: const InputDecoration(
-                    labelText: AppString.organization,
-                    border: OutlineInputBorder(),
-                  ),
-                ),
+                    hintText: 'Select Status'
+                )),
+                // _buildDropdown<String>(
+                //   label: AppString.selectStatus,
+                //   value: controller.selectedStatus.value,
+                //   items: controller.statusList,
+                //   onChanged: (val) => controller.selectedStatus.value = val,
+                //   validatorMessage: AppString.pleaseSelectStatus,
+                // ),
+
+
+                // SizedBox(height: Dimensions.px32.h),
+                // TextFormField(
+                //   enabled: false,
+                //   initialValue: controller.selectedOrganization.value?.organizationName ?? "Organization",
+                //   decoration: const InputDecoration(
+                //     labelText: AppString.organization,
+                //     border: OutlineInputBorder(),
+                //   ),
+                // ),
+
+
                 // _buildDropdown<OrganizationResult>(
                 //   label: AppString.selectOrganization,
                 //   value: controller.selectedOrganization.value,
@@ -626,7 +696,8 @@ class _CreateUserPageState extends State<CreateUserPage> {
                 //   validatorMessage: AppString.pleaseSelectDepartment,
                 // ),
                 if (SharedPreference.getUserRole() == "SUPER ADMIN") ...[
-                  SizedBox(height: Dimensions.px16.h),
+                  SizedBox(height: Dimensions.px12.h),
+                  _buildSectionTitle(AppString.branch),
                   TextFormField(
                     enabled: false,
                     initialValue: "N/A",
@@ -635,34 +706,65 @@ class _CreateUserPageState extends State<CreateUserPage> {
                       border: OutlineInputBorder(),
                     ),
                   ),
-                  SizedBox(height: Dimensions.px16.h),
+                  SizedBox(height: Dimensions.px12.h),
+                  _buildSectionTitle(AppString.department),
                   TextFormField(
                     enabled: false,
                     initialValue: "N/A",
                     decoration: const InputDecoration(
-                      labelText: AppString.selectDepartment,
+                      //labelText: AppString.selectDepartment,
                       border: OutlineInputBorder(),
                     ),
                   ),
                 ] else ...[
-                  SizedBox(height: Dimensions.px16.h),
-                  _buildDropdown<BranchByOrg>(
-                    label: AppString.selectBranch,
+                  SizedBox(height: Dimensions.px12.h),
+                  _buildSectionTitle(AppString.branch),
+                  Obx(() => _buildDropdown<BranchByOrg>(
+                    //label: AppString.selectBranch,
                     value: controller.selectedBranch.value,
                     items: controller.branchList,
                     display: (branch) => branch.branchName ?? 'No Data',
-                    onChanged: controller.onBranchSelected,
+                    onChanged: (val) {
+                      controller.onBranchSelected(val);
+                      controller.branchError.value = '';
+                    },
+                    errorText: controller.branchError.value,
                     validatorMessage: AppString.pleaseSelectBranch,
-                  ),
-                  SizedBox(height: Dimensions.px16.h),
-                  _buildDropdown<DepartmentsByBranch>(
-                    label: AppString.selectDepartment,
+                      hintText: 'Select Branch'
+                  )),
+                  SizedBox(height: Dimensions.px12.h),
+                  _buildSectionTitle(AppString.department),
+                  Obx(() => _buildDropdown<DepartmentsByBranch>(
+                    //label: AppString.selectDepartment,
                     value: controller.selectedDepartment.value,
                     items: controller.departmentList,
                     display: (dept) => dept.departmentName ?? "No Data",
-                    onChanged: (val) => controller.selectedDepartment.value = val,
+                    onChanged: (val) {
+                      controller.selectedDepartment.value = val;
+                      controller.departmentError.value = '';
+                    },
+                    errorText: controller.departmentError.value,
                     validatorMessage: AppString.pleaseSelectDepartment,
-                  ),
+                      hintText: 'Select Department'
+                  )),
+                  // SizedBox(height: Dimensions.px16.h),
+                  // _buildDropdown<BranchByOrg>(
+                  //   label: AppString.selectBranch,
+                  //   value: controller.selectedBranch.value,
+                  //   items: controller.branchList,
+                  //   display: (branch) => branch.branchName ?? 'No Data',
+                  //   onChanged: controller.onBranchSelected,
+                  //   validatorMessage: AppString.pleaseSelectBranch,
+                  // ),
+                  // SizedBox(height: Dimensions.px16.h),
+                  // _buildDropdown<DepartmentsByBranch>(
+                  //   label: AppString.selectDepartment,
+                  //   value: controller.selectedDepartment.value,
+                  //   items: controller.departmentList,
+                  //   display: (dept) => dept.departmentName ?? "No Data",
+                  //   onChanged: (val) => controller.selectedDepartment.value = val,
+                  //   validatorMessage: AppString.pleaseSelectDepartment,
+                  // ),
                 ],
 
                 SizedBox(height: Dimensions.px40.h),
@@ -692,8 +794,8 @@ class _CreateUserPageState extends State<CreateUserPage> {
                         }
                       }
                     },
-                    icon: const Icon(Icons.check_circle),
-                    label: Text(widget.isEdit == true ? AppString.update : AppString.create),
+                    //icon: const Icon(Icons.check_circle),
+                    label: Text(widget.isEdit == true ? AppString.update : AppString.save),
                   ),
                 ),
               ],
@@ -712,12 +814,14 @@ class _CreateUserPageState extends State<CreateUserPage> {
   }
 
   Widget _buildDropdown<T>({
-    required String label,
+     String? label,
     required T? value,
     required List<T> items,
     String Function(T)? display,
     required void Function(T?)? onChanged,
     required String validatorMessage,
+    String? errorText,
+    String hintText = 'Select', // Add this optional parameter
   }) {
     return DropdownButtonFormField<T>(
       value: value,
@@ -728,7 +832,9 @@ class _CreateUserPageState extends State<CreateUserPage> {
         fillColor: Colors.blue.shade50,
         labelText: label,
         border: const OutlineInputBorder(),
+        errorText: errorText?.isEmpty ?? true ? null : errorText,
       ),
+      hint: Text(hintText), // This is the hint
       items: items.map((item) {
         return DropdownMenuItem<T>(
           value: item,
@@ -739,4 +845,36 @@ class _CreateUserPageState extends State<CreateUserPage> {
       validator: (val) => val == null ? validatorMessage : null,
     );
   }
+
+
+// Widget _buildDropdown<T>({
+  //   required String label,
+  //   required T? value,
+  //   required List<T> items,
+  //   String Function(T)? display,
+  //   required void Function(T?)? onChanged,
+  //   required String validatorMessage,
+  //   String? errorText,
+  // }) {
+  //   return DropdownButtonFormField<T>(
+  //     value: value,
+  //     isExpanded: true,
+  //     isDense: true,
+  //     decoration: InputDecoration(
+  //       filled: true,
+  //       fillColor: Colors.blue.shade50,
+  //       labelText: label,
+  //       border: const OutlineInputBorder(),
+  //       errorText: errorText?.isEmpty ?? true ? null : errorText,
+  //     ),
+  //     items: items.map((item) {
+  //       return DropdownMenuItem<T>(
+  //         value: item,
+  //         child: Text(display != null ? display(item) : item.toString()),
+  //       );
+  //     }).toList(),
+  //     onChanged: onChanged,
+  //     validator: (val) => val == null ? validatorMessage : null,
+  //   );
+  // }
 }

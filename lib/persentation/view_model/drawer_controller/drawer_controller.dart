@@ -10,10 +10,10 @@ class NavigationController extends BaseController {
     currentIndex.value = index;
     switch (index) {
       case 0: Get.offAllNamed(Routes.home); break;
-      case 1: Get.offAllNamed(Routes.organization); break;
-      case 2: Get.offAllNamed(Routes.branch); break;
-      case 3: Get.offAllNamed(Routes.department); break;
-      case 4: Get.offAllNamed(Routes.userInfo); break;
+      case 1: Get.offAllNamed(Routes.userInfo); break;
+      case 2: Get.offAllNamed(Routes.organization); break;
+      case 3: Get.offAllNamed(Routes.branch); break;
+      case 4: Get.offAllNamed(Routes.department); break;
       case 5: Get.offAllNamed(Routes.assetView); break;
       case 6: Get.toNamed(Routes.profile); break;
     }

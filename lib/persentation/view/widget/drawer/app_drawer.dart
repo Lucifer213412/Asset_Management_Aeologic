@@ -147,23 +147,23 @@ class _AppDrawerState extends State<AppDrawer> {
           Expanded(
             child: ListView(
               children: [
-                _drawerItem(icon: Icons.home, label: 'Home', index: 0, theme: Theme.of(context)),
+                _drawerItem(icon: Icons.house, label: 'Dashboard', index: 0, theme: Theme.of(context)),
 
                 // List for SuperAdmin
                 if (userRole == 'SUPERADMIN') ...[
-                  _drawerItem(icon: Icons.business, label: 'Organization', index: 1, theme: Theme.of(context)),
-                  _drawerItem(icon: Icons.apartment, label: 'Branch', index: 2, theme: Theme.of(context)),
-                  _drawerItem(icon: Icons.account_tree, label: 'Department', index: 3, theme: Theme.of(context)),
-                  _drawerItem(icon: Icons.person, label: 'User Info', index: 4, theme: Theme.of(context)),
-                  _drawerItem(icon: Icons.devices, label: 'Add Asset', index: 5, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.groups, label: 'User Info', index: 1, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.business, label: 'Organization', index: 2, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.share, label: 'Branch', index: 3, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.shopping_bag_outlined, label: 'Department', index: 4, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.add_box, label: 'Add Asset', index: 5, theme: Theme.of(context)),
                 ],
 
                 // List for Admin
                 if (userRole == 'ADMIN' || userRole == 'MANAGER') ...[
-                  _drawerItem(icon: Icons.apartment, label: 'Branch', index: 2, theme: Theme.of(context)),
-                  _drawerItem(icon: Icons.account_tree, label: 'Department', index: 3, theme: Theme.of(context)),
-                  _drawerItem(icon: Icons.person, label: 'User Info', index: 4, theme: Theme.of(context)),
-                  _drawerItem(icon: Icons.devices, label: 'Add Asset', index: 5, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.groups, label: 'User Info', index: 1, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.share , label: 'Branch', index: 3, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.shopping_bag_outlined, label: 'Department', index: 4, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.add_box, label: 'Add Asset', index: 5, theme: Theme.of(context)),
                 ],
 
                 const Divider(),

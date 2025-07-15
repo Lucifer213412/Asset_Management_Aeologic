@@ -221,7 +221,8 @@ class OrganizationView extends GetView<OrganizationController> {
           key: formKey,
           child: TextFormField(
             controller: nameController,
-            validator: Validators.validateName,
+            validator: (val) => Validators.validateInput(val, AppString.nameOrganization, 3),
+            //validator: Validators.validateName,
             decoration: InputDecoration(
               labelText: AppString.nameOrganization,
               border: OutlineInputBorder(
