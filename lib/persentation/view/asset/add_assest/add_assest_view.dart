@@ -303,6 +303,9 @@ class _AddAssetPageState extends State<AddAssetPage> {
                   //
                   // ),
                   child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                    ),
                     onPressed: () {
                       final isValid = controller.formKey.currentState?.validate() ?? false;
 
@@ -352,7 +355,7 @@ class _AddAssetPageState extends State<AddAssetPage> {
                     //   },
                     // },
                     //icon: Icon(widget.isEdit ? Icons.update : Icons.add),
-                    label: Text(widget.isEdit ? AppString.update : AppString.save),
+                    label: Text(widget.isEdit ? AppString.update : AppString.save, style: const TextStyle(color: Colors.white),),
                   ),
                 )
               ],
@@ -403,6 +406,10 @@ class _AddAssetPageState extends State<AddAssetPage> {
       decoration: InputDecoration(  filled: true,
         fillColor: Colors.blue.shade50,
         border: const OutlineInputBorder(),
+        focusedBorder: OutlineInputBorder(
+          borderSide: const BorderSide(color: Colors.blue, width: 2),
+          borderRadius: BorderRadius.circular(8),
+        ),
       ),
       hint: Text(hintText),
       items: items.map((item) {

@@ -328,6 +328,10 @@ class DepartmentView extends GetView<DepartmentController> {
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.r),
                   ),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: const BorderSide(color: Colors.blue, width: 2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ),
@@ -441,4 +445,15 @@ class DepartmentView extends GetView<DepartmentController> {
       barrierDismissible: false,
     );
   }
+
+
+// void showDepartmentFormDialog({bool isEdit = false, DepartmentData? department}) {
+  //   final bool isSuperAdmin = SharedPreference.getUserRole() == 'SUPERADMIN';
+  //   if (isSuperAdmin) return; // Block dialog from opening
+  //
+  //   Get.dialog(
+  //     DepartmentFormDialog(isEdit: isEdit, department: department),
+  //     barrierDismissible: false,
+  //   );
+  // }
 }

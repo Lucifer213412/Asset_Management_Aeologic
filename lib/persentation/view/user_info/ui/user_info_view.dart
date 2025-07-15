@@ -346,7 +346,7 @@ class UserInfoView extends GetView<UserController> {
       //appBar: AppBar(centerTitle: true, title: const Text(AppString.userInfo)),
       appBar: AppBar(
         centerTitle: true,
-        title: const Text(AppString.userInfo),
+        title: const Text(AppString.userRegistration),
         actions: [
           IconButton(
             icon: const Icon(Icons.filter_alt),
@@ -397,6 +397,10 @@ class UserInfoView extends GetView<UserController> {
                       : null,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: const BorderSide(color: Colors.blue, width: 2),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
               ),

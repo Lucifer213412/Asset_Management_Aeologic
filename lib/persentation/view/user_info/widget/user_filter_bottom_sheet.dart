@@ -251,9 +251,12 @@ class UserFilterBottomSheet extends StatelessWidget {
         children: [
           // Row: Created From + Created To with Select Date + Reset logic
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.max,
+                  crossAxisAlignment:CrossAxisAlignment.start,
                   children: [
                     _dateButton(
                       label: 'Created From',
@@ -273,9 +276,11 @@ class UserFilterBottomSheet extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(width: 8.w),
+              SizedBox(width: 55.w),
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.max,
+                  crossAxisAlignment:CrossAxisAlignment.start,
                   children: [
                     _dateButton(
                       label: 'Created To',
@@ -286,8 +291,16 @@ class UserFilterBottomSheet extends StatelessWidget {
                     ),
                     SizedBox(height: 10.h),
                     TextButton.icon(
-                      icon: const Icon(Icons.refresh),
-                      label: const Text("Reset"),
+                      // style: TextButton.styleFrom(
+                      //   backgroundColor: Colors.lightBlue,
+                      //   foregroundColor: Colors.white,
+                      //   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                      // ),
+                      icon: const Icon(Icons.refresh, color: Colors.blue),
+                      label: const Text("Reset", style: TextStyle(color: Colors.blue)),
+                    // TextButton.icon(
+                    //   icon: const Icon(Icons.refresh),
+                    //   label: const Text("Reset"),
                       onPressed: () {
                         if (controller.createdFrom.value.isEmpty &&
                             controller.createdTo.value.isEmpty &&
@@ -311,8 +324,16 @@ class UserFilterBottomSheet extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               ElevatedButton.icon(
-                icon: const Icon(Icons.filter_alt),
-                label: const Text("Apply Filters"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                ),
+                icon: const Icon(Icons.filter_alt, color: Colors.white),
+                label: const Text("Apply Filters", style: TextStyle(color: Colors.white)),
+                // ElevatedButton.icon(
+              //   icon: const Icon(Icons.filter_alt),
+              //   label: const Text("Apply Filters"),
                 onPressed: () {
                   if (!isCreatedDateRangeValid) {
                     showErrorSnackBar(message: "Please select both 'Created From' and 'Created To' dates.");
@@ -349,8 +370,16 @@ class UserFilterBottomSheet extends StatelessWidget {
                 },
               ),
               ElevatedButton.icon(
-                icon: const Icon(Icons.delete),
-                label: const Text("Clear Filters"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                ),
+                icon: const Icon(Icons.delete, color: Colors.white),
+                label: const Text("Clear Filters", style: TextStyle(color: Colors.white)),
+                // ElevatedButton.icon(
+              //   icon: const Icon(Icons.delete),
+              //   label: const Text("Clear Filters"),
                 onPressed: () {
                   resetCreatedAndSelectedDates();
                   controller.fetchUsers();
@@ -386,13 +415,27 @@ class UserFilterBottomSheet extends StatelessWidget {
       }
 
       return TextButton.icon(
-        icon: Icon(icon, color: isDisabled ? Colors.grey : null),
+        // style: TextButton.styleFrom(
+        //   backgroundColor: Colors.lightBlue,
+        //   foregroundColor: Colors.white,
+        //   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        // ),
+        icon: Icon(icon, color: isDisabled ? Colors.grey : Colors.blue),
         label: Text(
           dateValue.value.isEmpty
               ? label
               : DateFormat('yyyy-MM-dd').format(DateTime.parse(dateValue.value)),
-          style: TextStyle(color: isDisabled ? Colors.grey : null),
+          style: TextStyle(color: isDisabled ? Colors.grey : Colors.blue),
         ),
+
+        // return TextButton.icon(
+      //   icon: Icon(icon, color: isDisabled ? Colors.grey : null),
+      //   label: Text(
+      //     dateValue.value.isEmpty
+      //         ? label
+      //         : DateFormat('yyyy-MM-dd').format(DateTime.parse(dateValue.value)),
+      //     style: TextStyle(color: isDisabled ? Colors.grey : null),
+      //   ),
         onPressed: isDisabled
             ? null
             : () async {

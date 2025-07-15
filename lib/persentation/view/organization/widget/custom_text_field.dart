@@ -4,18 +4,23 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CustomTextField extends StatelessWidget {
   final TextEditingController controller;
-  final String label;
+  final String? label;
   final int? maxLength;
   final int? maxLines;
   final String? Function(String?)? validator;
+  final String? errorText;
+  final void Function(String)? onChanged;
 
   const CustomTextField({
     super.key,
     required this.controller,
-    required this.label,
+     this.label,
     this.maxLength = 20,
     this.maxLines =1,
     this.validator,
+    this.errorText,
+    this.onChanged,
+
   });
 
   @override
@@ -25,9 +30,12 @@ class CustomTextField extends StatelessWidget {
       maxLength: maxLength,
       controller: controller,
       validator: validator,
+      onChanged: onChanged,
       decoration: InputDecoration(
+        hintText: label,
+        errorText: errorText,
         counterText: '',
-        labelText: label,
+        //labelText: label,
         //floatingLabelBehavior: FloatingLabelBehavior.always,
         alignLabelWithHint: true,
         border:

@@ -103,12 +103,12 @@ class AppRepository {
   Future<DataState<DepartmentResponse>> getDepartmentList({String search = '',int page = 1, int limit = 10,
     String? createdFrom,
     String? createdTo,
-    //String? selectedDate,
+    String? selectedDate,
   }) =>
       _apiImpl.getDepartmentList(search: search, page: page, limit: limit,
         createdFrom: createdFrom,
         createdTo: createdTo,
-        //selectedDate: selectedDate,
+        selectedDate: selectedDate,
         // updatedFrom: updatedFrom,
         // updatedTo: updatedTo,
       );

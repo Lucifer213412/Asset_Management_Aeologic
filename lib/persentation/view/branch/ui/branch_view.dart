@@ -572,6 +572,10 @@ class BranchPage extends GetView<BranchController> {
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.r),
                   ),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: const BorderSide(color: Colors.blue, width: 2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ),
@@ -708,29 +712,33 @@ class BranchPage extends GetView<BranchController> {
       }),
 
       // 🔴 Hide Floating Action Button for SuperAdmin
-      floatingActionButton: Obx(() =>
-      controller.isLoading.value || isSuperAdmin
-          ? const SizedBox.shrink()
-          : FloatingActionButton(
-        onPressed: () {
-          controller.isAddButtonLoading.value = true;
+      floatingActionButton: Obx(() {
+        if (controller.isLoading.value || isSuperAdmin) {
+          return const SizedBox.shrink();
+        }
 
-          showCreateBranchDialog().whenComplete(() {
-            controller.isAddButtonLoading.value = false;
-          });
-        },
-        child: Obx(() => controller.isAddButtonLoading.value
-            ? const SizedBox(
-          height: 22,
-          width: 22,
-          child: CircularProgressIndicator(
-            color: Colors.white,
-            strokeWidth: 2,
-          ),
-        )
-            : const Icon(Icons.add)),
-      ),
-      ),
+        return FloatingActionButton(
+          onPressed: controller.isAddButtonLoading.value
+              ? null // Disable button while loading
+              : () {
+            controller.isAddButtonLoading.value = true;
+            showCreateBranchDialog().whenComplete(() {
+              controller.isAddButtonLoading.value = false;
+            });
+          },
+          child: controller.isAddButtonLoading.value
+              ? const SizedBox(
+            height: 22,
+            width: 22,
+            child: CircularProgressIndicator(
+              color: Colors.white,
+              strokeWidth: 2,
+            ),
+          )
+              : const Icon(Icons.add),
+        );
+      }),
+
 
       // floatingActionButton: Obx(() => controller.isLoading.value || isSuperAdmin
       //     ? const SizedBox.shrink()

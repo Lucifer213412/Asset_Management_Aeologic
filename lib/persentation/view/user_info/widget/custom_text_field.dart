@@ -64,6 +64,7 @@ class CustomInputField extends StatefulWidget {
   final int? maxLength;
   final String? errorText;
   final void Function(String)? onChanged;
+  final String? hintText;
 
   const CustomInputField({
     super.key,
@@ -76,6 +77,7 @@ class CustomInputField extends StatefulWidget {
     this.maxLength,
     this.errorText,
     this.onChanged,
+    this.hintText,
   });
 
   @override
@@ -111,10 +113,18 @@ class _CustomInputFieldState extends State<CustomInputField> {
       maxLength: widget.maxLength,
       focusNode: _focusNode,
       decoration: InputDecoration(
+        filled: true,
+        fillColor: Colors.blue.shade50,
         labelText: widget.label,
         border: const OutlineInputBorder(),
         suffixIcon: widget.suffixIcon,
         errorText: widget.errorText,
+        counterText: '',
+        hintText: widget.hintText,
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(4),
+          borderSide: const BorderSide(color: Colors.blue, width: 2),
+        ),
       ),
       validator: widget.validator,
     );

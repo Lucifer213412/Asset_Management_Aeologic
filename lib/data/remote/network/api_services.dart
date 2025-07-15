@@ -69,7 +69,7 @@ abstract class ApiServices {
   Future<DataState<DepartmentResponse>> getDepartmentList({String search = '',int page = 1, int limit = 10,
     String? createdFrom,
     String? createdTo,
-    //String? selectedDate,
+    String? selectedDate,
   });
   Future<DataState<DepartmentResponseByBranchID>> getDepartmentListByBranchID(String branchId); //
   Future<DataState<DashboardResponse>> getDashboard({String period});

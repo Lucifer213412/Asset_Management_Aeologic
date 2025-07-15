@@ -495,6 +495,7 @@
 //   //   barrierDismissible: false,
 //   // );
 // }
+import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
@@ -505,6 +506,7 @@ import 'package:assest_managment/persentation/view_model/branch_controller/branc
 import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
 import 'package:country_state_city_picker/country_state_city_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 Future<void> showCreateBranchDialog({bool isEdit = false, Branch? branch}) async {
@@ -516,6 +518,8 @@ Future<void> showCreateBranchDialog({bool isEdit = false, Branch? branch}) async
   final formKey = GlobalKey<FormState>();
   String selectedState = branch?.state ?? '';
   String selectedCity = branch?.city ?? '';
+
+  final RxString nameError = ''.obs;
 
   final userRole = await SharedPreference.getUserRole(); // "ADMIN" or "SUPERADMIN"
   final userOrgId = await SharedPreference.getUserOrganizationId(); // user's organization ID
@@ -533,15 +537,18 @@ Future<void> showCreateBranchDialog({bool isEdit = false, Branch? branch}) async
     StatefulBuilder(
       builder: (context, setState) {
         return AlertDialog(
+            actionsAlignment: MainAxisAlignment.spaceBetween,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           title: Text(isEdit ? AppString.editBranch : AppString.addBranch),
           content: Form(
             key: formKey,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: 10),
+              //padding: const EdgeInsets.only(bottom: 5),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  _buildSectionTitle(AppString.branch),
                   if (!isEdit && userRole == "SUPERADMIN")
                     Obx(() => DropdownButtonFormField<String>(
                       isExpanded: true,
@@ -567,13 +574,23 @@ Future<void> showCreateBranchDialog({bool isEdit = false, Branch? branch}) async
                           ? AppString.pleaseSelectOrganization
                           : null,
                     )),
-                  const SizedBox(height: 10),
-                  CustomTextField(
+                   SizedBox(height: 10.h),
+                  Obx(() => CustomTextField(
                     label: AppString.nameBranch,
                     controller: nameCtrl,
+                    errorText: nameError.value.isEmpty ? null : nameError.value,
                     validator: (val) => Validators.validateInput(val, AppString.nameBranch, 3),
-                  ),
-                  const SizedBox(height: 10),
+                    onChanged: (val) {
+                      nameError.value = Validators.validateInput(val, AppString.nameBranch, 3) ?? '';
+                    },
+                  )),
+
+                  // CustomTextField(
+                  //   label: AppString.nameBranch,
+                  //   controller: nameCtrl,
+                  //   validator: (val) => Validators.validateInput(val, AppString.nameBranch, 3),
+                  // ),
+                   SizedBox(height: 10.h),
                   Container(
                     decoration: BoxDecoration(
                       color: Colors.blue.shade50,
@@ -592,12 +609,18 @@ Future<void> showCreateBranchDialog({bool isEdit = false, Branch? branch}) async
             ),
           ),
           actions: [
-            TextButton(
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.lightBlue,
+              ),
               onPressed: Get.back,
-              child: const Text(AppString.cancel),
+              child: const Text(AppString.cancel, style: TextStyle(color: Colors.white),),
             ),
             ElevatedButton(
-              child: Text(isEdit ? AppString.update : AppString.create),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.lightBlue,
+              ),
+              child: Text(isEdit ? AppString.update : AppString.save, style: const TextStyle(color: Colors.white),),
               onPressed: () {
                 FocusScope.of(context).unfocus();
                 if (formKey.currentState?.validate() ?? false) {
@@ -633,5 +656,12 @@ Future<void> showCreateBranchDialog({bool isEdit = false, Branch? branch}) async
       },
     ),
     barrierDismissible: false,
+  );
+
+}
+Widget _buildSectionTitle(String title) {
+  return Text(
+    title,
+    style: TextStyle(fontSize: Dimensions.px16.sp, fontWeight: FontWeight.bold, color: Colors.blueAccent),
   );
 }

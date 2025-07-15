@@ -15,6 +15,13 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
     return (from.isEmpty && to.isEmpty) || (from.isNotEmpty && to.isNotEmpty);
   }
 
+  void resetCreatedAndSelectedDates() {
+    controller.createdFrom.value = '';
+    controller.createdTo.value = '';
+    controller.selectedDate.value = '';
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -27,22 +34,89 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Row(
+          //   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          //   children: [
+          //     Expanded(
+          //       child: _dateButton(
+          //         label: 'Created From',
+          //         icon: Icons.date_range,
+          //         dateValue: controller.createdFrom,
+          //         context: context,
+          //       ),
+          //     ),
+          //     Expanded(
+          //       child: _dateButton(
+          //         label: 'Created To',
+          //         icon: Icons.date_range,
+          //         dateValue: controller.createdTo,
+          //         context: context,
+          //       ),
+          //     ),
+          //   ],
+          // ),
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               Expanded(
-                child: _dateButton(
-                  label: 'Created From',
-                  icon: Icons.date_range,
-                  dateValue: controller.createdFrom,
-                  context: context,
+                child: Column(
+                  mainAxisSize: MainAxisSize.max,
+                  crossAxisAlignment:CrossAxisAlignment.start,
+                  children: [
+                    _dateButton(
+                      label: 'Created From',
+                      icon: Icons.date_range,
+                      dateValue: controller.createdFrom,
+                      isDisabled: controller.selectedDate.value.isNotEmpty,
+                      context: context,
+                    ),
+                    SizedBox(height: 10.h),
+                    _dateButton(
+                      label: 'Select Date',
+                      icon: Icons.event_available,
+                      dateValue: controller.selectedDate,
+                      isDisabled: controller.createdFrom.value.isNotEmpty || controller.createdTo.value.isNotEmpty,
+                      context: context,
+                    ),
+                  ],
                 ),
               ),
+              SizedBox(width: 55.w),
               Expanded(
-                child: _dateButton(
-                  label: 'Created To',
-                  icon: Icons.date_range,
-                  dateValue: controller.createdTo,
-                  context: context,
+                child: Column(
+                  mainAxisSize: MainAxisSize.max,
+                  crossAxisAlignment:CrossAxisAlignment.start,
+                  children: [
+                    _dateButton(
+                      label: 'Created To',
+                      icon: Icons.date_range,
+                      dateValue: controller.createdTo,
+                      isDisabled: controller.selectedDate.value.isNotEmpty,
+                      context: context,
+                    ),
+                    SizedBox(height: 10.h),
+                    TextButton.icon(
+                      // style: TextButton.styleFrom(
+                      //   backgroundColor: Colors.lightBlue,
+                      //   foregroundColor: Colors.white,
+                      //   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                      // ),
+                      icon: const Icon(Icons.refresh, color: Colors.blue),
+                      label: const Text("Reset", style: TextStyle(color: Colors.blue)),
+                      // TextButton.icon(
+                      //   icon: const Icon(Icons.refresh),
+                      //   label: const Text("Reset"),
+                      onPressed: () {
+                        if (controller.createdFrom.value.isEmpty &&
+                            controller.createdTo.value.isEmpty &&
+                            controller.selectedDate.value.isEmpty) {
+                          showErrorSnackBar(message: "Nothing to reset!");
+                        } else {
+                          resetCreatedAndSelectedDates();
+                        }
+                      },
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -64,8 +138,15 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               ElevatedButton.icon(
-                icon: const Icon(Icons.filter_alt),
-                label: const Text("Apply Filters"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                ),
+                icon: const Icon(Icons.filter_alt, color: Colors.white),
+                label: const Text("Apply Filters", style: TextStyle(color: Colors.white)),
+                // icon: const Icon(Icons.filter_alt),
+                // label: const Text("Apply Filters"),
                 onPressed: () {
                   if (!isCreatedDateRangeValid) {
                     showErrorSnackBar(message: "Please select both 'Created From' and 'Created To' dates.");
@@ -88,13 +169,30 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
                     }
                   }
 
+                  if (
+                  controller.createdFrom.value.isEmpty &&
+                      controller.createdTo.value.isEmpty &&
+                      controller.selectedDate.value.isEmpty
+                  ) {
+                    showErrorSnackBar(message: "Please select at least one filter.");
+                    return;
+                  }
+
+
                   controller.fetchDepartment(search: controller.departmentSearchController.text.trim());
                   Get.back();
                 },
               ),
               ElevatedButton.icon(
-                icon: const Icon(Icons.delete),
-                label: const Text("Clear Filters"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                ),
+                icon: const Icon(Icons.delete, color: Colors.white),
+                label: const Text("Clear Filters", style: TextStyle(color: Colors.white)),
+                // icon: const Icon(Icons.delete),
+                // label: const Text("Clear Filters"),
                 onPressed: () {
                   if (controller.createdFrom.value.isEmpty &&
                       controller.createdTo.value.isEmpty
@@ -104,7 +202,7 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
                   } else {
                     controller.createdFrom.value = '';
                     controller.createdTo.value = '';
-                    //controller.selectedDate.value = '';
+                    controller.selectedDate.value = '';
                     controller.fetchDepartment();
                     Get.back();
                   }
@@ -122,6 +220,7 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
     required IconData icon,
     required RxString dateValue,
     required BuildContext context,
+    bool isDisabled = false,
   }) {
     return Obx(() {
       DateTime now = DateTime.now();
@@ -142,12 +241,19 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
       }
 
       return TextButton.icon(
-        icon: Icon(icon),
+        icon: Icon(icon, color: isDisabled ? Colors.grey : Colors.blue),
         label: Text(
           dateValue.value.isEmpty
               ? label
               : DateFormat('yyyy-MM-dd').format(DateTime.parse(dateValue.value)),
+          style: TextStyle(color: isDisabled ? Colors.grey : Colors.blue),
         ),
+        // icon: Icon(icon),
+        // label: Text(
+        //   dateValue.value.isEmpty
+        //       ? label
+        //       : DateFormat('yyyy-MM-dd').format(DateTime.parse(dateValue.value)),
+        // ),
         onPressed: () async {
           final pickedDate = await showDatePicker(
             context: context,

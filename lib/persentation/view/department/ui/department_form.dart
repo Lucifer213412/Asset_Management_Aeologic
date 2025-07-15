@@ -405,6 +405,15 @@ class DepartmentFormDialog extends StatefulWidget {
 
   const DepartmentFormDialog({super.key, this.isEdit = false, this.department});
 
+
+  // Future<void> loadInitialData() async {
+  //   if (!isEdit) {
+  //     final orgId = await SharedPreference.getOrganizationId();
+  //     Get.put(BranchController()).selectedOrgId.value = orgId;
+  //     await Get.put(BranchController()).getBranchListByOrgID(orgId ?? '');
+  //   }
+  // }
+
   @override
   State<DepartmentFormDialog> createState() => _DepartmentFormDialogState();
 }
@@ -418,6 +427,9 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
   final selectedBranch = RxnString();
 
   final _formKey = GlobalKey<FormState>();
+
+  final RxString nameError = ''.obs;
+
 
 
   @override
@@ -438,40 +450,36 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
     }
   }
 
+
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.isEdit ? AppString.editDepartment : AppString.newDepartment),
-      content: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CustomTextField(
-                controller: nameCtrl,
-                label: AppString.nameDepartment,
-                validator: (val) => Validators.validateInput(val, AppString.nameDepartment, 3),
-              ),
-              // CustomTextField(
-              //   controller: nameCtrl,
-              //   label: AppString.nameDepartment,
-              // ),
-              SizedBox(height: Dimensions.px12.h),
-              if (!widget.isEdit) ...[
-                Obx(() {
-                  if (branchController.isLoading.value) {
-                    return Center(child: Helper.platformProgressWidget());
-                  }
+    return Obx(() {
+      if (branchController.isLoading.value) {
+        return const Center(child: CircularProgressIndicator());
+      }
 
-                  if (branchController.branchListByOrgId.isEmpty) {
-                    return const Text(
-                      AppString.noBranches,
-                      style: TextStyle(color: Colors.red),
-                    );
-                  }
+      return AlertDialog(
+        title: Text(widget.isEdit ? AppString.editDepartment : AppString.addDepartment),
+        content: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Obx(() => CustomTextField(
+                  controller: nameCtrl,
+                  label: AppString.nameDepartment,
+                  errorText: nameError.value.isEmpty ? null : nameError.value,
+                  validator: (val) => Validators.validateInput(val, AppString.nameDepartment, 3),
+                  onChanged: (val) {
+                    nameError.value =
+                        Validators.validateInput(val, AppString.nameDepartment, 3) ?? '';
+                  },
+                )),
+                SizedBox(height: Dimensions.px12.h),
 
-                  return DropdownButtonFormField<String>(
+                if (!widget.isEdit)
+                  DropdownButtonFormField<String>(
                     value: selectedBranch.value,
                     isExpanded: true,
                     decoration: InputDecoration(
@@ -492,28 +500,115 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
                     }).toList(),
                     onChanged: (val) => selectedBranch.value = val,
                     validator: (val) => val == null ? AppString.pleaseSelectBranch : null,
-                  );
-                }),
+                  ),
               ],
-            ],
+            ),
           ),
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Get.back(),
-          child: Text(
-            AppString.cancel,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Colors.grey),
+        actions: [
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.lightBlue,
+            ),
+            onPressed: () => Get.back(),
+            child: const Text(
+              AppString.cancel,
+              style: TextStyle(color: Colors.white),
+            ),
           ),
-        ),
-        ElevatedButton(
-          onPressed: _submit,
-          child: Text(widget.isEdit ? AppString.update : AppString.create),
-        ),
-      ],
-    );
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.lightBlue,
+            ),
+            onPressed: _submit,
+            child: Text(widget.isEdit ? AppString.update : AppString.save, style: const TextStyle(color: Colors.white),),
+          ),
+        ],
+      );
+    });
   }
+
+  // @override
+  // Widget build(BuildContext context) {
+  //   return AlertDialog(
+  //     title: Text(widget.isEdit ? AppString.editDepartment : AppString.addDepartment),
+  //     content: Form(
+  //       key: _formKey,
+  //       child: SingleChildScrollView(
+  //         child: Column(
+  //           mainAxisSize: MainAxisSize.min,
+  //           children: [
+  //             Obx(() => CustomTextField(
+  //               controller: nameCtrl,
+  //               label: AppString.nameDepartment,
+  //               errorText: nameError.value.isEmpty ? null : nameError.value,
+  //               validator: (val) => Validators.validateInput(val, AppString.nameDepartment, 3),
+  //               onChanged: (val) {
+  //                 nameError.value =
+  //                     Validators.validateInput(val, AppString.nameDepartment, 3) ?? '';
+  //               },
+  //             )),
+  //             // CustomTextField(
+  //             //   controller: nameCtrl,
+  //             //   label: AppString.nameDepartment,
+  //             // ),
+  //             SizedBox(height: Dimensions.px12.h),
+  //             if (!widget.isEdit) ...[
+  //               Obx(() {
+  //                 if (branchController.isLoading.value) {
+  //                   return Center(child: Helper.platformProgressWidget());
+  //                 }
+  //
+  //                 if (branchController.branchListByOrgId.isEmpty) {
+  //                   return const Text(
+  //                     AppString.noBranches,
+  //                     style: TextStyle(color: Colors.red),
+  //                   );
+  //                 }
+  //
+  //                 return DropdownButtonFormField<String>(
+  //                   value: selectedBranch.value,
+  //                   isExpanded: true,
+  //                   decoration: InputDecoration(
+  //                     labelText: AppString.selectBranch,
+  //                     filled: true,
+  //                     fillColor: Colors.blue.shade50,
+  //                     border: OutlineInputBorder(
+  //                       borderRadius: BorderRadius.circular(8),
+  //                       borderSide: BorderSide(color: Colors.grey.shade300),
+  //                     ),
+  //                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+  //                   ),
+  //                   items: branchController.branchListByOrgId.map((branch) {
+  //                     return DropdownMenuItem<String>(
+  //                       value: branch.id.toString(),
+  //                       child: Text(branch.branchName ?? ''),
+  //                     );
+  //                   }).toList(),
+  //                   onChanged: (val) => selectedBranch.value = val,
+  //                   validator: (val) => val == null ? AppString.pleaseSelectBranch : null,
+  //                 );
+  //               }),
+  //             ],
+  //           ],
+  //         ),
+  //       ),
+  //     ),
+  //     actions: [
+  //       ElevatedButton(
+  //         onPressed: () => Get.back(),
+  //         child: Text(
+  //           AppString.cancel,
+  //           style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Colors.grey),
+  //         ),
+  //       ),
+  //       ElevatedButton(
+  //         onPressed: _submit,
+  //         child: Text(widget.isEdit ? AppString.update : AppString.save),
+  //       ),
+  //     ],
+  //   );
+  // }
 
   Future<void> _submit() async {
 

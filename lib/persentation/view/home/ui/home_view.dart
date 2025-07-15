@@ -28,18 +28,18 @@ class HomeView extends StatelessWidget {
       drawer: const AppDrawer(),
         body: Obx(() {
           final controller = Get.find<HomeController>();
-
           return controller.isGridLoaded.value == false
               ? const Center(child: CircularProgressIndicator()) // ✅ Single loader
               : Padding(
             padding: EdgeInsets.symmetric(horizontal: Dimensions.px16.r, vertical: Dimensions.px10.h),
             child: SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Filter dropdown
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: Dimensions.px12.w, vertical: Dimensions.px10.h),
+                    padding: EdgeInsets.symmetric(horizontal: Dimensions.px4.r, vertical: Dimensions.px10.h),
                     child: Container(
                       width: double.infinity,
                       padding: EdgeInsets.symmetric(horizontal: Dimensions.px12.w, vertical: Dimensions.px6.h),

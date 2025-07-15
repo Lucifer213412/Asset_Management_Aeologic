@@ -565,6 +565,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
                     controller.userNameError.value = Validators.validateName(val, AppString.userName, 3) ?? '';
                   },
                   validator: (val) => Validators.validateName(val, AppString.userName, 3),
+                  hintText: " Enter User Name",
                 )),
 
                 // CustomInputField(
@@ -594,6 +595,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
                     controller.phoneError.value = Validators.validatePhone(val) ?? '';
                   },
                   validator: Validators.validatePhone,
+                  hintText: "Enter Phone Number",
                 )),
                 SizedBox(height: Dimensions.px10.h),
                 _buildSectionTitle(AppString.email),
@@ -607,6 +609,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
                     controller.emailError.value = Validators.validateEmail(val) ?? '';
                   },
                   validator: Validators.validateEmail,
+                  hintText: "Enter Email ID",
                 )),
 
                 // CustomInputField(
@@ -772,6 +775,9 @@ class _CreateUserPageState extends State<CreateUserPage> {
                   width: double.infinity,
                   height: Dimensions.px50.h,
                   child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.lightBlue,
+                    ),
                     onPressed: () {
                       if (_formKey.currentState!.validate()) {
                         final userRequest = StandardUserRequest(
@@ -795,7 +801,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
                       }
                     },
                     //icon: const Icon(Icons.check_circle),
-                    label: Text(widget.isEdit == true ? AppString.update : AppString.save),
+                    label: Text(widget.isEdit == true ? AppString.update : AppString.save, style: const TextStyle(color: Colors.white),),
                   ),
                 ),
               ],
@@ -833,6 +839,10 @@ class _CreateUserPageState extends State<CreateUserPage> {
         labelText: label,
         border: const OutlineInputBorder(),
         errorText: errorText?.isEmpty ?? true ? null : errorText,
+        focusedBorder: OutlineInputBorder(
+          borderSide: const BorderSide(color: Colors.blue, width: 2),
+          borderRadius: BorderRadius.circular(4),
+        ),
       ),
       hint: Text(hintText), // This is the hint
       items: items.map((item) {

@@ -145,9 +145,9 @@ class DialogsBox {
             ),
           ],
         ),
-        content: Text(
-          "${AppString.deleteSelectAlertMessage} $title \"$name\"?",
-          style: const TextStyle(fontSize: 15, color: Colors.black87),
+        content: const Text(
+          "${AppString.deleteSelectAlertMessage}",
+          style: TextStyle(fontSize: 15, color: Colors.black87),
         ),
         actionsPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         actions: [

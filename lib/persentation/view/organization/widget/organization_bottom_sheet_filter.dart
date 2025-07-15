@@ -441,10 +441,13 @@ class OrganizationFilterBottomSheet extends StatelessWidget {
         children: [
           // Left column (Created From + Select Date) and Right column (Created To + Reset)
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               // Column 1: Created From + Select Date
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.max,
+                  crossAxisAlignment:CrossAxisAlignment.start,
                   children: [
                     _dateButton(
                       label: 'Created From',
@@ -464,10 +467,12 @@ class OrganizationFilterBottomSheet extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(width: 8.w),
+              SizedBox(width: 55.w),
               // Column 2: Created To + Reset Button
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.max,
+                  crossAxisAlignment:CrossAxisAlignment.start,
                   children: [
                     _dateButton(
                       label: 'Created To',
@@ -478,8 +483,10 @@ class OrganizationFilterBottomSheet extends StatelessWidget {
                     ),
                     SizedBox(height: 10.h),
                     TextButton.icon(
-                      icon: Icon(Icons.refresh),
-                      label: const Text("Reset"),
+                      icon: const Icon(Icons.refresh, color: Colors.blue),
+                      label: const Text("Reset", style: TextStyle(color: Colors.blue)),
+                      // icon: Icon(Icons.refresh),
+                      // label: const Text("Reset"),
                       onPressed: () {
                         if (controller.createdFrom.value.isEmpty &&
                             controller.createdTo.value.isEmpty &&
@@ -503,8 +510,15 @@ class OrganizationFilterBottomSheet extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               ElevatedButton.icon(
-                icon: const Icon(Icons.filter_alt),
-                label: const Text("Apply Filters"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                ),
+                icon: const Icon(Icons.filter_alt, color: Colors.white),
+                label: const Text("Apply Filters", style: TextStyle(color: Colors.white)),
+                // icon: const Icon(Icons.filter_alt),
+                // label: const Text("Apply Filters"),
                 onPressed: () {
                   if (!isCreatedDateRangeValid) {
                     showErrorSnackBar(message: "Please select both 'Created From' and 'Created To' dates.");
@@ -535,8 +549,15 @@ class OrganizationFilterBottomSheet extends StatelessWidget {
                 },
               ),
               ElevatedButton.icon(
-                icon: const Icon(Icons.delete),
-                label: const Text("Clear Filters"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                ),
+                icon: const Icon(Icons.delete, color: Colors.white),
+                label: const Text("Clear Filters", style: TextStyle(color: Colors.white)),
+                // icon: const Icon(Icons.delete),
+                // label: const Text("Clear Filters"),
                 onPressed: () {
                   controller.createdFrom.value = '';
                   controller.createdTo.value = '';
@@ -574,13 +595,20 @@ class OrganizationFilterBottomSheet extends StatelessWidget {
       }
 
       return TextButton.icon(
-        icon: Icon(icon, color: isDisabled ? Colors.grey : null),
+        icon: Icon(icon, color: isDisabled ? Colors.grey : Colors.blue),
         label: Text(
           dateValue.value.isEmpty
               ? label
               : DateFormat('yyyy-MM-dd').format(DateTime.parse(dateValue.value)),
-          style: TextStyle(color: isDisabled ? Colors.grey : null),
+          style: TextStyle(color: isDisabled ? Colors.grey : Colors.blue),
         ),
+        // icon: Icon(icon, color: isDisabled ? Colors.grey : null),
+        // label: Text(
+        //   dateValue.value.isEmpty
+        //       ? label
+        //       : DateFormat('yyyy-MM-dd').format(DateTime.parse(dateValue.value)),
+        //   style: TextStyle(color: isDisabled ? Colors.grey : null),
+        // ),
         onPressed: isDisabled
             ? null
             : () async {

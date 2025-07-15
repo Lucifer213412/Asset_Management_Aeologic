@@ -29,7 +29,7 @@ class DepartmentController extends BaseController {
 
   final RxString createdFrom = ''.obs;
   final RxString createdTo = ''.obs;
-  //final RxString selectedDate = ''.obs;
+  final RxString selectedDate = ''.obs;
   // final RxString updatedFrom = ''.obs;
   // final RxString updatedTo = ''.obs;
 
@@ -108,7 +108,7 @@ class DepartmentController extends BaseController {
         limit: 10,
         createdFrom: createdFrom.value.isNotEmpty ? createdFrom.value : null,
         createdTo: createdTo.value.isNotEmpty ? createdTo.value : null,
-        //selectedDate: selectedDate.value.isNotEmpty ? selectedDate.value : null,
+        selectedDate: selectedDate.value.isNotEmpty ? selectedDate.value : null,
       );
 
       totalPages = response.data?.pagination?.totalPages ?? 1;

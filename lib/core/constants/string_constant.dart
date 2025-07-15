@@ -1,10 +1,10 @@
 class AppString {
 ///loginModule
   static const String password = 'Password';
-  static const String email = 'Email';
+  static const String email = 'Email ID';
   static const String login = 'Login';
-  static const String enterEmail = 'Enter email';
-  static const String enterPassword = 'Enter password';
+  static const String enterEmail = 'Enter Email';
+  static const String enterPassword = 'Enter Password';
 ///homeModule
   static const String home = 'Home';
   static const String id = 'ID:';
@@ -17,9 +17,10 @@ class AppString {
   static const String nameOrganization = 'Organization Name';
   static const String editOrganization = 'Edit Organization';
   static const String newOrganization = 'New Organization';
+  static const String addOrganization = 'Add Organization';
   static const String selectOrganization = 'Select Organization';
   static const String noOrganization = 'No organization available';
-  static const String pleaseSelectOrganization = "Please first select organization";
+  static const String pleaseSelectOrganization = "Please select organization";
   ///branchModule
   static const String branch = 'Branch';
   static const String branches = 'Branches';
@@ -32,7 +33,7 @@ class AppString {
   static const String filterBranches = 'Filter Branches';
   static const String location = 'Location';
   static const String noBranch = 'No branch available';
-  static const String pleaseSelectBranch = "Please first select branch";
+  static const String pleaseSelectBranch = "Please select branch";
   static const String noBranches = "No branches in selected organization";
   static const String state = 'State';
   static const String city = 'City';
@@ -47,6 +48,7 @@ class AppString {
   static const String requiredNameDepartment = 'Department name is required';
   static const String editDepartment = 'Edit Department';
   static const String newDepartment = 'New Department';
+  static const String addDepartment = 'Add Department';
   static const String filterDepartment = 'Filter Departments';
   static const String noDepartment = 'No Department available';
   static const String noDepartments = "No departments in selected branch";
@@ -63,9 +65,10 @@ class AppString {
   static const String user = 'User';
   static const String userRole = 'User Role';
   static const String userEmail = 'User Email';
-  static const String userName  = 'Username';
+  static const String userName  = 'User Name';
   static const String userInfo  = 'UserInfo';
-  static const String phone = 'Phone';
+  static const String userRegistration  = 'User Registration';
+  static const String phone = 'Phone Number';
   static const String status = 'Status';
   static const String selectStatus = 'Select Status';
   static const String pleaseSelectStatus = 'Please select status';
@@ -124,7 +127,7 @@ class AppString {
   static const String  completeAllDetails = 'Please complete all fields';
   static const String  deleteSelectedAlert = 'Delete Selected';
   static const String  deleteAlertMessage = 'Are you sure to delete all ';
-  static const String  deleteSelectAlertMessage = 'Are you sure to delete selected ';
+  static const String  deleteSelectAlertMessage = 'Are you sure to delete this ? ';
 
 
   ///assetModule

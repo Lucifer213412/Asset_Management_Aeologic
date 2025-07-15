@@ -82,6 +82,10 @@ class OrganizationView extends GetView<OrganizationController> {
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.r),
                   ),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: const BorderSide(color: Colors.blue, width: 2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ),
@@ -204,49 +208,69 @@ class OrganizationView extends GetView<OrganizationController> {
     );
   }
 
-  void showCreateOrganizationDialog(
-      {required BuildContext context,
-      bool isEdit = false,
-      OrganizationResult? org}) {
+  void showCreateOrganizationDialog({
+    required BuildContext context,
+    bool isEdit = false,
+    OrganizationResult? org,
+  }) {
     final nameController = TextEditingController(text: org?.organizationName);
     final formKey = GlobalKey<FormState>();
+    final RxString nameError = ''.obs; // ✅ Add observable for live validation
 
     Get.dialog(
       AlertDialog(
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Dimensions.px12.r)),
+          borderRadius: BorderRadius.circular(Dimensions.px12.r),
+        ),
         title: Text(
-            isEdit ? AppString.editOrganization : AppString.newOrganization),
+          isEdit ? AppString.editOrganization : AppString.addOrganization,
+        ),
         content: Form(
           key: formKey,
-          child: TextFormField(
-            controller: nameController,
-            validator: (val) => Validators.validateInput(val, AppString.nameOrganization, 3),
-            //validator: Validators.validateName,
-            decoration: InputDecoration(
-              labelText: AppString.nameOrganization,
-              border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(Dimensions.px8.r)),
-              filled: true,
-              fillColor: Colors.blue.shade50,
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildSectionTitle(AppString.nameOrganization),
+              SizedBox(height: 8.h),
+              Obx(() => TextFormField(
+                controller: nameController,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                validator: (val) => Validators.validateInput(val, AppString.nameOrganization, 3),
+                onChanged: (val) {
+                  nameError.value =
+                      Validators.validateInput(val, AppString.nameOrganization, 3) ?? '';
+                },
+                decoration: InputDecoration(
+                  errorText: nameError.value.isEmpty ? null : nameError.value,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(Dimensions.px8.r),
+                  ),
+                  filled: true,
+                  fillColor: Colors.blue.shade50,
+                ),
+              )),
+            ],
           ),
         ),
         actions: [
-          TextButton(
+          ElevatedButton(
             onPressed: Get.back,
             child: const Text(AppString.cancel),
           ),
           ElevatedButton(
-            child: Text(isEdit ? AppString.update : AppString.create),
+            child: Text(isEdit ? AppString.update : AppString.save),
             onPressed: () {
+              nameError.value = Validators
+                  .validateInput(nameController.text.trim(), AppString.nameOrganization, 3) ??
+                  '';
               if (formKey.currentState?.validate() ?? false) {
                 final name = nameController.text.trim();
                 final request =
-                    StandardOrganizationRequest(organizationName: name);
+                StandardOrganizationRequest(organizationName: name);
                 isEdit
                     ? controller.updateOrganization(org!.id ?? '', request)
-                    : controller.addOrganization(nameController.text.trim());
+                    : controller.addOrganization(name);
                 Get.back();
                 nameController.clear();
               }
@@ -254,6 +278,12 @@ class OrganizationView extends GetView<OrganizationController> {
           )
         ],
       ),
+    );
+  }
+  Widget _buildSectionTitle(String title) {
+    return Text(
+      title,
+      style: TextStyle(fontSize: Dimensions.px16.sp, fontWeight: FontWeight.bold, color: Colors.blueAccent),
     );
   }
 }

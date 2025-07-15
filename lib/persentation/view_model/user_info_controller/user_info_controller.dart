@@ -812,7 +812,7 @@ class UserController extends BaseController {
       final response = await userService.createUser(newUser);
 
       if (response != null) {
-        fetchUsers(); // Refresh list
+        await fetchUsers(); // Refresh list
         clearFields();
         Get.back();
         showSuccessSnackBar(message:response.message ?? '');

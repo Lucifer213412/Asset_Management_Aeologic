@@ -428,19 +428,19 @@ class DashboardGrid extends GetView<HomeController> {
 
       // Define cards for each role
       final List<Map<String, dynamic>> superAdminItems = [
-        {'label': 'Organization', 'icon': Icons.business, 'color': Colors.indigo, 'value': controller.dashboardData.value?.counts?.organizations.toString() ?? "0", 'index': 1},
-        {'label': 'Branch', 'icon': Icons.apartment, 'color': Colors.teal, 'value': controller.dashboardData.value?.counts?.branches.toString() ?? "0", 'index': 2},
-        {'label': 'Department', 'icon': Icons.account_tree, 'color': Colors.blue, 'value': controller.dashboardData.value?.counts?.departments.toString() ?? "0", 'index': 3},
-        {'label': 'Users', 'icon': Icons.people, 'color': Colors.deepPurple, 'value': controller.dashboardData.value?.counts?.users.toString() ?? "0", 'index': 4},
-        {'label': 'Assets', 'icon': Icons.devices, 'color': Colors.orange, 'value': controller.dashboardData.value?.counts?.assets.toString() ?? "0", 'index': 5},
+        {'label': 'Users', 'icon': Icons.groups, 'color': Colors.deepPurple, 'value': controller.dashboardData.value?.counts?.users.toString() ?? "0", 'index': 1},
+        {'label': 'Organization', 'icon': Icons.business, 'color': Colors.indigo, 'value': controller.dashboardData.value?.counts?.organizations.toString() ?? "0", 'index': 2},
+        {'label': 'Branch', 'icon': Icons.share, 'color': Colors.teal, 'value': controller.dashboardData.value?.counts?.branches.toString() ?? "0", 'index': 3},
+        {'label': 'Department', 'icon': Icons.shopping_bag_outlined, 'color': Colors.blue, 'value': controller.dashboardData.value?.counts?.departments.toString() ?? "0", 'index': 4},
+        {'label': 'Assets', 'icon': Icons.add_box, 'color': Colors.orange, 'value': controller.dashboardData.value?.counts?.assets.toString() ?? "0", 'index': 5},
       ];
 
       final List<Map<String, dynamic>> adminItems = [
+        {'label': 'Users', 'icon': Icons.people, 'color': Colors.deepPurple, 'value': controller.dashboardData.value?.counts?.users.toString() ?? "0", 'index': 1},
         // Organization excluded
-        {'label': 'Branch', 'icon': Icons.apartment, 'color': Colors.teal, 'value': controller.dashboardData.value?.counts?.branches.toString() ?? "0", 'index': 2},
-        {'label': 'Department', 'icon': Icons.account_tree, 'color': Colors.blue, 'value': controller.dashboardData.value?.counts?.departments.toString() ?? "0", 'index': 3},
-        {'label': 'Users', 'icon': Icons.people, 'color': Colors.deepPurple, 'value': controller.dashboardData.value?.counts?.users.toString() ?? "0", 'index': 4},
-        {'label': 'Assets', 'icon': Icons.devices, 'color': Colors.orange, 'value': controller.dashboardData.value?.counts?.assets.toString() ?? "0", 'index': 5},
+        {'label': 'Branch', 'icon': Icons.share, 'color': Colors.teal, 'value': controller.dashboardData.value?.counts?.branches.toString() ?? "0", 'index': 3},
+        {'label': 'Department', 'icon': Icons.shopping_bag_outlined, 'color': Colors.blue, 'value': controller.dashboardData.value?.counts?.departments.toString() ?? "0", 'index': 4},
+        {'label': 'Assets', 'icon': Icons.add_box, 'color': Colors.orange, 'value': controller.dashboardData.value?.counts?.assets.toString() ?? "0", 'index': 5},
       ];
 
       // Pick list based on role
@@ -449,7 +449,7 @@ class DashboardGrid extends GetView<HomeController> {
       return GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.symmetric(horizontal: 12.w),
+        padding: EdgeInsets.symmetric(horizontal: 1.r),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: crossAxisCount,
           crossAxisSpacing: Dimensions.px12.w,

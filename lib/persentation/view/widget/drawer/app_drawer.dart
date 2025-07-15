@@ -110,8 +110,10 @@ class _AppDrawerState extends State<AppDrawer> {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<NavigationController>();
-    final Color headerColor = Theme.of(context).primaryColor;
+    final Color headerColor = Theme.of(context).primaryColorDark;
     final Color lightBackground = headerColor.withOpacity(0.05);
+    final RxString selectedModule = ''.obs;
+
 
     return Drawer(
       child: Column(
@@ -124,6 +126,7 @@ class _AppDrawerState extends State<AppDrawer> {
               color: headerColor,
             ),
             currentAccountPicture: CircleAvatar(
+              backgroundColor: Colors.white,
               backgroundImage: (userProfile != null && userProfile!.isNotEmpty)
                   ? NetworkImage(userProfile!)
                   : null,
@@ -133,7 +136,7 @@ class _AppDrawerState extends State<AppDrawer> {
                     ? userName![0].toUpperCase()
                     : '?'),
                 style: const TextStyle(
-                  color: Color(0xFF6A4FB6),
+                  color: Colors.blue,
                   fontWeight: FontWeight.bold,
                   fontSize: 24,
                 ),
@@ -141,9 +144,6 @@ class _AppDrawerState extends State<AppDrawer> {
                   : null,
             ),
           ),
-
-
-
           Expanded(
             child: ListView(
               children: [
@@ -151,7 +151,7 @@ class _AppDrawerState extends State<AppDrawer> {
 
                 // List for SuperAdmin
                 if (userRole == 'SUPERADMIN') ...[
-                  _drawerItem(icon: Icons.groups, label: 'User Info', index: 1, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.groups, label: 'User Registration', index: 1, theme: Theme.of(context)),
                   _drawerItem(icon: Icons.business, label: 'Organization', index: 2, theme: Theme.of(context)),
                   _drawerItem(icon: Icons.share, label: 'Branch', index: 3, theme: Theme.of(context)),
                   _drawerItem(icon: Icons.shopping_bag_outlined, label: 'Department', index: 4, theme: Theme.of(context)),
@@ -160,7 +160,7 @@ class _AppDrawerState extends State<AppDrawer> {
 
                 // List for Admin
                 if (userRole == 'ADMIN' || userRole == 'MANAGER') ...[
-                  _drawerItem(icon: Icons.groups, label: 'User Info', index: 1, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.groups, label: 'User Registration', index: 1, theme: Theme.of(context)),
                   _drawerItem(icon: Icons.share , label: 'Branch', index: 3, theme: Theme.of(context)),
                   _drawerItem(icon: Icons.shopping_bag_outlined, label: 'Department', index: 4, theme: Theme.of(context)),
                   _drawerItem(icon: Icons.add_box, label: 'Add Asset', index: 5, theme: Theme.of(context)),
@@ -168,10 +168,37 @@ class _AppDrawerState extends State<AppDrawer> {
 
                 const Divider(),
                 ListTile(
-                  leading: Icon(Icons.account_circle, color: Theme.of(context).iconTheme.color),
-                  title: Text('Profile', style: Theme.of(context).textTheme.bodyMedium),
+                  leading: Icon(Icons.account_circle, color: controller.currentIndex.value == 6
+                      ? Colors.blue
+                      : Colors.black,),
+                  title: Obx(() => Text(
+                    'Profile',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: controller.currentIndex.value == 6
+                          ? FontWeight.bold
+                          : FontWeight.normal,
+                      color: controller.currentIndex.value == 6
+                          ? Colors.blue
+                          : Colors.black,
+                    ),
+                  )),
                   onTap: () => controller.changePage(6),
+                  selected: controller.currentIndex.value == 6,
+                  selectedTileColor: Theme.of(context).primaryColorLight.withOpacity(0.2),
                 ),
+
+                // ListTile(
+                //   leading: Icon(Icons.account_circle, color: Theme.of(context).iconTheme.color),
+                //   title: Text('Profile', style: theme.textTheme.bodyMedium?.copyWith(
+                //       fontWeight: controller.currentIndex.value == index
+                //           ? FontWeight.bold
+                //           : FontWeight.normal,
+                //       color: controller.currentIndex.value == index
+                //           ? Colors.blue
+                //           : Colors.lightBlue
+                //   ),),
+                //   onTap: () => controller.changePage(6),
+                // ),
               ],
             ),
           ),
@@ -241,8 +268,19 @@ class _AppDrawerState extends State<AppDrawer> {
   }) {
     final controller = Get.find<NavigationController>();
     return Obx(() => ListTile(
-      leading: Icon(icon, color: theme.iconTheme.color),
-      title: Text(label, style: theme.textTheme.bodyMedium),
+      leading: Icon(icon,
+          color: controller.currentIndex.value == index
+              ? Colors.blue
+              : Colors.black
+      ),
+      title: Text(label, style: theme.textTheme.bodyMedium?.copyWith(
+        fontWeight: controller.currentIndex.value == index
+            ? FontWeight.bold
+            : FontWeight.normal,
+        color: controller.currentIndex.value == index
+          ? Colors.blue
+            : Colors.black
+      ),),
       selected: controller.currentIndex.value == index,
       selectedTileColor: theme.primaryColorLight.withOpacity(0.2),
       selectedColor: theme.primaryColor,

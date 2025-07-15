@@ -64,6 +64,8 @@ class LoginPage extends StatelessWidget {
                   const Text(AppString.userEmail),
                   SizedBox(height: Dimensions.px8.h),
                   CustomTextField(
+                    textInputType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
                   //  label: AppString.email,
                     validator: (value) {
                       if (value == null || value.isEmpty) return AppString.enterEmail;
@@ -71,7 +73,7 @@ class LoginPage extends StatelessWidget {
                       return null;
                     },
                   ),
-                  SizedBox(height: Dimensions.px20.h),
+                  SizedBox(height: Dimensions.px10.h),
                   const Text(AppString.password),
                   SizedBox(height: Dimensions.px8.h),
                   // Wrap only the password field in Obx

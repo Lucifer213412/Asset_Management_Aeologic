@@ -271,47 +271,47 @@ class ProfilePage extends StatelessWidget {
               ),
             ),
             SizedBox(height: Dimensions.px20.h),
-            Center(
-              child: ElevatedButton.icon(
-                icon: const Icon(Icons.logout, color: Colors.white),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.redAccent,
-                  padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 12.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                ),
-                label: Text(
-                  'Logout',
-                  style: TextStyle(fontSize: 16.sp, color: Colors.white),
-                ),
-                onPressed: () {
-                  DialogsBox.showLogoutDialog(
-                    context: context,
-                    onCancel: () => Get.back(),
-                    onConfirm: () {
-                      SharedPreference.clearAll();
-                      Get.offAllNamed(Routes.loginViewRoute);
-                    },
-                  );
-                },
-
-                // onPressed: () {
-                //   Get.defaultDialog(
-                //     title: "Logout",
-                //     middleText: "Are you sure you want to logout?",
-                //     textConfirm: "Yes",
-                //     textCancel: "Cancel",
-                //     confirmTextColor: Colors.white,
-                //     buttonColor: Colors.redAccent,
-                //     onConfirm: () {
-                //       SharedPreference.clearAll();
-                //       Get.offAllNamed(Routes.loginViewRoute);
-                //     },
-                //   );
-                // },
-              ),
-            ),
+            // Center(
+            //   child: ElevatedButton.icon(
+            //     icon: const Icon(Icons.logout, color: Colors.white),
+            //     style: ElevatedButton.styleFrom(
+            //       backgroundColor: Colors.redAccent,
+            //       padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 12.h),
+            //       shape: RoundedRectangleBorder(
+            //         borderRadius: BorderRadius.circular(8.r),
+            //       ),
+            //     ),
+            //     label: Text(
+            //       'Logout',
+            //       style: TextStyle(fontSize: 16.sp, color: Colors.white),
+            //     ),
+            //     onPressed: () {
+            //       DialogsBox.showLogoutDialog(
+            //         context: context,
+            //         onCancel: () => Get.back(),
+            //         onConfirm: () {
+            //           SharedPreference.clearAll();
+            //           Get.offAllNamed(Routes.loginViewRoute);
+            //         },
+            //       );
+            //     },
+            //
+            //     // onPressed: () {
+            //     //   Get.defaultDialog(
+            //     //     title: "Logout",
+            //     //     middleText: "Are you sure you want to logout?",
+            //     //     textConfirm: "Yes",
+            //     //     textCancel: "Cancel",
+            //     //     confirmTextColor: Colors.white,
+            //     //     buttonColor: Colors.redAccent,
+            //     //     onConfirm: () {
+            //     //       SharedPreference.clearAll();
+            //     //       Get.offAllNamed(Routes.loginViewRoute);
+            //     //     },
+            //     //   );
+            //     // },
+            //   ),
+            // ),
 
             SizedBox(height: Dimensions.px20.h),
           ],
