@@ -557,16 +557,32 @@ class _CreateUserPageState extends State<CreateUserPage> {
                 _buildSectionTitle(AppString.userName),
                 Obx(() => CustomInputField(
                   controller: controller.nameController,
-                  //label: AppString.userName,
                   inputType: TextInputType.name,
-                  errorText: controller.userNameError.value.isEmpty ? null : controller.userNameError.value,
+                  maxLength: 25, // ← Enforce max length here
+                  errorText: controller.userNameError.value.isEmpty
+                      ? null
+                      : controller.userNameError.value,
                   onChanged: (val) {
                     controller.isNameDirty.value = true;
-                    controller.userNameError.value = Validators.validateName(val, AppString.userName, 3) ?? '';
+                    controller.userNameError.value =
+                        Validators.validateName(val, AppString.userName, 3) ?? '';
                   },
-                  validator: (val) => Validators.validateName(val, AppString.userName, 3),
+                  validator: (val) =>
+                      Validators.validateName(val, AppString.userName, 3),
                   hintText: " Enter User Name",
                 )),
+                // Obx(() => CustomInputField(
+                //   controller: controller.nameController,
+                //   //label: AppString.userName,
+                //   inputType: TextInputType.name,
+                //   errorText: controller.userNameError.value.isEmpty ? null : controller.userNameError.value,
+                //   onChanged: (val) {
+                //     controller.isNameDirty.value = true;
+                //     controller.userNameError.value = Validators.validateName(val, AppString.userName, 3) ?? '';
+                //   },
+                //   validator: (val) => Validators.validateName(val, AppString.userName, 3),
+                //   hintText: " Enter User Name",
+                // )),
 
                 // CustomInputField(
                 //     controller: controller.nameController,
