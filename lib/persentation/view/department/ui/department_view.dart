@@ -333,6 +333,7 @@ class DepartmentView extends GetView<DepartmentController> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
+                cursorColor: Colors.blue,
               ),
             ),
             Expanded(

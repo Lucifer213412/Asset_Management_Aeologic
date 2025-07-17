@@ -433,6 +433,7 @@ class DashboardGrid extends GetView<HomeController> {
         {'label': 'Branch', 'icon': Icons.share, 'color': Colors.teal, 'value': controller.dashboardData.value?.counts?.branches.toString() ?? "0", 'index': 3},
         {'label': 'Department', 'icon': Icons.shopping_bag_outlined, 'color': Colors.blue, 'value': controller.dashboardData.value?.counts?.departments.toString() ?? "0", 'index': 4},
         {'label': 'Assets', 'icon': Icons.add_box, 'color': Colors.orange, 'value': controller.dashboardData.value?.counts?.assets.toString() ?? "0", 'index': 5},
+
       ];
 
       final List<Map<String, dynamic>> adminItems = [

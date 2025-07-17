@@ -47,6 +47,7 @@ class CustomTextField extends StatelessWidget {
               onPressed: controller.togglePasswordVisibility,
             ),
                   ),
+              cursorColor: Colors.blue,
                 ),
           ),
         ))
@@ -62,7 +63,12 @@ class CustomTextField extends StatelessWidget {
                  //   labelText: label,
                     contentPadding: EdgeInsets.only(left: 10.w),
             border: OutlineInputBorder(),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: const BorderSide(color: Colors.blue, width: 2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
+                cursorColor: Colors.blue,
                 ),
           ),
         );

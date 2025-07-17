@@ -87,6 +87,7 @@ class OrganizationView extends GetView<OrganizationController> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
+                cursorColor: Colors.blue,
               ),
             ),
 
@@ -234,6 +235,7 @@ class OrganizationView extends GetView<OrganizationController> {
               _buildSectionTitle(AppString.nameOrganization),
               SizedBox(height: 8.h),
               Obx(() => TextFormField(
+                maxLength: 25,
                 controller: nameController,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
                 validator: (val) => Validators.validateInput(val, AppString.nameOrganization, 3),
@@ -248,18 +250,31 @@ class OrganizationView extends GetView<OrganizationController> {
                   ),
                   filled: true,
                   fillColor: Colors.blue.shade50,
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: const BorderSide(color: Colors.blue, width: 2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  hintText: "Enter organization name",
+                  counterText: '',
                 ),
+                cursorColor: Colors.blue,
               )),
             ],
           ),
         ),
+
         actions: [
           ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.blue, ),
             onPressed: Get.back,
-            child: const Text(AppString.cancel),
+            child: const Text(AppString.cancel, style: TextStyle(color: Colors.white),),
           ),
+          SizedBox(width: 50.w),
           ElevatedButton(
-            child: Text(isEdit ? AppString.update : AppString.save),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.blue, ),
+            child: Text(isEdit ? AppString.update : AppString.save, style: TextStyle(color: Colors.white),),
             onPressed: () {
               nameError.value = Validators
                   .validateInput(nameController.text.trim(), AppString.nameOrganization, 3) ??

@@ -403,6 +403,7 @@ class UserInfoView extends GetView<UserController> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
+                cursorColor: Colors.blue,
               ),
             ),
             Expanded(

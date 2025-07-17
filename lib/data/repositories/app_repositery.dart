@@ -6,6 +6,14 @@ import 'package:assest_managment/domain/model/asset/create_asset/create_asset_re
 import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
 import 'package:assest_managment/domain/model/asset/update_asset/update_asset_response_model.dart';
+import 'package:assest_managment/domain/model/assignAsset/create_assign_asset/create_assign_asset_request_model.dart';
+import 'package:assest_managment/domain/model/assignAsset/create_assign_asset/create_assign_asset_response_model.dart';
+import 'package:assest_managment/domain/model/assignAsset/delete_assign_asset/delete_assign_asset_by_id.dart';
+import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/assign_asset_response_model.dart';
+import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_asset_by_department_id_model.dart';
+import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_users_by_department_id_model.dart';
+import 'package:assest_managment/domain/model/assignAsset/update_assign_asset/update_assign_asset_by_id_request_model.dart';
+import 'package:assest_managment/domain/model/assignAsset/update_assign_asset/update_assign_asset_by_id_response.dart';
 import 'package:assest_managment/domain/model/auth/log_in_response_model.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_id_model.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
@@ -86,8 +94,10 @@ class AppRepository {
 
   // Future<DataState<BranchResponse>> getBranchList({String search = '', int page = 1, int limit = 10}) =>
   //     _apiImpl.getBranchList(search: search, page: page, limit: limit);
-  Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId) =>
-      _apiImpl.getBranchListByOrgID(orgId);
+  Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId, {int page = 1, int limit = 10}) =>
+      _apiImpl.getBranchListByOrgID(orgId, page: page, limit: limit);
+  // Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId) =>
+  //     _apiImpl.getBranchListByOrgID(orgId);
   Future<DataState<BranchByIdModel>> getBranchById(String id) =>
       _apiImpl.getBranchById(id);
   Future<DataState<CreateBranchResponse>> createBranch(CreateBranchRequestModel data) =>
@@ -187,6 +197,26 @@ class AppRepository {
       _apiImpl.updateAssetById(id, data);
 
 
+  //AssignAsset
+  Future<DataState<AssetAssignmentsResponse>> getAssignAssetList({String search = '',int page = 1, int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    String? selectedDate,
+  }) => _apiImpl.getAssignAssetList(search: search, page: page, limit: limit,
+    createdFrom: createdFrom,
+    createdTo: createdTo,
+    selectedDate: selectedDate,
+  );
+  Future<DataState<AssignAssetResponse>> createAssignAsset(AssignAssetRequest data) =>
+      _apiImpl.createAssignAsset(data);
+  Future<DataState<DeleteAssignAssetResponse>> deleteAssignAssetById(String id) =>
+      _apiImpl.deleteAssignAssetById(id);
+  // Future<DataState<void>> bulkDeleteAssignAssets(List<String> ids) =>
+  //     _apiImpl.bulkDeleteAssignAssets(ids);
+  Future<DataState<UpdateAssignAssetResponse>> updateAssignAssetById(String id, UpdateAssignAssetRequest data) =>
+      _apiImpl.updateAssignAssetById(id, data);
+
+
   // Dashboard
   Future<DataState<DashboardResponse>> getDashboard({String period = '7days'}) => _apiImpl.getDashboard(period: period);
 
@@ -195,4 +225,14 @@ class AppRepository {
   // Other
   Future<DataState<List<int>>> downloadExcelTemplate() =>
       _apiImpl.downloadExcelTemplate();
+
+  //AssignAsset
+  Future<DataState<AssetsResponse>> getAssetsByDepartmentId(String departmentId) =>
+      _apiImpl.getAssetsByDepartmentId(departmentId);
+  @override
+  Future<DataState<UsersResponse>> getUserByDepartmentId(String departmentId) =>
+      _apiImpl.getUserByDepartmentId(departmentId);
+
+
+
 }

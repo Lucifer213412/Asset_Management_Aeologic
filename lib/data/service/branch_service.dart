@@ -137,9 +137,9 @@ class BranchService {
   //   return BranchResponse();
   // }
 
-  Future<BranchResponseByOrgId> getBranchListByOrgID(String orgId) async {
+  Future<BranchResponseByOrgId> getBranchListByOrgID(String orgId, {int page = 1, int limit = 10}) async {
     try {
-      final DataState<BranchResponseByOrgId> result = await appRepository.getBranchListByOrgID(orgId);
+      final DataState<BranchResponseByOrgId> result = await appRepository.getBranchListByOrgID(orgId, page: page, limit: limit);
 
       if (result is DataSuccess && result.data != null) {
         AppLogger.log("getBranchList successful.");
@@ -150,16 +150,41 @@ class BranchService {
         showErrorSnackBar(
           message: result.error ?? AppString.defaultErrorMessage,
         );
-        return BranchResponseByOrgId( );
+        return BranchResponseByOrgId();
       }
     } catch (e) {
       AppLogger.logError("Unexpected error in getBranchList: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
-      return BranchResponseByOrgId(message:e.toString(), );
+      return BranchResponseByOrgId(message: e.toString());
     }
 
     return BranchResponseByOrgId();
   }
+
+
+  // Future<BranchResponseByOrgId> getBranchListByOrgID(String orgId) async {
+  //   try {
+  //     final DataState<BranchResponseByOrgId> result = await appRepository.getBranchListByOrgID(orgId);
+  //
+  //     if (result is DataSuccess && result.data != null) {
+  //       AppLogger.log("getBranchList successful.");
+  //       return result.data!;
+  //     } else if (result is DataFailed) {
+  //       AppLogger.logError("getBranchList failed: ${result.error ?? 'Unknown error'}");
+  //
+  //       showErrorSnackBar(
+  //         message: result.error ?? AppString.defaultErrorMessage,
+  //       );
+  //       return BranchResponseByOrgId( );
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Unexpected error in getBranchList: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //     return BranchResponseByOrgId(message:e.toString(), );
+  //   }
+  //
+  //   return BranchResponseByOrgId();
+  // }
 
   Future<CreateBranchResponse?> createBranch(CreateBranchRequestModel data) async {
     try {

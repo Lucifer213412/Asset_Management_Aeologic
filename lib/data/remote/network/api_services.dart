@@ -6,6 +6,14 @@ import 'package:assest_managment/domain/model/asset/create_asset/create_asset_re
 import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
 import 'package:assest_managment/domain/model/asset/update_asset/update_asset_response_model.dart';
+import 'package:assest_managment/domain/model/assignAsset/create_assign_asset/create_assign_asset_request_model.dart';
+import 'package:assest_managment/domain/model/assignAsset/create_assign_asset/create_assign_asset_response_model.dart';
+import 'package:assest_managment/domain/model/assignAsset/delete_assign_asset/delete_assign_asset_by_id.dart';
+import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/assign_asset_response_model.dart';
+import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_asset_by_department_id_model.dart';
+import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_users_by_department_id_model.dart';
+import 'package:assest_managment/domain/model/assignAsset/update_assign_asset/update_assign_asset_by_id_request_model.dart';
+import 'package:assest_managment/domain/model/assignAsset/update_assign_asset/update_assign_asset_by_id_response.dart';
 import 'package:assest_managment/domain/model/auth/log_in_response_model.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_id_model.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
@@ -64,7 +72,8 @@ abstract class ApiServices {
   });
 
   // Future<DataState<BranchResponse>> getBranchList({String search,int page = 1, int limit = 10});
-  Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId); //
+  Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId, {int page = 1, int limit = 10});
+  // Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId); //
   //Future<DataState<DepartmentResponse>> getDepartmentList();
   Future<DataState<DepartmentResponse>> getDepartmentList({String search = '',int page = 1, int limit = 10,
     String? createdFrom,
@@ -81,6 +90,11 @@ abstract class ApiServices {
     //String? selectedDate,
   });
 
+  Future<DataState<AssetAssignmentsResponse>> getAssignAssetList({String search = '',int page = 1, int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    String? selectedDate,
+  });
 
 
   Future<DataState<UserListModel>> getUserById(String id);
@@ -98,7 +112,7 @@ abstract class ApiServices {
   Future<DataState<CreateBranchResponse>> createBranch(CreateBranchRequestModel data);
   Future<DataState<CreateDepartmentResponse>> createDepartment(CreateDepartmentRequest data);
   Future<DataState<CreateAssetResponse>> createAsset(CreateAssetRequest data);
-
+  Future<DataState<AssignAssetResponse>> createAssignAsset(AssignAssetRequest data);
 
   //Update APIs
   Future<DataState<UpdateUserResponse>> updateUserById(String id,StandardUserRequest data);
@@ -106,6 +120,7 @@ abstract class ApiServices {
   Future<DataState<UpdateBranchResponse>> updateBranchById(String id, UpdateBranchRequest data);
   Future<DataState<UpdateDepartmentResponse>> updateDepartmentById(String id, UpdateDepartmentRequest data);
   Future<DataState<UpdateAssetResponse>> updateAssetById(String id, StandardAssetRequest data);
+  Future<DataState<UpdateAssignAssetResponse>> updateAssignAssetById(String id, UpdateAssignAssetRequest data);
 
 
 
@@ -120,4 +135,11 @@ abstract class ApiServices {
   Future<DataState<StandardDeleteResponse>> bulkDeleteBranches(List<String> ids);
   Future<DataState<StandardDeleteResponse>> deleteAssetById(String id,DeleteAssetRequest data);
   Future<DataState<StandardDeleteResponse>> bulkDeleteAssets(List<String> ids);
+  Future<DataState<DeleteAssignAssetResponse>> deleteAssignAssetById(String id);
+
+
+  //Assign Asset
+  Future<DataState<AssetsResponse>> getAssetsByDepartmentId(String departmentId);
+  Future<DataState<UsersResponse>> getUserByDepartmentId(String departmentId);
+
 }

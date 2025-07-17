@@ -42,7 +42,12 @@ class CustomTextField extends StatelessWidget {
         OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.px8.r)),
         filled: true,
         fillColor: Colors.blue.shade50,
+        focusedBorder: OutlineInputBorder(
+          borderSide: const BorderSide(color: Colors.blue, width: 2),
+          borderRadius: BorderRadius.circular(8),
+        ),
       ),
+      cursorColor: Colors.blue,
     );
   }
 }

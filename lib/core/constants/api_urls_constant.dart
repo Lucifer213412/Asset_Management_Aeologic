@@ -51,5 +51,11 @@ class ApiUrlsConstant {
   static String deleteAssetByIdUrl = "/asset/";
   static String bulkDeleteAssetsUrl = "/asset/bulk-delete";
 
+  static String getAllAssignAssetUrl="/assignAsset/asset-assignments";
+
+  static String assignAssetUrl="/assignAsset/asset-assignments";
+
+  static String getAssetsByDepartmentIdUrl = "/assignAsset";
+
 
 }

@@ -11,4 +11,5 @@ class Routes {
   static const String createUser = '/create_user';
   static const String addAssets = '/add_asset';
   static const String assetView = '/asset_view';
+  static const String assignAsset = '/asset-assignments';
 }

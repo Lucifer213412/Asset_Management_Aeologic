@@ -569,6 +569,10 @@ Future<void> showCreateBranchDialog({bool isEdit = false, Branch? branch}) async
                         fillColor: Colors.blue.shade50,
                         filled: true,
                         border: const OutlineInputBorder(),
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: const BorderSide(color: Colors.blue, width: 2),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       validator: (value) => value == null || value.isEmpty
                           ? AppString.pleaseSelectOrganization
@@ -576,6 +580,7 @@ Future<void> showCreateBranchDialog({bool isEdit = false, Branch? branch}) async
                     )),
                    SizedBox(height: 10.h),
                   Obx(() => CustomTextField(
+                    maxLength: 25,
                     label: AppString.nameBranch,
                     controller: nameCtrl,
                     errorText: nameError.value.isEmpty ? null : nameError.value,

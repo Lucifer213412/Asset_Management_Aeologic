@@ -530,6 +530,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.blue.shade50,
       appBar: AppBar(
         title: Text(widget.isEdit == true ? AppString.editUser : AppString.addUser),
         centerTitle: true,
@@ -619,6 +620,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
                   controller: controller.emailController,
                   //label: AppString.email,
                   inputType: TextInputType.emailAddress,
+                  maxLength: 25,
                   errorText: controller.emailError.value.isEmpty ? null : controller.emailError.value,
                   onChanged: (val) {
                     controller.isEmailDirty.value = true;

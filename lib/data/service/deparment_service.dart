@@ -66,7 +66,8 @@ class DepartmentService {
     String? selectedDate,
     // String? updatedFrom,
     // String? updatedTo,
-  }) async {
+  }) async
+  {
     try {
       final DataState<DepartmentResponse> result = await appRepository.getDepartmentList(search: search, page: page, limit: limit,
         createdFrom: createdFrom,

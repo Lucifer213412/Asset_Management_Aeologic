@@ -2,6 +2,8 @@ import 'package:assest_managment/core/routing/routes.dart';
 import 'package:assest_managment/persentation/view/asset/add_assest/add_assest_view.dart';
 import 'package:assest_managment/persentation/view/asset/asset_view/asset_list_view.dart';
 import 'package:assest_managment/persentation/view/asset/binding/asset_binding.dart';
+import 'package:assest_managment/persentation/view/assign_asset/assign_asset_view/assign_asset_view.dart';
+import 'package:assest_managment/persentation/view/assign_asset/binding/assign_asset_binding.dart';
 import 'package:assest_managment/persentation/view/branch/binding/branch_binding.dart';
 import 'package:assest_managment/persentation/view/branch/ui/branch_view.dart';
 import 'package:assest_managment/persentation/view/department/binding/department_binding.dart';
@@ -70,6 +72,12 @@ List<GetPage> getPages = [
     name: Routes.addAssets,
     page: () =>   const AddAssetPage(),
     binding: AssetBinding()
+  ),
+
+  GetPage(
+    name: Routes.assignAsset,
+    page: () =>   const AssignAssetView(),
+    binding: AssignAssetBinding()
   ),
  ];
 

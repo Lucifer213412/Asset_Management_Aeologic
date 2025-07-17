@@ -156,6 +156,7 @@ class _AppDrawerState extends State<AppDrawer> {
                   _drawerItem(icon: Icons.share, label: 'Branch', index: 3, theme: Theme.of(context)),
                   _drawerItem(icon: Icons.shopping_bag_outlined, label: 'Department', index: 4, theme: Theme.of(context)),
                   _drawerItem(icon: Icons.add_box, label: 'Add Asset', index: 5, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.add_box, label: 'Assign Asset', index: 6, theme: Theme.of(context)),
                 ],
 
                 // List for Admin
@@ -164,26 +165,27 @@ class _AppDrawerState extends State<AppDrawer> {
                   _drawerItem(icon: Icons.share , label: 'Branch', index: 3, theme: Theme.of(context)),
                   _drawerItem(icon: Icons.shopping_bag_outlined, label: 'Department', index: 4, theme: Theme.of(context)),
                   _drawerItem(icon: Icons.add_box, label: 'Add Asset', index: 5, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.add_box, label: 'Assign Asset', index: 6, theme: Theme.of(context)),
                 ],
 
                 const Divider(),
                 ListTile(
-                  leading: Icon(Icons.account_circle, color: controller.currentIndex.value == 6
+                  leading: Icon(Icons.account_circle, color: controller.currentIndex.value == 7
                       ? Colors.blue
                       : Colors.black,),
                   title: Obx(() => Text(
                     'Profile',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: controller.currentIndex.value == 6
+                      fontWeight: controller.currentIndex.value == 7
                           ? FontWeight.bold
                           : FontWeight.normal,
-                      color: controller.currentIndex.value == 6
+                      color: controller.currentIndex.value == 7
                           ? Colors.blue
                           : Colors.black,
                     ),
                   )),
-                  onTap: () => controller.changePage(6),
-                  selected: controller.currentIndex.value == 6,
+                  onTap: () => controller.changePage(7),
+                  selected: controller.currentIndex.value == 7,
                   selectedTileColor: Theme.of(context).primaryColorLight.withOpacity(0.2),
                 ),
 

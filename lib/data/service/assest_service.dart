@@ -69,7 +69,8 @@ class AssetService {
     String? createdFrom,
     String? createdTo,
     //String? selectedDate,
-  }) async {
+  }) async
+  {
     try {
       final DataState<AssetResponse> result = await appRepository.getAssetList(search: search,page: page, limit: limit,
         createdFrom: createdFrom,

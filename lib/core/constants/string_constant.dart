@@ -168,4 +168,17 @@ class AppString {
   static const String cancelRequest = 'Cancel Request';
 
   static const String logout = 'Logout';
+
+  static const String editAssignAsset = 'Edit Assign Asset';
+
+  static const String assignAsset = 'Assign Asset';
+
+  static const String pleaseSelectUser = 'Please select user';
+
+  static const String pleaseSelectAsset = 'Please select asset';
+
+  static const String assign = 'Assign';
+
+
+
 }

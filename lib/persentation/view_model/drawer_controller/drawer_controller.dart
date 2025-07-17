@@ -15,7 +15,8 @@ class NavigationController extends BaseController {
       case 3: Get.offAllNamed(Routes.branch); break;
       case 4: Get.offAllNamed(Routes.department); break;
       case 5: Get.offAllNamed(Routes.assetView); break;
-      case 6: Get.toNamed(Routes.profile); break;
+      case 6: Get.offAllNamed(Routes.assignAsset); break;
+      case 7: Get.toNamed(Routes.profile); break;
     }
   }
 

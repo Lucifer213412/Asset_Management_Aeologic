@@ -463,6 +463,7 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
         content: Form(
           key: _formKey,
           child: SingleChildScrollView(
+            physics: ClampingScrollPhysics(),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -483,7 +484,7 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
                     value: selectedBranch.value,
                     isExpanded: true,
                     decoration: InputDecoration(
-                      labelText: AppString.selectBranch,
+                      //labelText: AppString.selectBranch,
                       filled: true,
                       fillColor: Colors.blue.shade50,
                       border: OutlineInputBorder(
@@ -491,7 +492,14 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
                         borderSide: BorderSide(color: Colors.grey.shade300),
                       ),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: const BorderSide(color: Colors.blue, width: 2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      hintText: "Select Branch"
+
                     ),
+
                     items: branchController.branchListByOrgId.map((branch) {
                       return DropdownMenuItem<String>(
                         value: branch.id.toString(),

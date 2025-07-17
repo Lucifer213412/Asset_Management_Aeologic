@@ -577,6 +577,7 @@ class BranchPage extends GetView<BranchController> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
+                cursorColor: Colors.blue,
               ),
             ),
             Expanded(
