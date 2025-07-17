@@ -145,7 +145,7 @@ class UserService {
       }
     } catch (e) {
       AppLogger.logError("Unexpected error in getUserList: $e");
-      showErrorSnackBar(message: AppString.defaultErrorMessage);
+   //   showErrorSnackBar(message: AppString.defaultErrorMessage);
       return UserListResponse(message: e.toString());
     }
 

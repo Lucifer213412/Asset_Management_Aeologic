@@ -146,6 +146,7 @@ class _AppDrawerState extends State<AppDrawer> {
           ),
           Expanded(
             child: ListView(
+              physics: ClampingScrollPhysics(),
               children: [
                 _drawerItem(icon: Icons.house, label: 'Dashboard', index: 0, theme: Theme.of(context)),
 
@@ -156,7 +157,7 @@ class _AppDrawerState extends State<AppDrawer> {
                   _drawerItem(icon: Icons.share, label: 'Branch', index: 3, theme: Theme.of(context)),
                   _drawerItem(icon: Icons.shopping_bag_outlined, label: 'Department', index: 4, theme: Theme.of(context)),
                   _drawerItem(icon: Icons.add_box, label: 'Add Asset', index: 5, theme: Theme.of(context)),
-                  _drawerItem(icon: Icons.add_box, label: 'Assign Asset', index: 6, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.web_asset, label: 'Assign Asset', index: 6, theme: Theme.of(context)),
                 ],
 
                 // List for Admin
@@ -165,7 +166,7 @@ class _AppDrawerState extends State<AppDrawer> {
                   _drawerItem(icon: Icons.share , label: 'Branch', index: 3, theme: Theme.of(context)),
                   _drawerItem(icon: Icons.shopping_bag_outlined, label: 'Department', index: 4, theme: Theme.of(context)),
                   _drawerItem(icon: Icons.add_box, label: 'Add Asset', index: 5, theme: Theme.of(context)),
-                  _drawerItem(icon: Icons.add_box, label: 'Assign Asset', index: 6, theme: Theme.of(context)),
+                  _drawerItem(icon: Icons.web_asset, label: 'Assign Asset', index: 6, theme: Theme.of(context)),
                 ],
 
                 const Divider(),

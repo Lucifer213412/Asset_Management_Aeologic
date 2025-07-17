@@ -451,7 +451,7 @@ import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/assig
 import 'package:assest_managment/domain/model/assignAsset/update_assign_asset/update_assign_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
-import 'package:assest_managment/domain/model/branch/getBranch/branch_by_id_model.dart';
+import 'package:assest_managment/domain/model/branch/getBranch/branch_by_id_model.dart' as branchById;
 import 'package:assest_managment/domain/model/department/getDepartment/department_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
@@ -467,7 +467,8 @@ class AssignAssetController extends BaseController {
   final userListFiltered = <deptUser.User>[].obs;
   final assetList = <AssetListData>[].obs;
   final userList = <UserListModel>[].obs;
-  final branchList = <BranchData>[].obs;
+  final branchList = <branchById.BranchData>[].obs;
+  final branchListFiltered = <branchById.BranchDetails>[].obs;
   final departmentList = <DepartmentData>[].obs;
 
   final isLoading = false.obs;
@@ -475,22 +476,39 @@ class AssignAssetController extends BaseController {
 
   final Rxn<AssetListData> selectedAsset = Rxn<AssetListData>();
   final Rxn<UserListModel> selectedUser = Rxn<UserListModel>();
-  final Rxn<BranchData> selectedBranch = Rxn<BranchData>();
+  final Rxn<branchById.BranchData> selectedBranch = Rxn<branchById.BranchData>();
   final Rxn<DepartmentData> selectedDepartment = Rxn<DepartmentData>();
+  final Rxn<branchById.BranchDetails> selectedBranchDetails = Rxn<branchById.BranchDetails>();
 
   final RxString selectedAssetId = ''.obs;
   final RxString selectedUserId = ''.obs;
   final RxString selectedBranchId = ''.obs;
   final RxString selectedDepartmentId = ''.obs;
 
+  final RxString createdFrom = ''.obs;
+  final RxString createdTo = ''.obs;
+  final RxString selectedDate = ''.obs;
+
+
+  bool get isCreatedDateRangeValid {
+    return (createdFrom.isEmpty && createdTo.isEmpty) ||
+        (createdFrom.isNotEmpty && createdTo.isNotEmpty);
+  }
+
+
+
   final TextEditingController searchController = TextEditingController();
   final TextEditingController departmentIdController = TextEditingController();
+  final TextEditingController assignAssetSearchController = TextEditingController();
+
 
   final ScrollController scrollController = ScrollController();
 
   int currentPage = 1;
   int totalPages = 1;
   bool hasShownEndMessage = false;
+  final RxBool isFirstFetchDone = false.obs;
+
 
   @override
   void onInit() {
@@ -512,19 +530,85 @@ class AssignAssetController extends BaseController {
     departmentIdController.clear();
   }
 
+
   Future<void> fetchUserBranches() async {
     try {
       isLoading.value = true;
-      final response = await assignAssetService.appRepository.getBranchList();
-      if (response != null && response.data != null) {
-        branchList.assignAll((response.data!.data?.branches ?? []) as Iterable<BranchData>);
+
+      final orgId = SharedPreference.getOrganizationId();
+
+      if (orgId == null || orgId.isEmpty) {
+        AppLogger.logError("Organization ID is missing in SharedPreferences.");
+        showErrorSnackBar(message: "Organization ID not found.");
+        return;
+      }
+
+      final response = await assignAssetService.appRepository.getBranchListByOrgID(orgId);
+      final branchByOrgList = response.data?.data?.branches;
+
+      if (branchByOrgList != null) {
+        branchListFiltered.assignAll(
+            branchByOrgList.map((b) => branchById.BranchDetails(
+              id: b.id,
+              branchName: b.branchName,
+              state: b.state,
+              city: b.city,
+              createdAt: b.createdAt,
+              updatedAt: b.updatedAt,
+              company: branchById.Company(
+                id: b.company?.id,
+                organizationName: b.company?.organizationName,
+              ),
+              departments: [], // Convert if needed
+              users: [],
+              assets: [],
+            ))
+        );
+      } else {
+        branchListFiltered.clear();
       }
     } catch (e) {
       AppLogger.logError("Error fetching branches: $e");
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
     } finally {
       isLoading.value = false;
     }
   }
+
+
+  // Future<void> fetchUserBranches() async {
+  //   try {
+  //     isLoading.value = true;
+  //     final response = await assignAssetService.getBranchesList();
+  //     if (response != null && response.data != null) {
+  //       final branch = response.data!.branches;
+  //       if (branch != null) {
+  //         branchListFiltered.assignAll([branch]);
+  //       } else {
+  //         branchListFiltered.clear();
+  //       }
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Error fetching branches: $e");
+  //   } finally {
+  //     isLoading.value = false;
+  //   }
+  // }
+
+
+  // Future<void> fetchUserBranches() async {
+  //   try {
+  //     isLoading.value = true;
+  //     final response = await assignAssetService.appRepository.getBranchList();
+  //     if (response != null && response.data != null) {
+  //       branchListFiltered.assignAll(response.data!.data.branches ?? []);
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Error fetching branches: $e");
+  //   } finally {
+  //     isLoading.value = false;
+  //   }
+  // }
 
   Future<void> fetchDepartmentsByBranch(String branchId) async {
     try {
@@ -568,7 +652,7 @@ class AssignAssetController extends BaseController {
     }
   }
 
-  void onBranchSelected(BranchData? branch) async {
+  void onBranchSelected(branchById.BranchData? branch) async {
     selectedBranch.value = branch;
     selectedBranchId.value = branch?.branch?.id ?? '';
     await fetchDepartmentsByBranch(selectedBranchId.value);
@@ -600,19 +684,35 @@ class AssignAssetController extends BaseController {
     selectedUserId.value = user?.id ?? '';
   }
 
-  Future<void> getAssignAssetList({bool isPagination = false}) async {
+  Future<void> getAssignAssetList({
+    bool isPagination = false,
+    String? search,
+    String? createdFrom,
+    String? createdTo,
+    String? selectedDate,
+  }) async {
     if (isPagination && (currentPage > totalPages || isLoading.value)) return;
     isLoading.value = true;
+
     try {
-      final parsed = await assignAssetService.getAllAssignAssets();
+      final parsed = await assignAssetService.getAllAssignAssets(
+        search: search,
+        createdFrom: createdFrom,
+        createdTo: createdTo,
+        selectedDate: selectedDate,
+      );
+
       if (parsed != null && parsed.data != null) {
         totalPages = parsed.data!.pagination?.totalPages ?? 1;
+
         if (isPagination) {
           assignAssetList.addAll(parsed.data!.assignments ?? []);
         } else {
           assignAssetList.assignAll(parsed.data!.assignments ?? []);
         }
+
         currentPage++;
+
         if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
           hasShownEndMessage = true;
           Future.delayed(const Duration(milliseconds: 500), () {
@@ -625,9 +725,40 @@ class AssignAssetController extends BaseController {
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     } finally {
       isLoading.value = false;
+      isFirstFetchDone.value = true;
       update();
     }
   }
+
+
+  // Future<void> getAssignAssetList({bool isPagination = false}) async {
+  //   if (isPagination && (currentPage > totalPages || isLoading.value)) return;
+  //   isLoading.value = true;
+  //   try {
+  //     final parsed = await assignAssetService.getAllAssignAssets();
+  //     if (parsed != null && parsed.data != null) {
+  //       totalPages = parsed.data!.pagination?.totalPages ?? 1;
+  //       if (isPagination) {
+  //         assignAssetList.addAll(parsed.data!.assignments ?? []);
+  //       } else {
+  //         assignAssetList.assignAll(parsed.data!.assignments ?? []);
+  //       }
+  //       currentPage++;
+  //       if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
+  //         hasShownEndMessage = true;
+  //         Future.delayed(const Duration(milliseconds: 500), () {
+  //           showSuccessSnackBar(message: "No more assignments");
+  //         });
+  //       }
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Error fetching assigned assets: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   } finally {
+  //     isLoading.value = false;
+  //     update();
+  //   }
+  // }
 
   Future<void> createAssignAsset() async {
     if (selectedAssetId.isEmpty || selectedUserId.isEmpty || selectedBranchId.isEmpty || selectedDepartmentId.isEmpty) {
@@ -637,7 +768,8 @@ class AssignAssetController extends BaseController {
 
     showLoader();
     try {
-      final companyId = await SharedPreference.getUserCompanyId();
+      final companyId = await SharedPreference.getUserOrganizationId();
+      AppLogger.log("CompanyID : ${companyId}");
 
       final request = AssignAssetRequest(
         assetId: selectedAssetId.value,
@@ -743,16 +875,25 @@ class AssignAssetController extends BaseController {
     }
   }
 
+  void resetFilterDates() {
+    createdFrom.value = '';
+    createdTo.value = '';
+    selectedDate.value = '';
+  }
+
+
 
 
 
   @override
   void onClose() {
     searchController.dispose();
+    assignAssetSearchController.dispose();
     scrollController.dispose();
     departmentIdController.dispose();
     super.onClose();
   }
+
 
   void loadAssignmentForEdit(Assignment assignment) {
     // Set selected asset, user, branch, and department IDs

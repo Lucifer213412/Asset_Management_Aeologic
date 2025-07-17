@@ -10,14 +10,43 @@ import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_a
 import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_users_by_department_id_model.dart';
 import 'package:assest_managment/domain/model/assignAsset/update_assign_asset/update_assign_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/assignAsset/update_assign_asset/update_assign_asset_by_id_response.dart';
+import 'package:assest_managment/domain/model/branch/getBranch/branch_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 
 class AssignAssetService {
   final AppRepository appRepository = AppRepository();
 
-  Future<AssetAssignmentsResponse?> getAllAssignAssets() async {
+  // Future<AssetAssignmentsResponse?> getAllAssignAssets() async {
+  //   try {
+  //     final result = await appRepository.getAssignAssetList();
+  //     if (result is DataSuccess && result.data != null) {
+  //       AppLogger.log("getAllAssignAssets successful.");
+  //       return result.data!;
+  //     } else if (result is DataFailed) {
+  //       AppLogger.logError("getAllAssignAssets failed: ${result.error}");
+  //       showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage);
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Unexpected error in getAllAssignAssets: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   }
+  //   return null;
+  // }
+
+  Future<AssetAssignmentsResponse?> getAllAssignAssets({
+    String? search,
+    String? createdFrom,
+    String? createdTo,
+    String? selectedDate,
+  }) async {
     try {
-      final result = await appRepository.getAssignAssetList();
+      final result = await appRepository.getAssignAssetList(
+        search: search,
+        createdFrom: createdFrom,
+        createdTo: createdTo,
+        selectedDate: selectedDate,
+      );
+
       if (result is DataSuccess && result.data != null) {
         AppLogger.log("getAllAssignAssets successful.");
         return result.data!;
@@ -31,6 +60,7 @@ class AssignAssetService {
     }
     return null;
   }
+
 
   // Future<UpdateAssignAssetResponse?> getAssignAssetById(String id) async {
   //   try {
@@ -154,6 +184,45 @@ class AssignAssetService {
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     }
     return null;
+  }
+
+  Future<BranchResponse> getBranchesList({
+    String search = '',
+    int page = 1,
+    int limit = 10,
+    String? createdFrom,
+    String? createdTo,
+    String? selectedDate,
+  }) async
+  {
+    try {
+      final result = await appRepository.getBranchList(
+        search: search,
+        page: page,
+        limit: limit,
+        createdFrom: createdFrom,
+        createdTo: createdTo,
+        selectedDate: selectedDate,
+      );
+
+      if (result is DataSuccess && result.data != null) {
+        AppLogger.log("getBranchList successful.");
+        return result.data!;
+      } else if (result is DataFailed) {
+        showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage);
+      }
+    } catch (e) {
+      showErrorSnackBar(message: AppString.defaultErrorMessage);
+    }
+
+    // ✅ Safe default response
+    return BranchResponse(
+      success: false,
+      message: AppString.defaultErrorMessage,
+      data: BranchData(
+        branches: [],
+      ),
+    );
   }
 
 

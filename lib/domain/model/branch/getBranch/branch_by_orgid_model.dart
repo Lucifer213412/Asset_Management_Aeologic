@@ -1,105 +1,3 @@
-// class BranchResponseByOrgId {
-//   final bool? success;
-//   final String? message;
-//   final List<BranchByOrg>? data;
-//   final int? totalData;
-//   final int? page;
-//   final int? limit;
-//   final int? totalPages;
-//
-//   BranchResponseByOrgId({
-//     this.success,
-//     this.message,
-//     this.data,
-//     this.totalData,
-//     this.page,
-//     this.limit,
-//     this.totalPages,
-//   });
-//
-//   factory BranchResponseByOrgId.fromJson(Map<String, dynamic> json) {
-//     return BranchResponseByOrgId(
-//       success: json['success'],
-//       message: json['message'],
-//       data: (json['data'] as List?)?.map((e) => BranchByOrg.fromJson(e)).toList(),
-//       totalData: json['totalData'],
-//       page: json['page'],
-//       limit: json['limit'],
-//       totalPages: json['totalPages'],
-//     );
-//   }
-// }
-//
-// class BranchByOrg {
-//   final String? id;
-//   final String? branchName;
-//   final String? branchLocation;
-//   final String? createdAt;
-//   final List<Department>? departments;
-//   final List<User>? users;
-//   final List<dynamic>? assets;
-//
-//   BranchByOrg({
-//     this.id,
-//     this.branchName,
-//     this.branchLocation,
-//     this.createdAt,
-//     this.departments,
-//     this.users,
-//     this.assets,
-//   });
-//
-//   factory BranchByOrg.fromJson(Map<String, dynamic> json) {
-//     return BranchByOrg(
-//       id: json['id'],
-//       branchName: json['branchName'],
-//       branchLocation: json['branchLocation'],
-//       createdAt: json['createdAt'],
-//       departments: (json['departments'] as List?)
-//           ?.map((e) => Department.fromJson(e))
-//           .toList(),
-//       users: (json['users'] as List?)?.map((e) => User.fromJson(e)).toList(),
-//       assets: json['assets'] ?? [],
-//     );
-//   }
-// }
-//
-// class Department {
-//   final String? id;
-//   final String? departmentName;
-//
-//   Department({
-//     this.id,
-//     this.departmentName,
-//   });
-//
-//   factory Department.fromJson(Map<String, dynamic> json) {
-//     return Department(
-//       id: json['id'],
-//       departmentName: json['departmentName'],
-//     );
-//   }
-// }
-//
-// class User {
-//   final String? id;
-//   final String? userName;
-//   final String? email;
-//
-//   User({
-//     this.id,
-//     this.userName,
-//     this.email,
-//   });
-//
-//   factory User.fromJson(Map<String, dynamic> json) {
-//     return User(
-//       id: json['id'],
-//       userName: json['userName'],
-//       email: json['email'],
-//     );
-//   }
-// }
 class BranchResponseByOrgId {
   final int? status;
   final bool? success;
@@ -135,7 +33,9 @@ class BranchDataWrapper {
   factory BranchDataWrapper.fromJson(Map<String, dynamic> json) {
     return BranchDataWrapper(
       branches: (json['branches'] as List?)?.map((e) => BranchByOrg.fromJson(e)).toList(),
-      pagination: json['pagination'] != null ? PaginationBranch.fromJson(json['pagination']) : null,
+      pagination: json['pagination'] != null
+          ? PaginationBranch.fromJson(json['pagination'])
+          : null,
     );
   }
 }
@@ -143,8 +43,11 @@ class BranchDataWrapper {
 class BranchByOrg {
   final String? id;
   final String? branchName;
-  final String? branchLocation;
-  final String? createdAt;
+  final String? state;
+  final String? city;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final Company? company;
   final List<Department>? departments;
   final List<User>? users;
   final List<Asset>? assets;
@@ -152,8 +55,11 @@ class BranchByOrg {
   BranchByOrg({
     this.id,
     this.branchName,
-    this.branchLocation,
+    this.state,
+    this.city,
     this.createdAt,
+    this.updatedAt,
+    this.company,
     this.departments,
     this.users,
     this.assets,
@@ -163,11 +69,31 @@ class BranchByOrg {
     return BranchByOrg(
       id: json['id'],
       branchName: json['branchName'],
-      branchLocation: json['branchLocation'],
-      createdAt: json['createdAt'],
+      state: json['state'],
+      city: json['city'],
+      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : null,
+      updatedAt: json['updatedAt'] != null ? DateTime.parse(json['updatedAt']) : null,
+      company: json['company'] != null ? Company.fromJson(json['company']) : null,
       departments: (json['departments'] as List?)?.map((e) => Department.fromJson(e)).toList(),
       users: (json['users'] as List?)?.map((e) => User.fromJson(e)).toList(),
       assets: (json['assets'] as List?)?.map((e) => Asset.fromJson(e)).toList(),
+    );
+  }
+}
+
+class Company {
+  final String? id;
+  final String? organizationName;
+
+  Company({
+    this.id,
+    this.organizationName,
+  });
+
+  factory Company.fromJson(Map<String, dynamic> json) {
+    return Company(
+      id: json['id'],
+      organizationName: json['organizationName'],
     );
   }
 }

@@ -281,16 +281,9 @@ class AssetView extends GetView<AssetController> {
       // ),
       drawer: const AppDrawer(),
       body: Obx(() {
-        if (controller.isLoading.value) {
-          return Center(child: Helper.platformProgressWidget());
-        }
-
-        if (controller.assetList.isEmpty) {
-          return const Center(child: Text(AppString.noAssetsFound));
-        }
-
         return Column(
           children: [
+            // 🔍 Always-visible search field
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
               child: TextField(
@@ -319,9 +312,16 @@ class AssetView extends GetView<AssetController> {
                 cursorColor: Colors.blue,
               ),
             ),
+
+            // 🔄 Main Content
             Expanded(
-              child: SlidableAutoCloseBehavior(
+              child: controller.isLoading.value && !controller.isFirstFetchDone.value
+                  ? Center(child: Helper.platformProgressWidget())
+                  : controller.assetList.isEmpty
+                  ? const Center(child: Text(AppString.noAssetsFound))
+                  : SlidableAutoCloseBehavior(
                 child: ListView.separated(
+                  physics: const ClampingScrollPhysics(),
                   padding: EdgeInsets.all(Dimensions.px16.r),
                   itemCount: controller.assetList.length,
                   separatorBuilder: (_, __) => SizedBox(height: Dimensions.px10.h),

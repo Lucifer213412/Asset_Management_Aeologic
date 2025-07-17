@@ -1888,7 +1888,7 @@ class ApiImpl extends ApiServices {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dioClient.delete(
-        "${ApiUrlsConstant.assignAssetUrl}/$id",
+        "${ApiUrlsConstant.getAssignAssetUrl}/$id",
         options: Options(headers: {
           'Content-Type': 'application/json',
           'Authorization': "Bearer $accessToken",
@@ -1912,7 +1912,7 @@ class ApiImpl extends ApiServices {
   @override
   Future<DataState<AssetsResponse>> getAssetsByDepartmentId(String departmentId) async {
     String accessToken = SharedPreference.accessToken();
-    String url = "${ApiUrlsConstant.getAssetsByDepartmentIdUrl}/$departmentId/assets";
+    String url = "${ApiUrlsConstant.getAssignAssetUrl}/$departmentId/assets";
 
     try {
       final response = await dioClient.get(
@@ -1944,7 +1944,7 @@ class ApiImpl extends ApiServices {
   @override
   Future<DataState<UsersResponse>> getUserByDepartmentId(String departmentId) async {
     String accessToken = SharedPreference.accessToken();
-    String url = "${ApiUrlsConstant.getAssetsByDepartmentIdUrl}/$departmentId/users";
+    String url = "${ApiUrlsConstant.getAssignAssetUrl}/$departmentId/users";
 
     try {
       final response = await dioClient.get(

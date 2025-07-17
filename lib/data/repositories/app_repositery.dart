@@ -198,7 +198,7 @@ class AppRepository {
 
 
   //AssignAsset
-  Future<DataState<AssetAssignmentsResponse>> getAssignAssetList({String search = '',int page = 1, int limit = 10,
+  Future<DataState<AssetAssignmentsResponse>> getAssignAssetList({String? search = '',int page = 1, int limit = 10,
     String? createdFrom,
     String? createdTo,
     String? selectedDate,

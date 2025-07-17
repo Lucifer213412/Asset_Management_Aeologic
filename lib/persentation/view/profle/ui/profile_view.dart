@@ -240,6 +240,7 @@ class ProfilePage extends StatelessWidget {
           children: [
             Expanded(
               child: SingleChildScrollView(
+                physics: ClampingScrollPhysics(),
                 child: Column(
                   children: [
                     Center(

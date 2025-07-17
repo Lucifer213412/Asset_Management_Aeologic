@@ -338,7 +338,7 @@ class SharedPreference {
     return _prefsInstance!.getString("user_company_id");
   }
 
-  static getBranchId() {}
+  //static getBranchId() {}
 
 
 }

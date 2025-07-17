@@ -339,6 +339,7 @@ class DepartmentView extends GetView<DepartmentController> {
             Expanded(
               child: SlidableAutoCloseBehavior(
                 child: ListView.builder(
+                  physics: ClampingScrollPhysics(),
                   controller: controller.scrollController,
                   itemCount: controller.departmentList.length +
                       (controller.isPaginationLoading.value ? 1 : 0),

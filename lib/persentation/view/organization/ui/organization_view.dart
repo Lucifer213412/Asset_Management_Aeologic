@@ -95,6 +95,7 @@ class OrganizationView extends GetView<OrganizationController> {
             Expanded(
               child: SlidableAutoCloseBehavior(
                 child: ListView.builder(
+                  physics: ClampingScrollPhysics(),
                   controller: controller.scrollController,
                   padding: EdgeInsets.all(Dimensions.px12.r),
                   itemCount: controller.organizationList.length +

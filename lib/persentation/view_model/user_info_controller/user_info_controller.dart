@@ -468,6 +468,8 @@ class UserController extends BaseController {
   final isPhoneDirty = false.obs;
 
 
+  final RxBool isFirstFetchDone = false.obs;
+
 
 
   ScrollController scrollController = ScrollController();
@@ -487,8 +489,9 @@ class UserController extends BaseController {
         fetchUsers(isPagination: true);
       }
     });
-    await initializeOrganization();
     fetchUsers();
+    await initializeOrganization();
+    // fetchUsers();
     //getAllOrganizations();
   }
 
@@ -560,7 +563,7 @@ class UserController extends BaseController {
         createdTo: createdTo.value.isNotEmpty ? createdTo.value : null,
         selectedDate: selectedDate.value.isNotEmpty ? selectedDate.value : null,
       );
-      // if (users?.data != null) {
+       if (users?.status == 200) {
         totalPages = users?.data?.pagination?.totalPages ?? 1;
         AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
 
@@ -577,15 +580,16 @@ class UserController extends BaseController {
             showSuccessSnackBar(message: "No more users");
           });
         }
-      // } else {
-      //   showErrorSnackBar(message: users?.message ?? '');
-      // }
+       } else {
+         showErrorSnackBar(message: users?.message ?? '');
+       }
     } catch (e) {
       AppLogger.logError("Error fetching users: $e");
       showErrorSnackBar(message: e.toString());
     } finally {
       isLoading.value = false;
       isPaginationLoading.value = false;
+      isFirstFetchDone.value = true;
       update();
     }
   }

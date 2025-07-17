@@ -13,7 +13,7 @@ class UserListResponse {
 
   factory UserListResponse.fromJson(Map<String, dynamic> json) {
     return UserListResponse(
-      status: json['status'] as int?,
+      status: json['statusCode'] as int?,
       success: json['success'] as bool?,
       message: json['message'] as String?,
       data: json['data'] != null

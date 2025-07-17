@@ -54,7 +54,8 @@ class BranchService {
     String? createdFrom,
     String? createdTo,
     String? selectedDate,
-  }) async {
+  }) async
+  {
     try {
       final result = await appRepository.getBranchList(
         search: search,

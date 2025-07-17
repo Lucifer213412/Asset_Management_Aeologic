@@ -36,7 +36,8 @@ class BranchData {
 class BranchDetails {
   final String? id;
   final String? branchName;
-  final String? branchLocation;
+  final String? state;
+  final String? city;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final Company? company;
@@ -47,7 +48,8 @@ class BranchDetails {
   BranchDetails({
     this.id,
     this.branchName,
-    this.branchLocation,
+    this.state,
+    this.city,
     this.createdAt,
     this.updatedAt,
     this.company,
@@ -60,7 +62,8 @@ class BranchDetails {
     return BranchDetails(
       id: json['id'],
       branchName: json['branchName'],
-      branchLocation: json['branchLocation'],
+      state: json['state'],
+      city: json['city'],
       createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : null,
       updatedAt: json['updatedAt'] != null ? DateTime.parse(json['updatedAt']) : null,
       company: json['company'] != null ? Company.fromJson(json['company']) : null,
@@ -76,6 +79,7 @@ class BranchDetails {
     );
   }
 }
+
 
 class Company {
   final String? id;

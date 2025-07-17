@@ -221,6 +221,9 @@ class OrganizationController extends BaseController {
 
   final RxBool isLoading = false.obs;
 
+  final RxBool isFirstFetchDone = false.obs;
+
+
 
   final TextEditingController organizationSearchController = TextEditingController();
   RxString organizationNameFilter = ''.obs;
@@ -314,6 +317,7 @@ class OrganizationController extends BaseController {
     } finally {
       isLoading.value = false;
       isPaginationLoading.value = false;
+      isFirstFetchDone.value = true;
       update();
     }
   }

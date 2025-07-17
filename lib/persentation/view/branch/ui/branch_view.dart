@@ -583,6 +583,7 @@ class BranchPage extends GetView<BranchController> {
             Expanded(
               child: SlidableAutoCloseBehavior(
                 child: ListView.builder(
+                  physics: ClampingScrollPhysics(),
                   controller: controller.scrollController,
                   padding: EdgeInsets.all(12.r),
                   itemCount: controller.branchList.length + (controller.isPaginationLoading.value ? 1 : 0),

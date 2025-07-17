@@ -137,6 +137,7 @@ class AppString {
   static const String editAsset = 'Edit Asset';
   static const String ucAsset = 'Asset';
   static const String ucAssets = 'Assets';
+  static const String ucAssignAssets = 'Assign Assets';
   static const String lcAsset = 'asset';
   static const String lcAssets = 'assets';
   static const String noAssetsFound = 'No assets found';

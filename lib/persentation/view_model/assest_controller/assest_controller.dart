@@ -599,6 +599,8 @@ class AssetController extends BaseController {
   final serialNumberController = TextEditingController();
   final descriptionController = TextEditingController();
   final assetSearchController = TextEditingController();
+  final RxBool isFirstFetchDone = false.obs;
+
 
   final selectedBranch = Rxn<BranchByOrg>();
   final selectedDepartment = Rxn<DepartmentsByBranch>();
@@ -708,6 +710,7 @@ class AssetController extends BaseController {
     } finally {
       isLoading.value = false;
       isPaginationLoading.value = false;
+      isFirstFetchDone.value = true;
       update();
     }
   }

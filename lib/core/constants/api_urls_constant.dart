@@ -55,7 +55,6 @@ class ApiUrlsConstant {
 
   static String assignAssetUrl="/assignAsset/asset-assignments";
 
-  static String getAssetsByDepartmentIdUrl = "/assignAsset";
-
+  static String getAssignAssetUrl = "/assignAsset";
 
 }
