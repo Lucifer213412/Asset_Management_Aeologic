@@ -700,9 +700,9 @@ class AssetController extends BaseController {
 
       if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
         hasShownEndMessage = true;
-        Future.delayed(const Duration(milliseconds: 500), () {
-          showSuccessSnackBar(message: "No more assets");
-        });
+        // Future.delayed(const Duration(milliseconds: 500), () {
+        //   showSuccessSnackBar(message: "No more assets");
+        // });
       }
     } catch (e) {
       AppLogger.logError("Error fetching asset list: $e");

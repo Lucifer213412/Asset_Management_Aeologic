@@ -382,9 +382,10 @@ class UserInfoView extends GetView<UserController> {
                   suffixIcon: controller.userSearchController.text.isNotEmpty
                       ? IconButton(
                     icon: const Icon(Icons.clear),
-                    onPressed: () {
+                    onPressed: () async {
+                      controller.isLoading.value = true;
                       controller.userSearchController.clear();
-                      controller.fetchUsers(search: '');
+                      await controller.fetchUsers(search: '');
                     },
                   )
                       : null,
@@ -402,9 +403,9 @@ class UserInfoView extends GetView<UserController> {
 
             // 🔄 Main content
             Expanded(
-              child: controller.isLoading.value && !controller.isFirstFetchDone.value
+              child: controller.isLoading.value
                   ? Center(child: Helper.platformProgressWidget())
-                  : controller.userList.isEmpty
+                  : controller.userList.length == 0
                   ? const Center(child: Text(AppString.noUsers))
                   : SlidableAutoCloseBehavior(
                 child: ListView.separated(

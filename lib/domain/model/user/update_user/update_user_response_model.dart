@@ -98,18 +98,19 @@ class Company {
 }
 
 class Branch {
-  final String id;
-  final String branchName;
+  final String? id;
+  final String? branchName;
+  final String? state;
+  final String? city;
 
-  Branch({
-    required this.id,
-    required this.branchName,
-  });
+  Branch({this.id, this.branchName, this.state, this.city});
 
   factory Branch.fromJson(Map<String, dynamic> json) {
     return Branch(
-      id: json['id'],
-      branchName: json['branchName'],
+      id: json['id'] as String?,
+      branchName: json['branchName'] as String?,
+      state: json['state'] as String?,
+      city: json['city'] as String?,
     );
   }
 }

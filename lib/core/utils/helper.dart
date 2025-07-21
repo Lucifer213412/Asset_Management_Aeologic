@@ -13,8 +13,11 @@ mixin Helper {
       {required String title, required String message}) async {
     Get.closeCurrentSnackbar();
     Get.showSnackbar(GetSnackBar(
+      backgroundColor: Colors.blue.shade50,
       title: title,
+      titleText: Text(title,style: Theme.of(Get.context!).textTheme.bodyMedium,),
       message: message,
+        messageText: Text(message,style: Theme.of(Get.context!).textTheme.bodyMedium,),
       duration: const Duration(seconds: 3),
     ));
   }

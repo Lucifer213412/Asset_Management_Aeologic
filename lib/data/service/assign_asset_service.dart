@@ -6,8 +6,8 @@ import 'package:assest_managment/domain/model/assignAsset/create_assign_asset/cr
 import 'package:assest_managment/domain/model/assignAsset/create_assign_asset/create_assign_asset_response_model.dart';
 import 'package:assest_managment/domain/model/assignAsset/delete_assign_asset/delete_assign_asset_by_id.dart';
 import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/assign_asset_response_model.dart';
-import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_asset_by_department_id_model.dart';
-import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_users_by_department_id_model.dart';
+import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_asset_by_department_id_model.dart' as getAssetByDep;
+import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_users_by_department_id_model.dart' as getUsersByDep;
 import 'package:assest_managment/domain/model/assignAsset/update_assign_asset/update_assign_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/assignAsset/update_assign_asset/update_assign_asset_by_id_response.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_model.dart';
@@ -152,9 +152,20 @@ class AssignAssetService {
   }
 
 
-  Future<AssetsResponse?> getAssetsByDepartmentId(String departmentId) async {
+  Future<getAssetByDep.AssetsResponse?> getAssetsByDepartmentId(
+      String departmentId, {
+        String search = '',
+        int page = 1,
+        int limit = 10,
+      }) async {
     try {
-      final result = await appRepository.getAssetsByDepartmentId(departmentId);
+      final result = await appRepository.getAssetsByDepartmentId(
+        departmentId,
+        search: search,
+        page: page,
+        limit: limit,
+      );
+
       if (result is DataSuccess && result.data != null) {
         AppLogger.log("getAssetsByDepartmentId successful.");
         return result.data!;
@@ -166,12 +177,56 @@ class AssignAssetService {
       AppLogger.logError("Unexpected error in getAssetsByDepartmentId: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     }
-    return null;
+
+    // Return default structured response in case of error
+    return getAssetByDep.AssetsResponse(
+      status: 500,
+      success: false,
+      message: AppString.defaultErrorMessage,
+      data: getAssetByDep.AssetsData(
+        assets: [],
+        pagination: getAssetByDep.Pagination(
+          totalData: 0,
+          page: page,
+          limit: limit,
+          totalPages: 0,
+        ),
+      ),
+    );
   }
 
-  Future<UsersResponse?> getUsersByDepartmentId(String departmentId) async {
+
+  // Future<AssetsResponse?> getAssetsByDepartmentId(String departmentId) async {
+  //   try {
+  //     final result = await appRepository.getAssetsByDepartmentId(departmentId);
+  //     if (result is DataSuccess && result.data != null) {
+  //       AppLogger.log("getAssetsByDepartmentId successful.");
+  //       return result.data!;
+  //     } else if (result is DataFailed) {
+  //       AppLogger.logError("getAssetsByDepartmentId failed: ${result.error}");
+  //       showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage);
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Unexpected error in getAssetsByDepartmentId: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   }
+  //   return null;
+  // }
+
+  Future<getUsersByDep.UsersResponse?> getUsersByDepartmentId(
+      String departmentId, {
+        String search = '',
+        int page = 1,
+        int limit = 10,
+      }) async {
     try {
-      final result = await appRepository.getUserByDepartmentId(departmentId);
+      final result = await appRepository.getUserByDepartmentId(
+        departmentId,
+        search: search,
+        page: page,
+        limit: limit,
+      );
+
       if (result is DataSuccess && result.data != null) {
         AppLogger.log("getUsersByDepartmentId successful.");
         return result.data!;
@@ -183,8 +238,40 @@ class AssignAssetService {
       AppLogger.logError("Unexpected error in getUsersByDepartmentId: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     }
-    return null;
+
+    // ✅ Return safe default response
+    return getUsersByDep.UsersResponse(
+      status: 500,
+      success: false,
+      message: AppString.defaultErrorMessage,
+      data: getUsersByDep.UsersData(
+        users: [],
+        pagination: getUsersByDep.Pagination(
+          //totalData: 0,
+          page: page,
+          limit: limit,
+          totalPages: 0,
+        ),
+      ),
+    );
   }
+
+  // Future<UsersResponse?> getUsersByDepartmentId(String departmentId) async {
+  //   try {
+  //     final result = await appRepository.getUserByDepartmentId(departmentId);
+  //     if (result is DataSuccess && result.data != null) {
+  //       AppLogger.log("getUsersByDepartmentId successful.");
+  //       return result.data!;
+  //     } else if (result is DataFailed) {
+  //       AppLogger.logError("getUsersByDepartmentId failed: ${result.error}");
+  //       showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage);
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Unexpected error in getUsersByDepartmentId: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   }
+  //   return null;
+  // }
 
   Future<BranchResponse> getBranchesList({
     String search = '',

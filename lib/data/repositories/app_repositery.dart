@@ -34,7 +34,6 @@ import 'package:assest_managment/domain/model/organization/create_organization/c
 import 'package:assest_managment/domain/model/organization/fetch_organization_model/fetch_org_by_id_response_model.dart';
 import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
-import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/organization/update_organization/update_organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/standard_response/standard_delete_response_model.dart';
 import 'package:assest_managment/domain/model/user/standardRequestModel/standard_user_request_model.dart';
@@ -61,7 +60,7 @@ class AppRepository {
     createdTo: createdTo,
     selectedDate: selectedDate,
   );
-  Future<DataState<UserListResponse>> getAllUsers() => _apiImpl.getAllUsers();
+  // Future<DataState<UserListResponse>> getAllUsers() => _apiImpl.getAllUsers();
   Future<DataState<UserListModel>> getUserById(String id) =>
       _apiImpl.getUserById(id);
   Future<DataState<StandardDeleteResponse>> deleteUserById(String id) =>
@@ -94,8 +93,8 @@ class AppRepository {
 
   // Future<DataState<BranchResponse>> getBranchList({String search = '', int page = 1, int limit = 10}) =>
   //     _apiImpl.getBranchList(search: search, page: page, limit: limit);
-  Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId, {int page = 1, int limit = 10}) =>
-      _apiImpl.getBranchListByOrgID(orgId, page: page, limit: limit);
+  Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId, {String search = '',int page = 1, int limit = 10}) =>
+      _apiImpl.getBranchListByOrgID(orgId,search: search, page: page, limit: limit);
   // Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId) =>
   //     _apiImpl.getBranchListByOrgID(orgId);
   Future<DataState<BranchByIdModel>> getBranchById(String id) =>
@@ -124,8 +123,14 @@ class AppRepository {
       );
   // Future<DataState<DepartmentResponse>> getDepartmentList() =>
   //     _apiImpl.getDepartmentList();
-  Future<DataState<DepartmentResponseByBranchID>> getDepartmentListByBranchID(String branchId) =>
-      _apiImpl.getDepartmentListByBranchID(branchId);
+  Future<DataState<DepartmentResponseByBranchID>> getDepartmentListByBranchID(
+      String branchId, {
+        String search = '',
+        int page = 1,
+        int limit = 10,
+      }) => _apiImpl.getDepartmentListByBranchID(branchId, search: search, page: page, limit: limit);
+  // Future<DataState<DepartmentResponseByBranchID>> getDepartmentListByBranchID(String branchId) =>
+  //     _apiImpl.getDepartmentListByBranchID(branchId);
   Future<DataState<DepartmentByIdModel>> getDepartmentById(String id) =>
       _apiImpl.getDepartmentById(id);
   Future<DataState<CreateDepartmentResponse>> createDepartment(CreateDepartmentRequest data) =>
@@ -227,11 +232,30 @@ class AppRepository {
       _apiImpl.downloadExcelTemplate();
 
   //AssignAsset
-  Future<DataState<AssetsResponse>> getAssetsByDepartmentId(String departmentId) =>
-      _apiImpl.getAssetsByDepartmentId(departmentId);
+  Future<DataState<AssetsResponse>> getAssetsByDepartmentId(
+      String departmentId, {
+        String search = '',
+        int page = 1,
+        int limit = 10,
+      }) =>
+      _apiImpl.getAssetsByDepartmentId(
+        departmentId,
+        search: search,
+        page: page,
+        limit: limit,
+      );
+
   @override
-  Future<DataState<UsersResponse>> getUserByDepartmentId(String departmentId) =>
-      _apiImpl.getUserByDepartmentId(departmentId);
+  Future<DataState<UsersResponse>> getUserByDepartmentId(String departmentId, {
+    String search = '',
+    int page = 1,
+    int limit = 10,
+  }) =>
+      _apiImpl.getUserByDepartmentId(departmentId,
+        search: search,
+        page: page,
+        limit: limit,
+      );
 
 
 

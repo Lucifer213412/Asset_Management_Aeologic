@@ -176,10 +176,22 @@ class UserService {
   //
   //   return DepartmentResponseByBranchID(data: []);
   // }
-  Future<DepartmentResponseByBranchID> getDepartmentByBranchId(String branchId) async {
+
+  Future<DepartmentResponseByBranchID> getDepartmentByBranchId(
+      String branchId, {
+        String search = '',
+        int page = 1,
+        int limit = 10,
+      }) async
+  {
     try {
       final DataState<DepartmentResponseByBranchID> result =
-      await appRepository.getDepartmentListByBranchID(branchId);
+      await appRepository.getDepartmentListByBranchID(
+        branchId,
+        search: search,
+        page: page,
+        limit: limit,
+      );
 
       if (result is DataSuccess && result.data != null) {
         AppLogger.log("Departments fetched successfully for branchId: $branchId.");
@@ -212,6 +224,44 @@ class UserService {
       data: DepartmentDataWrapper(departments: [], pagination: null),
     );
   }
+
+
+  // Future<DepartmentResponseByBranchID>  getDepartmentByBranchId(String branchId) async {
+  //   try {
+  //     final DataState<DepartmentResponseByBranchID> result =
+  //     await appRepository.getDepartmentListByBranchID(branchId);
+  //
+  //     if (result is DataSuccess && result.data != null) {
+  //       AppLogger.log("Departments fetched successfully for branchId: $branchId.");
+  //       return result.data!;
+  //     } else if (result is DataFailed) {
+  //       AppLogger.logError("Fetching departments failed: ${result.error ?? 'Unknown error'}");
+  //
+  //       showErrorSnackBar(
+  //         message: result.error ?? AppString.defaultErrorMessage,
+  //       );
+  //       return DepartmentResponseByBranchID(
+  //         success: false,
+  //         message: result.error ?? AppString.defaultErrorMessage,
+  //         data: DepartmentDataWrapper(departments: [], pagination: null),
+  //       );
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("Unexpected error in getDepartmentByBranchId: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //     return DepartmentResponseByBranchID(
+  //       success: false,
+  //       message: AppString.defaultErrorMessage,
+  //       data: DepartmentDataWrapper(departments: [], pagination: null),
+  //     );
+  //   }
+  //
+  //   return DepartmentResponseByBranchID(
+  //     success: false,
+  //     message: AppString.defaultErrorMessage,
+  //     data: DepartmentDataWrapper(departments: [], pagination: null),
+  //   );
+  // }
 
   // Future<BranchResponseByOrgId> getBranchByOrgId(String orgId) async {
   //   try {

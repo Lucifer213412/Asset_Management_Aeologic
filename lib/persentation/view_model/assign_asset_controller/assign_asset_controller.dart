@@ -508,6 +508,7 @@ class AssignAssetController extends BaseController {
   int totalPages = 1;
   bool hasShownEndMessage = false;
   final RxBool isFirstFetchDone = false.obs;
+  final RxBool isPaginationLoading = false.obs;
 
 
   @override
@@ -715,9 +716,9 @@ class AssignAssetController extends BaseController {
 
         if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
           hasShownEndMessage = true;
-          Future.delayed(const Duration(milliseconds: 500), () {
-            showSuccessSnackBar(message: "No more assignments");
-          });
+          // Future.delayed(const Duration(milliseconds: 500), () {
+          //   showSuccessSnackBar(message: "No more assignments");
+          // });
         }
       }
     } catch (e) {
@@ -839,12 +840,49 @@ class AssignAssetController extends BaseController {
     }
   }
 
-  Future<void> getAssetsByDepartmentId(String departmentId) async {
-    showLoader();
+  Future<void> getAssetsByDepartmentId(
+      String departmentId, {
+        String search = '',
+        bool isPagination = false,
+      }) async {
+    if (isPagination) {
+      if (isPaginationLoading.value || currentPage > totalPages) return;
+      isPaginationLoading.value = true;
+      update();
+    } else {
+      isLoading.value = true;
+      currentPage = 1;
+      assignAssetListFiltered.clear();
+      hasShownEndMessage = false;
+    }
+
     try {
-      final response = await assignAssetService.getAssetsByDepartmentId(departmentId);
+      final response = await assignAssetService.getAssetsByDepartmentId(
+        departmentId,
+        search: search,
+        page: currentPage,
+        limit: 10,
+      );
+
       if (response?.success == true) {
-        assignAssetListFiltered.value = response?.data?.assets ?? [];
+        totalPages = response?.data?.pagination?.totalPages ?? 1;
+
+        final assets = response?.data?.assets ?? [];
+
+        if (isPagination) {
+          assignAssetListFiltered.addAll(assets);
+        } else {
+          assignAssetListFiltered.assignAll(assets);
+        }
+
+        currentPage++;
+
+        if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
+          hasShownEndMessage = true;
+          // Optional:
+          // showSuccessSnackBar(message: "No more assets in this department.");
+        }
+
         AppLogger.log("Assets loaded for departmentId: $departmentId");
       } else {
         showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);
@@ -853,27 +891,105 @@ class AssignAssetController extends BaseController {
       AppLogger.logError("getAssetsByDepartmentId error: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     } finally {
-      hideLoader();
+      isLoading.value = false;
+      isPaginationLoading.value = false;
+      update();
     }
   }
 
-  Future<void> getUsersByDepartmentId(String departmentId) async {
-    try {
+
+  // Future<void> getAssetsByDepartmentId(String departmentId) async {
+  //   showLoader();
+  //   try {
+  //     final response = await assignAssetService.getAssetsByDepartmentId(departmentId);
+  //     if (response?.success == true) {
+  //       assignAssetListFiltered.value = response?.data?.assets ?? [];
+  //       AppLogger.log("Assets loaded for departmentId: $departmentId");
+  //     } else {
+  //       showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("getAssetsByDepartmentId error: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   } finally {
+  //     hideLoader();
+  //   }
+  // }
+
+  Future<void> getUsersByDepartmentId(
+      String departmentId, {
+        String search = '',
+        bool isPagination = false,
+      }) async {
+    if (isPagination) {
+      if (isPaginationLoading.value || currentPage > totalPages) return;
+      isPaginationLoading.value = true;
+      update();
+    } else {
       isLoading.value = true;
-      final response = await assignAssetService.getUsersByDepartmentId(departmentId);
+      currentPage = 1;
+      userListFiltered.clear();
+      hasShownEndMessage = false;
+    }
+
+    try {
+      final response = await assignAssetService.getUsersByDepartmentId(
+        departmentId,
+        search: search,
+        page: currentPage,
+        limit: 10,
+      );
+
       if (response?.success == true) {
-        userListFiltered.value = response?.data?.users ?? [];
+        totalPages = response?.data?.pagination?.totalPages ?? 1;
+
+        final users = response?.data?.users ?? [];
+
+        if (isPagination) {
+          userListFiltered.addAll(users);
+        } else {
+          userListFiltered.assignAll(users);
+        }
+
+        currentPage++;
+
+        if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
+          hasShownEndMessage = true;
+          // Optional: showSuccessSnackBar(message: "No more users in this department.");
+        }
+
         AppLogger.log("Users loaded for departmentId: $departmentId");
       } else {
         showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);
       }
     } catch (e) {
-      AppLogger.logError("fetchUsersByDepartment error: $e");
+      AppLogger.logError("getUsersByDepartmentId error: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     } finally {
       isLoading.value = false;
+      isPaginationLoading.value = false;
+      update();
     }
   }
+
+
+  // Future<void> getUsersByDepartmentId(String departmentId) async {
+  //   try {
+  //     isLoading.value = true;
+  //     final response = await assignAssetService.getUsersByDepartmentId(departmentId);
+  //     if (response?.success == true) {
+  //       userListFiltered.value = response?.data?.users ?? [];
+  //       AppLogger.log("Users loaded for departmentId: $departmentId");
+  //     } else {
+  //       showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);
+  //     }
+  //   } catch (e) {
+  //     AppLogger.logError("fetchUsersByDepartment error: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   } finally {
+  //     isLoading.value = false;
+  //   }
+  // }
 
   void resetFilterDates() {
     createdFrom.value = '';

@@ -116,26 +116,26 @@ class DepartmentData {
 class Branch {
   final String? id;
   final String? branchName;
-  final String? branchLocation;
+  final String? state;
+  final String? city;
 
-  Branch({
-    this.id,
-    this.branchName,
-    this.branchLocation,
-  });
+  Branch({this.id, this.branchName, this.state, this.city});
 
   factory Branch.fromJson(Map<String, dynamic> json) {
     return Branch(
       id: json['id'] as String?,
       branchName: json['branchName'] as String?,
-      branchLocation: json['branchLocation'] as String?,
+      state: json['state'] as String?,
+      city: json['city'] as String?,
     );
   }
 
   Map<String, dynamic> toJson() => {
     'id': id,
     'branchName': branchName,
-    'branchLocation': branchLocation,
+    //'branchLocation': branchLocation,
+    'state': state,
+    'city': city,
   };
 }
 

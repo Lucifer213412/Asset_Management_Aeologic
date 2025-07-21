@@ -231,12 +231,14 @@ class AssignAssetView extends GetView<AssignAssetController> {
 
             // ✅ Main Content (List or Empty Message)
             Expanded(
-              child: controller.isLoading.value
+              child: !controller.isFirstFetchDone.value
+                  ? Center(child: Helper.platformProgressWidget()) // ⏳ Don't show anything before first fetch
+                  : controller.isLoading.value
                   ? Center(child: Helper.platformProgressWidget())
                   : controller.assignAssetList.isEmpty
                   ? const Center(child: Text("No Assignments Found"))
                   : SlidableAutoCloseBehavior(
-                child: ListView.separated(
+              child: ListView.separated(
                   padding: EdgeInsets.all(Dimensions.px16.r),
                   itemCount: controller.assignAssetList.length,
                   separatorBuilder: (_, __) => SizedBox(height: Dimensions.px10.h),

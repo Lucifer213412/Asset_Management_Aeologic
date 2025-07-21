@@ -129,9 +129,9 @@ class DepartmentController extends BaseController {
       currentPage++;
       if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
         hasShownEndMessage = true;
-        Future.delayed(const Duration(milliseconds: 500), () {
-          showSuccessSnackBar(message: "No more departments");
-        });
+        // Future.delayed(const Duration(milliseconds: 500), () {
+        //   showSuccessSnackBar(message: "No more departments");
+        // });
       }
     } catch (e) {
       AppLogger.logError("Error fetching departments: $e");

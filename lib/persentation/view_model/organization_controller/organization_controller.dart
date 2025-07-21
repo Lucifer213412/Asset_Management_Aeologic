@@ -189,7 +189,6 @@
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/service/organization_service.dart';
-import 'package:assest_managment/domain/model/organization/organization_model.dart';
 // ✅ Use the correct source of OrganizationResult
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
@@ -307,9 +306,9 @@ class OrganizationController extends BaseController {
       currentPage++;
       if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
         hasShownEndMessage = true;
-        Future.delayed(const Duration(milliseconds: 500), () {
-          showSuccessSnackBar(message: "No more organizations");
-        });
+        // Future.delayed(const Duration(milliseconds: 500), () {
+        //   showSuccessSnackBar(message: "No more organizations");
+        // });
       }
     } catch (e) {
       AppLogger.logError("Error fetching organizations: $e");
@@ -422,11 +421,12 @@ class OrganizationController extends BaseController {
     try {
       final response = await organizationService.updateOrganizationById(id, data);
 
-      if (response != null) {
+      if (response?.statusCode == 200 || response?.statusCode == 201) {
         await getAllOrganizations();
         Get.back();
-        showSuccessSnackBar(message: response.message ?? 'Organization updated successfully.');
+        showSuccessSnackBar(message: response?.message ?? 'Organization updated successfully.');
       } else {
+        AppLogger.logError("Error updating organization: ${response?.message}");
         showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);
       }
     } catch (e) {

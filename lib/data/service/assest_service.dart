@@ -94,29 +94,6 @@ class AssetService {
     return AssetResponse();
   }
 
-  // Future<AssetResponse> getAssetList() async {
-  //   try {
-  //     final DataState<AssetResponse> result = await appRepository.getAssetList();
-  //
-  //     if (result is DataSuccess && result.data != null) {
-  //       AppLogger.log("getAssetList successful.");
-  //       return result.data!;
-  //     } else if (result is DataFailed) {
-  //       AppLogger.logError("getAssetList failed: ${result.error ?? 'Unknown error'}");
-  //
-  //       showErrorSnackBar(
-  //         message: result.error ?? AppString.defaultErrorMessage,
-  //       );
-  //       return AssetResponse();
-  //     }
-  //   } catch (e) {
-  //     AppLogger.logError("Unexpected error in getAssetList: $e");
-  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
-  //     return AssetResponse(message: AppString.defaultErrorMessage);
-  //   }
-  //
-  //   return AssetResponse();
-  // }
 
   Future<StandardDeleteResponse?> deleteAsset(String id, DeleteAssetRequest requestData) async {
     try {

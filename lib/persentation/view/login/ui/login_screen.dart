@@ -33,6 +33,7 @@ class LoginPage extends StatelessWidget {
             btnColor: Colors.blue,
             fontWeight: FontWeight.w500,
             text: AppString.login, fontSize: Dimensions.px18.sp,
+            borderRadius: 8.0,
             onTap: () {
               Helper.dismissKeyboard(context);
               if (_formKey.currentState!.validate()) {

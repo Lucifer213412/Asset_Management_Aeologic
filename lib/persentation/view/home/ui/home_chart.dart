@@ -137,10 +137,10 @@ class HomeChart extends GetView<HomeController> {
 
       // Define chart items with fixed color order
       final chartItems = [
+        {'category': 'User', 'color': Colors.deepPurple},
         {'category': 'Organization', 'color': Colors.indigo},
         {'category': 'Branch', 'color': Colors.teal},
         {'category': 'Department', 'color': Colors.blue},
-        {'category': 'User', 'color': Colors.deepPurple},
         {'category': 'Asset', 'color': Colors.orange},
       ];
 

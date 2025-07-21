@@ -8,7 +8,6 @@ import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_m
 import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
 import 'package:assest_managment/domain/model/organization/fetch_organization_model/fetch_org_by_id_response_model.dart' as fetchOrg;
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart' as orgResp;
-import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/user/standardRequestModel/standard_user_request_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
 import 'package:assest_managment/domain/model/user/update_user/update_user_response_model.dart';
@@ -477,6 +476,8 @@ class UserController extends BaseController {
   int totalPages = 1;
   bool hasShownEndMessage = false;
 
+  final RxBool isFormSubmitted = false.obs;
+
   @override
   void onInit() async {
     super.onInit();
@@ -556,6 +557,7 @@ class UserController extends BaseController {
       currentPage = 1;
       userList.clear();
     }
+    showLoader();
 
     try {
       final UserListResponse? users = await userService.getUserList(search: search,page: currentPage,limit: 10,
@@ -576,12 +578,12 @@ class UserController extends BaseController {
         currentPage++;
         if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
           hasShownEndMessage = true;
-          Future.delayed(const Duration(milliseconds: 500), () {
-            showSuccessSnackBar(message: "No more users");
-          });
+          // Future.delayed(const Duration(milliseconds: 500), () {
+          //   showSuccessSnackBar(message: "No more users");
+          // });
         }
        } else {
-         showErrorSnackBar(message: users?.message ?? '');
+         //showErrorSnackBar(message: users?.message ?? '');
        }
     } catch (e) {
       AppLogger.logError("Error fetching users: $e");
@@ -717,18 +719,68 @@ class UserController extends BaseController {
   }
 
   // Fetch Departments by Branch ID
-  Future<void> fetchDepartmentByBranchId(String branchId) async {
-    showLoader();
+  Future<void> fetchDepartmentByBranchId(
+      String branchId, {
+        String search = '',
+        bool isPagination = false,
+      }) async {
+    if (isPagination) {
+      if (isPaginationLoading.value || currentPage > totalPages) return;
+      isPaginationLoading.value = true;
+      update();
+    } else {
+      isLoading.value = true;
+      currentPage = 1;
+      departmentList.clear();
+      hasShownEndMessage = false;
+    }
+
     try {
-      final response = await userService.getDepartmentByBranchId(branchId);
-      departmentList.value = response.data?.departments ?? [];
+      final response = await userService.getDepartmentByBranchId(
+        branchId,
+        search: search,
+        page: currentPage,
+        limit: 10,
+      );
+
+      totalPages = response.data?.pagination?.totalPages ?? 1;
+
+      if (isPagination) {
+        departmentList.addAll(response.data?.departments ?? []);
+      } else {
+        departmentList.assignAll(response.data?.departments ?? []);
+      }
+
+      currentPage++;
+
+      if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
+        hasShownEndMessage = true;
+        // Optional: show message
+        // Future.delayed(const Duration(milliseconds: 500), () {
+        //   showSuccessSnackBar(message: "No more departments");
+        // });
+      }
     } catch (e) {
-      AppLogger.logError("Error fetching departments: $e");
+      AppLogger.logError("Error fetching departments by branch ID: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     } finally {
-      hideLoader();
+      isLoading.value = false;
+      isPaginationLoading.value = false;
+      update();
     }
   }
+  // Future<void> fetchDepartmentByBranchId(String branchId) async {
+  //   showLoader();
+  //   try {
+  //     final response = await userService.getDepartmentByBranchId(branchId);
+  //     departmentList.value = response.data?.departments ?? [];
+  //   } catch (e) {
+  //     AppLogger.logError("Error fetching departments: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   } finally {
+  //     hideLoader();
+  //   }
+  // }
 
   // Toggle Password Visibility
   void togglePasswordVisibility() => isPasswordHidden.toggle();
@@ -815,11 +867,11 @@ class UserController extends BaseController {
       final newUser = _createUser();
       final response = await userService.createUser(newUser);
 
-      if (response != null) {
+      if (response?.statusCode == 200 || response?.statusCode == 201) {
         await fetchUsers(); // Refresh list
         clearFields();
         Get.back();
-        showSuccessSnackBar(message:response.message ?? '');
+        showSuccessSnackBar(message:response?.message ?? '');
       } else {
         showErrorSnackBar(message: response?.message ?? '');
       }
@@ -859,10 +911,10 @@ class UserController extends BaseController {
 
       final UpdateUserResponse? updateUserResponse = await userService.updateUserById(id, request);
 
-      if (updateUserResponse != null) {
+      if (updateUserResponse?.statusCode == 200) {
         await fetchUsers(); // or your refresh logic
         Get.back();
-        showSuccessSnackBar(message: updateUserResponse.message);
+        showSuccessSnackBar(message: updateUserResponse!.message);
       } else {
         showErrorSnackBar(message: updateUserResponse?.message ?? AppString.defaultErrorMessage);
       }

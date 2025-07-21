@@ -300,12 +300,9 @@ class DepartmentView extends GetView<DepartmentController> {
           return Center(child: Helper.platformProgressWidget());
         }
 
-        if (controller.departmentList == []) {
-          return const Center(child: Text(AppString.noDepartments));
-        }
-
         return Column(
           children: [
+            // 🔍 Always-visible Search Bar
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
               child: TextField(
@@ -336,10 +333,14 @@ class DepartmentView extends GetView<DepartmentController> {
                 cursorColor: Colors.blue,
               ),
             ),
+
+            // 🧾 Department List or No Departments Text
             Expanded(
-              child: SlidableAutoCloseBehavior(
+              child: controller.departmentList.isEmpty
+                  ? const Center(child: Text(AppString.noDepartments))
+                  : SlidableAutoCloseBehavior(
                 child: ListView.builder(
-                  physics: ClampingScrollPhysics(),
+                  physics: const ClampingScrollPhysics(),
                   controller: controller.scrollController,
                   itemCount: controller.departmentList.length +
                       (controller.isPaginationLoading.value ? 1 : 0),
@@ -354,7 +355,8 @@ class DepartmentView extends GetView<DepartmentController> {
                     final dept = controller.departmentList[index];
 
                     return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       child: Slidable(
                         key: ValueKey(dept.id),
                         endActionPane: isSuperAdmin
@@ -427,6 +429,138 @@ class DepartmentView extends GetView<DepartmentController> {
           ],
         );
       }),
+      // body: Obx(() {
+      //   if (controller.isLoading.value) {
+      //     return Center(child: Helper.platformProgressWidget());
+      //   }
+      //
+      //   if (controller.departmentList.length == 0) {
+      //     return const Center(child: Text(AppString.noDepartments));
+      //   }
+      //
+      //   return Column(
+      //     children: [
+      //       Padding(
+      //         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      //         child: TextField(
+      //           controller: controller.departmentSearchController,
+      //           onSubmitted: (val) {
+      //             controller.fetchDepartment(search: val.trim());
+      //           },
+      //           decoration: InputDecoration(
+      //             hintText: "Search department name...",
+      //             prefixIcon: const Icon(Icons.search),
+      //             suffixIcon: controller.departmentSearchController.text.isNotEmpty
+      //                 ? IconButton(
+      //               icon: const Icon(Icons.clear),
+      //               onPressed: () {
+      //                 controller.departmentSearchController.clear();
+      //                 controller.fetchDepartment();
+      //               },
+      //             )
+      //                 : null,
+      //             border: OutlineInputBorder(
+      //               borderRadius: BorderRadius.circular(10.r),
+      //             ),
+      //             focusedBorder: OutlineInputBorder(
+      //               borderSide: const BorderSide(color: Colors.blue, width: 2),
+      //               borderRadius: BorderRadius.circular(8),
+      //             ),
+      //           ),
+      //           cursorColor: Colors.blue,
+      //         ),
+      //       ),
+      //       Expanded(
+      //         child: SlidableAutoCloseBehavior(
+      //           child: ListView.builder(
+      //             physics: ClampingScrollPhysics(),
+      //             controller: controller.scrollController,
+      //             itemCount: controller.departmentList.length +
+      //                 (controller.isPaginationLoading.value ? 1 : 0),
+      //             itemBuilder: (context, index) {
+      //               if (index == controller.departmentList.length) {
+      //                 return const Padding(
+      //                   padding: EdgeInsets.all(16.0),
+      //                   child: Center(child: CircularProgressIndicator()),
+      //                 );
+      //               }
+      //
+      //               final dept = controller.departmentList[index];
+      //
+      //               return Padding(
+      //                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      //                 child: Slidable(
+      //                   key: ValueKey(dept.id),
+      //                   endActionPane: isSuperAdmin
+      //                       ? null
+      //                       : ActionPane(
+      //                     motion: const ScrollMotion(),
+      //                     children: [
+      //                       SlidableAction(
+      //                         onPressed: (_) => showDepartmentFormDialog(
+      //                             isEdit: true, department: dept),
+      //                         backgroundColor: Colors.blue.shade100,
+      //                         foregroundColor: Colors.blue.shade800,
+      //                         icon: Icons.edit,
+      //                         borderRadius: BorderRadius.circular(Dimensions.px12.r),
+      //                       ),
+      //                       SlidableAction(
+      //                         onPressed: (_) => DialogsBox.showDeleteSelectedDialog(
+      //                           context: context,
+      //                           name: dept.departmentName ?? '',
+      //                           onConfirm: () {
+      //                             Get.back();
+      //                             controller.deleteDepartment(dept.id.toString());
+      //                           },
+      //                           onCancel: () {
+      //                             Get.back();
+      //                             controller.selectedIds.clear();
+      //                           },
+      //                           title: AppString.department,
+      //                           subtitle: '',
+      //                         ),
+      //                         backgroundColor: Colors.red.shade100,
+      //                         foregroundColor: Colors.red.shade800,
+      //                         icon: Icons.delete,
+      //                         borderRadius: BorderRadius.circular(Dimensions.px12.r),
+      //                       ),
+      //                     ],
+      //                   ),
+      //                   child: Card(
+      //                     elevation: 3,
+      //                     shape: RoundedRectangleBorder(
+      //                       borderRadius: BorderRadius.circular(Dimensions.px12.r),
+      //                     ),
+      //                     child: ListTile(
+      //                       leading: CircleAvatar(
+      //                         backgroundColor: Colors.blue.shade50,
+      //                         child: Text(
+      //                           '${index + 1}',
+      //                           style: TextStyle(
+      //                             color: Colors.blue.shade800,
+      //                             fontWeight: FontWeight.bold,
+      //                           ),
+      //                         ),
+      //                       ),
+      //                       title: Text(
+      //                         dept.departmentName ?? '',
+      //                         style: Theme.of(context).textTheme.titleMedium,
+      //                       ),
+      //                       subtitle: Text(
+      //                         '${AppString.branchId} ${dept.branch?.branchName ?? ''}',
+      //                         style: Theme.of(context).textTheme.bodySmall,
+      //                       ),
+      //                     ),
+      //                   ),
+      //                 ),
+      //               );
+      //             },
+      //           ),
+      //         ),
+      //       ),
+      //     ],
+      //   );
+      // }),
 
       // Disable FAB for SuperAdmin
       floatingActionButton: Obx(() => controller.isLoading.value || isSuperAdmin

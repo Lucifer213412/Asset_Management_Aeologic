@@ -1,3 +1,4 @@
+import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/department_controller/department_controller.dart';
 import 'package:flutter/material.dart';
@@ -110,7 +111,7 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
                         if (controller.createdFrom.value.isEmpty &&
                             controller.createdTo.value.isEmpty &&
                             controller.selectedDate.value.isEmpty) {
-                          showErrorSnackBar(message: "Nothing to reset!");
+                          Helper.showSnackBar(title: "Note" ,message: "Nothing to reset!");
                         } else {
                           resetCreatedAndSelectedDates();
                         }
@@ -149,7 +150,7 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
                 // label: const Text("Apply Filters"),
                 onPressed: () {
                   if (!isCreatedDateRangeValid) {
-                    showErrorSnackBar(message: "Please select both 'Created From' and 'Created To' dates.");
+                    Helper.showSnackBar(title: "Note" ,message: "Please select both 'Created From' and 'Created To' dates.");
                     return;
                   }
 
@@ -158,7 +159,7 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
                     final to = DateTime.parse(controller.createdTo.value);
 
                     if (from.isAfter(to)) {
-                      showErrorSnackBar(message: "Created From date cannot be after Created To date.");
+                      Helper.showSnackBar(title: "Note" ,message: "Created From date cannot be after Created To date.");
                       return;
                     }
 
@@ -174,7 +175,7 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
                       controller.createdTo.value.isEmpty &&
                       controller.selectedDate.value.isEmpty
                   ) {
-                    showErrorSnackBar(message: "Please select at least one filter.");
+                    Helper.showSnackBar(title: "Note" ,message: "Please select at least one filter.");
                     return;
                   }
 
@@ -198,7 +199,7 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
                       controller.createdTo.value.isEmpty
                       //&& controller.selectedDate.value.isEmpty
                   ) {
-                    showErrorSnackBar(message: "Nothing to Reset !!");
+                    Helper.showSnackBar(title: "Note" ,message: "Nothing to Clear !!");
                   } else {
                     controller.createdFrom.value = '';
                     controller.createdTo.value = '';

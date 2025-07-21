@@ -541,17 +541,9 @@ class BranchPage extends GetView<BranchController> {
           return Center(child: Helper.platformProgressWidget());
         }
 
-        if (controller.branchList.isEmpty) {
-          return Center(
-            child: Text(
-              AppString.noBranch,
-              style: TextStyle(fontSize: Dimensions.px16.sp, color: Colors.black54),
-            ),
-          );
-        }
-
         return Column(
           children: [
+            // 🔍 Always-visible Search Bar
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
               child: TextField(
@@ -580,13 +572,23 @@ class BranchPage extends GetView<BranchController> {
                 cursorColor: Colors.blue,
               ),
             ),
+
+            // 🧾 Branch List or Empty Message
             Expanded(
-              child: SlidableAutoCloseBehavior(
+              child: controller.branchList.isEmpty
+                  ? Center(
+                child: Text(
+                  AppString.noBranch,
+                  style: TextStyle(fontSize: Dimensions.px16.sp, color: Colors.black54),
+                ),
+              )
+                  : SlidableAutoCloseBehavior(
                 child: ListView.builder(
-                  physics: ClampingScrollPhysics(),
+                  physics: const ClampingScrollPhysics(),
                   controller: controller.scrollController,
                   padding: EdgeInsets.all(12.r),
-                  itemCount: controller.branchList.length + (controller.isPaginationLoading.value ? 1 : 0),
+                  itemCount: controller.branchList.length +
+                      (controller.isPaginationLoading.value ? 1 : 0),
                   itemBuilder: (_, index) {
                     if (index == controller.branchList.length) {
                       return const Padding(
@@ -607,7 +609,8 @@ class BranchPage extends GetView<BranchController> {
                           extentRatio: 0.45,
                           children: [
                             SlidableAction(
-                              onPressed: (_) => showCreateBranchDialog(isEdit: true, branch: branch),
+                              onPressed: (_) =>
+                                  showCreateBranchDialog(isEdit: true, branch: branch),
                               backgroundColor: Colors.blue.shade100,
                               foregroundColor: Colors.blue.shade800,
                               icon: Icons.edit,
@@ -674,7 +677,7 @@ class BranchPage extends GetView<BranchController> {
               ),
             ),
 
-            // 🔴 Delete selected only for non-SuperAdmins
+            // 🗑️ Delete Selected
             if (controller.selectedIds.isNotEmpty && !isSuperAdmin)
               Padding(
                 padding: const EdgeInsets.all(10),
@@ -712,6 +715,182 @@ class BranchPage extends GetView<BranchController> {
           ],
         );
       }),
+      // body: Obx(() {
+      //   if (controller.isLoading.value) {
+      //     return Center(child: Helper.platformProgressWidget());
+      //   }
+      //
+      //   if (controller.branchList.isEmpty) {
+      //     return Center(
+      //       child: Text(
+      //         AppString.noBranch,
+      //         style: TextStyle(fontSize: Dimensions.px16.sp, color: Colors.black54),
+      //       ),
+      //     );
+      //   }
+      //
+      //   return Column(
+      //     children: [
+      //       Padding(
+      //         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      //         child: TextField(
+      //           controller: controller.branchSearchController,
+      //           onSubmitted: (val) => controller.getAllBranches(search: val.trim()),
+      //           decoration: InputDecoration(
+      //             hintText: "Search branch name...",
+      //             prefixIcon: const Icon(Icons.search),
+      //             suffixIcon: controller.branchSearchController.text.isNotEmpty
+      //                 ? IconButton(
+      //               icon: const Icon(Icons.clear),
+      //               onPressed: () {
+      //                 controller.branchSearchController.clear();
+      //                 controller.getAllBranches();
+      //               },
+      //             )
+      //                 : null,
+      //             border: OutlineInputBorder(
+      //               borderRadius: BorderRadius.circular(10.r),
+      //             ),
+      //             focusedBorder: OutlineInputBorder(
+      //               borderSide: const BorderSide(color: Colors.blue, width: 2),
+      //               borderRadius: BorderRadius.circular(8),
+      //             ),
+      //           ),
+      //           cursorColor: Colors.blue,
+      //         ),
+      //       ),
+      //       Expanded(
+      //         child: SlidableAutoCloseBehavior(
+      //           child: ListView.builder(
+      //             physics: ClampingScrollPhysics(),
+      //             controller: controller.scrollController,
+      //             padding: EdgeInsets.all(12.r),
+      //             itemCount: controller.branchList.length + (controller.isPaginationLoading.value ? 1 : 0),
+      //             itemBuilder: (_, index) {
+      //               if (index == controller.branchList.length) {
+      //                 return const Padding(
+      //                   padding: EdgeInsets.all(16.0),
+      //                   child: Center(child: CircularProgressIndicator()),
+      //                 );
+      //               }
+      //
+      //               final branch = controller.branchList[index];
+      //               return Padding(
+      //                 padding: EdgeInsets.symmetric(vertical: 2.h),
+      //                 child: Slidable(
+      //                   key: ValueKey(branch.id),
+      //                   endActionPane: isSuperAdmin
+      //                       ? null
+      //                       : ActionPane(
+      //                     motion: const DrawerMotion(),
+      //                     extentRatio: 0.45,
+      //                     children: [
+      //                       SlidableAction(
+      //                         onPressed: (_) => showCreateBranchDialog(isEdit: true, branch: branch),
+      //                         backgroundColor: Colors.blue.shade100,
+      //                         foregroundColor: Colors.blue.shade800,
+      //                         icon: Icons.edit,
+      //                         borderRadius: BorderRadius.circular(Dimensions.px12.r),
+      //                       ),
+      //                       SlidableAction(
+      //                         onPressed: (_) {
+      //                           DialogsBox.showDeleteSelectedDialog(
+      //                             context: context,
+      //                             name: branch.branchName ?? '',
+      //                             onConfirm: () {
+      //                               Get.back();
+      //                               controller.deleteBranchById(branch.id ?? '');
+      //                             },
+      //                             onCancel: () {
+      //                               controller.selectedIds.clear();
+      //                               Get.back();
+      //                             },
+      //                             title: AppString.branch,
+      //                             subtitle: '',
+      //                           );
+      //                         },
+      //                         backgroundColor: Colors.red.shade100,
+      //                         foregroundColor: Colors.red.shade800,
+      //                         icon: Icons.delete,
+      //                         borderRadius: BorderRadius.circular(Dimensions.px12.r),
+      //                       ),
+      //                     ],
+      //                   ),
+      //                   child: Card(
+      //                     elevation: 2,
+      //                     shape: RoundedRectangleBorder(
+      //                       borderRadius: BorderRadius.circular(Dimensions.px10.r),
+      //                     ),
+      //                     child: ListTile(
+      //                       contentPadding: EdgeInsets.symmetric(horizontal: Dimensions.px16.w),
+      //                       leading: CircleAvatar(
+      //                         backgroundColor: Colors.blue.shade50,
+      //                         child: Text(
+      //                           '${index + 1}',
+      //                           style: TextStyle(
+      //                             color: Colors.blue.shade800,
+      //                             fontWeight: FontWeight.bold,
+      //                           ),
+      //                         ),
+      //                       ),
+      //                       title: Text(
+      //                         branch.branchName ?? '',
+      //                         style: TextStyle(
+      //                           fontSize: Dimensions.px16.sp,
+      //                           fontWeight: FontWeight.w500,
+      //                         ),
+      //                       ),
+      //                       subtitle: Text(
+      //                         '${branch.city ?? ''}, ${branch.state ?? ''}',
+      //                         style: const TextStyle(color: Colors.black54),
+      //                       ),
+      //                     ),
+      //                   ),
+      //                 ),
+      //               );
+      //             },
+      //           ),
+      //         ),
+      //       ),
+      //
+      //       // 🔴 Delete selected only for non-SuperAdmins
+      //       if (controller.selectedIds.isNotEmpty && !isSuperAdmin)
+      //         Padding(
+      //           padding: const EdgeInsets.all(10),
+      //           child: ElevatedButton.icon(
+      //             style: ElevatedButton.styleFrom(
+      //               backgroundColor: Colors.red.shade700,
+      //               shape: RoundedRectangleBorder(
+      //                 borderRadius: BorderRadius.circular(Dimensions.px10.r),
+      //               ),
+      //               padding: EdgeInsets.symmetric(
+      //                 horizontal: Dimensions.px20.w,
+      //                 vertical: Dimensions.px12.h,
+      //               ),
+      //             ),
+      //             icon: const Icon(Icons.delete),
+      //             label: const Text(AppString.deleteSelected),
+      //             onPressed: () => DialogsBox.showDeleteAllDialog(
+      //               context: context,
+      //               onConfirm: () {
+      //                 for (final id in controller.selectedIds) {
+      //                   controller.deleteBranchById(id.toString());
+      //                 }
+      //                 controller.selectedIds.clear();
+      //                 Get.back();
+      //               },
+      //               onCancel: () {
+      //                 controller.selectedIds.clear();
+      //                 Get.back();
+      //               },
+      //               title: AppString.branches,
+      //               subtitle: '',
+      //             ),
+      //           ),
+      //         ),
+      //     ],
+      //   );
+      // }),
 
       // 🔴 Hide Floating Action Button for SuperAdmin
       floatingActionButton: Obx(() {

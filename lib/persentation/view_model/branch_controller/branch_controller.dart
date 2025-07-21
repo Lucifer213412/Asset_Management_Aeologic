@@ -305,9 +305,9 @@ class BranchController extends BaseController {
       currentPage++;
       if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
         hasShownEndMessage = true;
-        Future.delayed(const Duration(milliseconds: 500), () {
-          showSuccessSnackBar(message: "No more branches");
-        });
+        // Future.delayed(const Duration(milliseconds: 500), () {
+        //   showSuccessSnackBar(message: "No more branches");
+        // });
       }
     } catch (e) {
       AppLogger.logError("Error fetching branches: $e");
@@ -595,7 +595,11 @@ class BranchController extends BaseController {
   //   }
   // }
 
-  Future<void> getBranchListByOrgID(String orgId, {bool isPagination = false}) async {
+  Future<void> getBranchListByOrgID(
+      String orgId, {
+        String search = '',
+        bool isPagination = false,
+      }) async {
     if (isPagination) {
       if (isPaginationLoading.value || currentPage > totalPages) {
         return;
@@ -615,6 +619,7 @@ class BranchController extends BaseController {
     try {
       final BranchResponseByOrgId branchResponse = await branchService.getBranchListByOrgID(
         orgId,
+        search: search,
         page: currentPage,
         limit: 4,
       );
@@ -648,6 +653,61 @@ class BranchController extends BaseController {
       update();
     }
   }
+
+
+  // Future<void> getBranchListByOrgID(String orgId, {bool isPagination = false}) async {
+  //   if (isPagination) {
+  //     if (isPaginationLoading.value || currentPage > totalPages) {
+  //       return;
+  //     }
+  //   }
+  //
+  //   if (isPagination) {
+  //     isPaginationLoading.value = true;
+  //     update();
+  //   } else {
+  //     isLoading.value = true;
+  //     currentPage = 1;
+  //     branchListByOrgId.clear();
+  //     hasShownEndMessage = false;
+  //   }
+  //
+  //   try {
+  //     final BranchResponseByOrgId branchResponse = await branchService.getBranchListByOrgID(
+  //       orgId,
+  //       page: currentPage,
+  //       limit: 4,
+  //     );
+  //
+  //     totalPages = branchResponse.data?.pagination?.totalPages ?? 1;
+  //     AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
+  //
+  //     final List<Object> branches = branchResponse.data?.branches ?? [];
+  //
+  //     if (isPagination) {
+  //       branchListByOrgId.addAll(branches.whereType<BranchByOrg>());
+  //     } else {
+  //       branchListByOrgId.assignAll(branches.whereType<BranchByOrg>());
+  //     }
+  //
+  //     currentPage++;
+  //     if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
+  //       hasShownEndMessage = true;
+  //       Future.delayed(const Duration(milliseconds: 500), () {
+  //         showSuccessSnackBar(message: "No more branches");
+  //       });
+  //     }
+  //
+  //     AppLogger.log("Fetched ${branches.length} branches successfully.");
+  //   } catch (e) {
+  //     AppLogger.logError("Error fetching branches by Org ID: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   } finally {
+  //     isLoading.value = false;
+  //     isPaginationLoading.value = false;
+  //     update();
+  //   }
+  // }
 
 
   void toggleSelection(bool isSelected) {

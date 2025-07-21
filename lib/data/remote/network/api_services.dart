@@ -34,7 +34,6 @@ import 'package:assest_managment/domain/model/organization/create_organization/c
 import 'package:assest_managment/domain/model/organization/fetch_organization_model/fetch_org_by_id_response_model.dart';
 import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
-import 'package:assest_managment/domain/model/organization/organization_model.dart';
 import 'package:assest_managment/domain/model/organization/update_organization/update_organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/user/standardRequestModel/standard_user_request_model.dart';
 import 'package:assest_managment/domain/model/user/create_user/create_user_response_model.dart';
@@ -72,7 +71,7 @@ abstract class ApiServices {
   });
 
   // Future<DataState<BranchResponse>> getBranchList({String search,int page = 1, int limit = 10});
-  Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId, {int page = 1, int limit = 10});
+  Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId, {String search,int page = 1, int limit = 10});
   // Future<DataState<BranchResponseByOrgId>> getBranchListByOrgID(String orgId); //
   //Future<DataState<DepartmentResponse>> getDepartmentList();
   Future<DataState<DepartmentResponse>> getDepartmentList({String search = '',int page = 1, int limit = 10,
@@ -80,7 +79,13 @@ abstract class ApiServices {
     String? createdTo,
     String? selectedDate,
   });
-  Future<DataState<DepartmentResponseByBranchID>> getDepartmentListByBranchID(String branchId); //
+  // Future<DataState<DepartmentResponseByBranchID>> getDepartmentListByBranchID(String branchId);
+  Future<DataState<DepartmentResponseByBranchID>> getDepartmentListByBranchID(
+      String branchId, {
+        String search = '',
+        int page = 1,
+        int limit = 10,
+      });
   Future<DataState<DashboardResponse>> getDashboard({String period});
   // Future<DataState<DashboardResponse>> getDashboard();
   // Future<DataState<AssetResponse>> getAssetList();
@@ -139,7 +144,17 @@ abstract class ApiServices {
 
 
   //Assign Asset
-  Future<DataState<AssetsResponse>> getAssetsByDepartmentId(String departmentId);
-  Future<DataState<UsersResponse>> getUserByDepartmentId(String departmentId);
+  // Future<DataState<AssetsResponse>> getAssetsByDepartmentId(String departmentId);
+  Future<DataState<AssetsResponse>> getAssetsByDepartmentId(
+      String departmentId, {
+        String search,
+        int page,
+        int limit,
+      });
+  Future<DataState<UsersResponse>> getUserByDepartmentId(String departmentId ,{
+    String search,
+    int page,
+    int limit,
+  });
 
 }

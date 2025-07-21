@@ -14,12 +14,12 @@ class AppString {
   static const String organization = 'Organization';
   static const String organizationDetails = 'Organization Details';
   static const String organizations = 'Organizations';
-  static const String nameOrganization = 'Organization Name';
+  static const String nameOrganization = 'Organization';
   static const String editOrganization = 'Edit Organization';
   static const String newOrganization = 'New Organization';
   static const String addOrganization = 'Add Organization';
   static const String selectOrganization = 'Select Organization';
-  static const String noOrganization = 'No organization available';
+  static const String noOrganization = 'No Organization Available';
   static const String pleaseSelectOrganization = "Please select organization";
   ///branchModule
   static const String branch = 'Branch';
@@ -32,7 +32,7 @@ class AppString {
   static const String selectBranch = 'Select Branch';
   static const String filterBranches = 'Filter Branches';
   static const String location = 'Location';
-  static const String noBranch = 'No branch available';
+  static const String noBranch = 'No Branch Available';
   static const String pleaseSelectBranch = "Please select branch";
   static const String noBranches = "No branches in selected organization";
   static const String state = 'State';
@@ -51,7 +51,7 @@ class AppString {
   static const String addDepartment = 'Add Department';
   static const String filterDepartment = 'Filter Departments';
   static const String noDepartment = 'No Department available';
-  static const String noDepartments = "No departments in selected branch";
+  static const String noDepartments = "No Department Available";
   static const String updateUserDetails = "Update user details below";
   static const String fillUserInformation = "Fill in user information";
   static const String requiredOrganizationBranch = 'Organization and Branch are required';
@@ -76,7 +76,7 @@ class AppString {
   static const String pleaseSelectUserType = 'Please select user type';
 
   //noUser
-  static const String noUsers = 'No User available';
+  static const String noUsers = 'No User Available';
 
   ///globalModule
   static const String selectAll = 'Select All';

@@ -1,3 +1,4 @@
+import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/assign_asset_controller/assign_asset_controller.dart';
 import 'package:flutter/material.dart';
@@ -78,7 +79,7 @@ class AssignAssetFilterBottomSheet extends StatelessWidget {
                         if (controller.createdFrom.value.isEmpty &&
                             controller.createdTo.value.isEmpty &&
                             controller.selectedDate.value.isEmpty) {
-                          showErrorSnackBar(message: "Nothing to Reset !!");
+                          Helper.showSnackBar(title: "Note" ,message: "Nothing to Reset !!");
                         } else {
                           resetCreatedAndSelectedDates();
                           controller.getAssignAssetList();
@@ -105,14 +106,14 @@ class AssignAssetFilterBottomSheet extends StatelessWidget {
                 label: const Text("Apply Filters", style: TextStyle(color: Colors.white)),
                 onPressed: () {
                   if (!isCreatedDateRangeValid) {
-                    showErrorSnackBar(message: "Please select both 'Created From' and 'Created To' dates.");
+                    Helper.showSnackBar(title: "Note" ,message: "Please select both 'Created From' and 'Created To' dates.");
                     return;
                   }
 
                   if (controller.createdFrom.value.isEmpty &&
                       controller.createdTo.value.isEmpty &&
                       controller.selectedDate.value.isEmpty) {
-                    showErrorSnackBar(message: "Please select at least one filter before applying.");
+                    Helper.showSnackBar(title: "Note" ,message: "Please select at least one filter before applying.");
                     return;
                   }
 
@@ -122,7 +123,7 @@ class AssignAssetFilterBottomSheet extends StatelessWidget {
                     final toDate = DateTime.parse(controller.createdTo.value);
 
                     if (fromDate.isAfter(toDate)) {
-                      showErrorSnackBar(message: "Created From date cannot be after Created To date.");
+                      Helper.showSnackBar(title: "Note" ,message: "Created From date cannot be after Created To date.");
                       return;
                     }
 

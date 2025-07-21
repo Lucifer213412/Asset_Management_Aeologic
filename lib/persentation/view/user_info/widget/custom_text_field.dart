@@ -65,6 +65,7 @@ class CustomInputField extends StatefulWidget {
   final String? errorText;
   final void Function(String)? onChanged;
   final String? hintText;
+  final bool? enabled;
 
   const CustomInputField({
     super.key,
@@ -78,6 +79,7 @@ class CustomInputField extends StatefulWidget {
     this.errorText,
     this.onChanged,
     this.hintText,
+    this.enabled = true,
   });
 
   @override
@@ -107,16 +109,32 @@ class _CustomInputFieldState extends State<CustomInputField> {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      style: const TextStyle(
+        fontWeight: FontWeight.bold, // 🔹 Make text bold
+      ),
       controller: widget.controller,
       keyboardType: widget.inputType,
       obscureText: widget.isObscure,
       maxLength: widget.maxLength,
       focusNode: _focusNode,
+      enabled: widget.enabled,
       decoration: InputDecoration(
         filled: true,
         fillColor: Colors.blue.shade50,
         labelText: widget.label,
+        labelStyle: const TextStyle(
+          fontWeight: FontWeight.bold,
+          color: Colors.black,
+        ),
         border: const OutlineInputBorder(),
+        enabledBorder: OutlineInputBorder(
+          borderSide: const BorderSide(color: Colors.blue, width: 1.5),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        disabledBorder: OutlineInputBorder( // 🔹 This ensures same styling when disabled
+          borderSide: const BorderSide(color: Colors.blue, width: 1.5),
+          borderRadius: BorderRadius.circular(4),
+        ),
         suffixIcon: widget.suffixIcon,
         errorText: widget.errorText,
         counterText: '',
