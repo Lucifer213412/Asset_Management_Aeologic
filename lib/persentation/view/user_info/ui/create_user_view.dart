@@ -258,7 +258,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
                                     filled: true,
                                     fillColor: Colors.blue.shade50,
                                     //labelText: AppString.selectDepartment,
-                                    border: OutlineInputBorder(),
+                                    border: const OutlineInputBorder(),
                                     focusedBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(4),
                                       borderSide: const BorderSide(

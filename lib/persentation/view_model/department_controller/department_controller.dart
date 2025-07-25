@@ -3,11 +3,11 @@ import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/data/service/deparment_service.dart';
 import 'package:assest_managment/domain/model/department/create_department/create_department_request_model.dart';
-import 'package:assest_managment/domain/model/department/create_department/create_department_response_model.dart' as depResponse;
+import 'package:assest_managment/domain/model/department/create_department/create_department_response_model.dart' as dep_response;
 import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart' as department;
 import 'package:assest_managment/domain/model/department/getDepartment/department_model.dart';
 import 'package:assest_managment/domain/model/department/update_department/update_department_request_model.dart';
-import 'package:assest_managment/domain/model/department/update_department/update_department_response_model.dart' as updateDepartmentRes;
+import 'package:assest_managment/domain/model/department/update_department/update_department_response_model.dart' as update_department_res;
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:flutter/cupertino.dart';
@@ -120,7 +120,7 @@ class DepartmentController extends BaseController {
     Get.back();
     try {
       final CreateDepartmentRequest createDepartmentRequest = CreateDepartmentRequest(departmentName: name, branchId: branchId.toString());
-      final depResponse.CreateDepartmentResponse? response = await departmentService.createDepartment(createDepartmentRequest);
+      final dep_response.CreateDepartmentResponse? response = await departmentService.createDepartment(createDepartmentRequest);
       if (response?.status == 201 || response?.status == 200 ) {
         await fetchDepartment();
         showSuccessSnackBar(message: response?.message ?? '');
@@ -145,7 +145,7 @@ class DepartmentController extends BaseController {
         departmentName: data.departmentName,
       );
 
-      final updateDepartmentRes.UpdateDepartmentResponse? updateDepartmentResponse = await departmentService.
+      final update_department_res.UpdateDepartmentResponse? updateDepartmentResponse = await departmentService.
       updateDepartmentById(id, request);
 
       if (updateDepartmentResponse?.status == 200 || updateDepartmentResponse?.status == 201) {

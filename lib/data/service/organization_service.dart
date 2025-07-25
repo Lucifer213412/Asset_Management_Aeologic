@@ -5,7 +5,7 @@ import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
 import 'package:assest_managment/domain/model/organization/fetch_organization_model/fetch_org_by_id_response_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart'
-    as getOrg;
+    as get_org;
 import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
 import 'package:assest_managment/domain/model/organization/update_organization/update_organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/standard_response/standard_delete_response_model.dart';
@@ -14,7 +14,7 @@ import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/sh
 class OrganizationService {
   final AppRepository appRepository = AppRepository();
 
-  Future<getOrg.OrganizationByIdModel> getOrganizationList({
+  Future<get_org.OrganizationByIdModel> getOrganizationList({
     String search = '',
     int page = 1,
     int limit = 15,
@@ -47,12 +47,12 @@ class OrganizationService {
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     }
 
-    return getOrg.OrganizationByIdModel(
+    return get_org.OrganizationByIdModel(
       statusCode: 500,
       message: AppString.defaultErrorMessage,
-      data: getOrg.OrganizationData(
+      data: get_org.OrganizationData(
         organizations: [],
-        pagination: getOrg.Pagination(
+        pagination: get_org.Pagination(
           totalData: 0,
           page: 0,
           limit: 0,

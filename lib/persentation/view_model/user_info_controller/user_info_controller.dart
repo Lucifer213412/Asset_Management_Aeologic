@@ -6,8 +6,8 @@ import 'package:assest_managment/data/service/organization_service.dart';
 import 'package:assest_managment/data/service/user_service.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
-import 'package:assest_managment/domain/model/organization/fetch_organization_model/fetch_org_by_id_response_model.dart' as fetchOrg;
-import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart' as orgResp;
+import 'package:assest_managment/domain/model/organization/fetch_organization_model/fetch_org_by_id_response_model.dart' as fetch_org;
+import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart' as org_resp;
 import 'package:assest_managment/domain/model/user/standardRequestModel/standard_user_request_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
 import 'package:assest_managment/domain/model/user/update_user/update_user_response_model.dart';
@@ -21,9 +21,9 @@ import '../../../domain/model/organization/fetch_organization_model/fetch_org_by
 
 class UserController extends BaseController {
   final userList = <UserListModel>[].obs;
-  final selectedOrganization = Rxn<fetchOrg.OrganizationResult>();
-  final organizationList = <orgResp.OrganizationResult>[].obs;
-  final fetchOrganizationList = <fetchOrg.OrganizationResult>[].obs;
+  final selectedOrganization = Rxn<fetch_org.OrganizationResult>();
+  final organizationList = <org_resp.OrganizationResult>[].obs;
+  final fetchOrganizationList = <fetch_org.OrganizationResult>[].obs;
   final branchList = <BranchByOrg>[].obs;
   final departmentList = <DepartmentsByBranch>[].obs;
 
@@ -190,7 +190,7 @@ class UserController extends BaseController {
       hideLoader();
     }
   }
-  void onOrganizationSelected(fetchOrg.OrganizationResult? org) async {
+  void onOrganizationSelected(fetch_org.OrganizationResult? org) async {
     selectedOrganization.value = org;
     selectedBranch.value = null;
     selectedDepartment.value = null;

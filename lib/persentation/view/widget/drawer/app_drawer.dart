@@ -1,4 +1,3 @@
-import 'package:assest_managment/core/constants/color_constant.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/persentation/view_model/drawer_controller/drawer_controller.dart';
@@ -32,7 +31,7 @@ class _AppDrawerState extends State<AppDrawer> {
       userName = SharedPreference.getUserName() ?? 'Guest User';
       userEmail = SharedPreference.getUserEmail() ?? 'No Email';
       userProfile = SharedPreference.userProfileImage();
-      userRole = SharedPreference.getUserRole() ?? ''; // <-- Fetch userRole
+      userRole = SharedPreference.getUserRole(); // <-- Fetch userRole
     });
   }
 
@@ -75,7 +74,7 @@ class _AppDrawerState extends State<AppDrawer> {
           ),
           Expanded(
             child: ListView(
-              physics: ClampingScrollPhysics(),
+              physics: const ClampingScrollPhysics(),
               children: [
                 _drawerItem(icon: Icons.house, label: 'Dashboard', index: 0, theme: Theme.of(context)),
 

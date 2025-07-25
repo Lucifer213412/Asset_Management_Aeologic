@@ -3,7 +3,6 @@ import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/data/service/organization_service.dart';
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
-import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:flutter/cupertino.dart';

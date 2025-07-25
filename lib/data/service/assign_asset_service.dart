@@ -6,8 +6,8 @@ import 'package:assest_managment/domain/model/assignAsset/create_assign_asset/cr
 import 'package:assest_managment/domain/model/assignAsset/create_assign_asset/create_assign_asset_response_model.dart';
 import 'package:assest_managment/domain/model/assignAsset/delete_assign_asset/delete_assign_asset_by_id.dart';
 import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/assign_asset_response_model.dart';
-import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_asset_by_department_id_model.dart' as getAssetByDep;
-import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_users_by_department_id_model.dart' as getUsersByDep;
+import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_asset_by_department_id_model.dart' as get_asset_by_dep;
+import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_users_by_department_id_model.dart' as get_users_by_dep;
 import 'package:assest_managment/domain/model/assignAsset/update_assign_asset/update_assign_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/assignAsset/update_assign_asset/update_assign_asset_by_id_response.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_model.dart';
@@ -120,7 +120,7 @@ class AssignAssetService {
   }
 
 
-  Future<getAssetByDep.AssetsResponse?> getAssetsByDepartmentId(
+  Future<get_asset_by_dep.AssetsResponse?> getAssetsByDepartmentId(
       String departmentId, {
         String search = '',
         int page = 1,
@@ -147,13 +147,13 @@ class AssignAssetService {
     }
 
     // Return default structured response in case of error
-    return getAssetByDep.AssetsResponse(
+    return get_asset_by_dep.AssetsResponse(
       status: 500,
       success: false,
       message: AppString.defaultErrorMessage,
-      data: getAssetByDep.AssetsData(
+      data: get_asset_by_dep.AssetsData(
         assets: [],
-        pagination: getAssetByDep.Pagination(
+        pagination: get_asset_by_dep.Pagination(
           totalData: 0,
           page: page,
           limit: limit,
@@ -164,7 +164,7 @@ class AssignAssetService {
   }
 
 
-  Future<getUsersByDep.UsersResponse?> getUsersByDepartmentId(
+  Future<get_users_by_dep.UsersResponse?> getUsersByDepartmentId(
       String departmentId, {
         String search = '',
         int page = 1,
@@ -190,13 +190,13 @@ class AssignAssetService {
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     }
 
-    return getUsersByDep.UsersResponse(
+    return get_users_by_dep.UsersResponse(
       status: 500,
       success: false,
       message: AppString.defaultErrorMessage,
-      data: getUsersByDep.UsersData(
+      data: get_users_by_dep.UsersData(
         users: [],
-        pagination: getUsersByDep.Pagination(
+        pagination: get_users_by_dep.Pagination(
           //totalData: 0,
           page: page,
           limit: limit,

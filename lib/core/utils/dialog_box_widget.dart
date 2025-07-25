@@ -146,7 +146,7 @@ class DialogsBox {
           ],
         ),
         content: const Text(
-          "${AppString.deleteSelectAlertMessage}",
+          AppString.deleteSelectAlertMessage,
           style: TextStyle(fontSize: 15, color: Colors.black87),
         ),
         actionsPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

@@ -3,10 +3,8 @@ import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
 import 'package:assest_managment/core/utils/helper.dart';
-import 'package:assest_managment/domain/model/organization/create_organization/create_organization_response_model.dart';
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/domain/model/organization/standardRequestModelClass/standard_organizaton_request_model.dart';
-import 'package:assest_managment/persentation/view/organization/widget/organization_bottom_sheet_filter.dart';
 import 'package:assest_managment/persentation/view/widget/drawer/app_drawer.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/organization_controller/organization_controller.dart';
@@ -14,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:intl/intl.dart';
 
 class OrganizationView extends GetView<OrganizationController> {
   const OrganizationView({super.key});
@@ -265,7 +262,7 @@ class OrganizationView extends GetView<OrganizationController> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.blue, ),
-            child: Text(isEdit ? AppString.update : AppString.save, style: TextStyle(color: Colors.white),),
+            child: Text(isEdit ? AppString.update : AppString.save, style: const TextStyle(color: Colors.white),),
               onPressed: () {
                 nameError.value = Validators
                     .validateInput(nameController.text.trim(), AppString.nameOrganization, 3) ?? '';
@@ -280,7 +277,7 @@ class OrganizationView extends GetView<OrganizationController> {
                       showNoteSnackBar(message: "No changes made to the Organization");
                       //Helper.showSnackBar(title: "Note", message: "No changes made to the Organization");
                     } else {
-                      controller.updateOrganization(org.id ?? '', request);
+                      controller.updateOrganization(org.id, request);
                       Get.back();
                     }
                   } else {

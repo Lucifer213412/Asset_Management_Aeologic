@@ -7,7 +7,6 @@ import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response
 import 'package:assest_managment/domain/model/asset/standard_asset_request/standard_asset_request_model.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
-import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/persentation/view/asset/widget/custom_text_field.dart';
 
 import 'package:assest_managment/persentation/view_model/assest_controller/assest_controller.dart';

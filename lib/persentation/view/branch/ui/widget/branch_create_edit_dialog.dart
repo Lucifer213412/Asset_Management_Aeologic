@@ -1,7 +1,6 @@
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/core/constants/validators.dart';
-import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_model.dart';
 import 'package:assest_managment/domain/model/branch/update_branch/update_branch_request_model.dart';
@@ -142,9 +141,9 @@ Future<void> showCreateBranchDialog({bool isEdit = false, Branch? branch}) async
                         margin: const EdgeInsets.all(12),
                         borderRadius: 10,
                         padding: const EdgeInsets.all(16),
-                        messageText: Column(
+                        messageText: const Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
+                          children: [
                             Text(
                               "Note:",
                               style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
@@ -171,9 +170,9 @@ Future<void> showCreateBranchDialog({bool isEdit = false, Branch? branch}) async
                           margin: const EdgeInsets.all(12),
                           borderRadius: 10,
                           padding: const EdgeInsets.all(16),
-                          messageText: Column(
+                          messageText: const Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
+                            children: [
                               Text(
                                 "Note:",
                                 style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),

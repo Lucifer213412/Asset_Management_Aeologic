@@ -9,10 +9,9 @@ import 'package:assest_managment/domain/model/asset/standard_asset_request/stand
 import 'package:assest_managment/domain/model/asset/delete_asset/delete_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart' as asset;
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
-import 'package:assest_managment/domain/model/asset/update_asset/update_asset_response_model.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
-import 'package:assest_managment/domain/model/organization/fetch_organization_model/fetch_org_by_id_response_model.dart' as fetchOrg;
+import 'package:assest_managment/domain/model/organization/fetch_organization_model/fetch_org_by_id_response_model.dart' as fetch_org;
 import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
@@ -28,9 +27,9 @@ class AssetController extends BaseController {
   var assetData = Rxn<asset.AssetResponse>();
   final branchList = <BranchByOrg>[].obs;
   final departmentList = <DepartmentsByBranch>[].obs;
-  final selectedOrganization = Rxn<fetchOrg.OrganizationResult>();
+  final selectedOrganization = Rxn<fetch_org.OrganizationResult>();
   final organizationList = <OrganizationResult>[].obs;
-  final fetchOrganizationList = <fetchOrg.OrganizationResult>[].obs;
+  final fetchOrganizationList = <fetch_org.OrganizationResult>[].obs;
 
   final nameController = TextEditingController();
   final uniqueIdController = TextEditingController();
@@ -172,7 +171,7 @@ class AssetController extends BaseController {
     }
   }
 
-  void onOrganizationSelected(fetchOrg.OrganizationResult? org) async {
+  void onOrganizationSelected(fetch_org.OrganizationResult? org) async {
     selectedOrganization.value = org;
     selectedBranch.value = null;
     selectedDepartment.value = null;
@@ -207,7 +206,7 @@ class AssetController extends BaseController {
     }
   }
 
-  Future<fetchOrg.FetchOrganizationById?> fetchOrganizationById(String id) async {
+  Future<fetch_org.FetchOrganizationById?> fetchOrganizationById(String id) async {
     showLoader();
     try {
       final response = await organizationService.getOrganizationById(id);
@@ -405,7 +404,7 @@ class AssetController extends BaseController {
         final org = orgResponse.data.result;
         AppLogger.log("Fetched organization: ${org.organizationName}");
         selectedOrganization.value = org;
-        organizationTextController.text = org.organizationName ?? '';
+        organizationTextController.text = org.organizationName ;
         fetchOrganizationList.value = [org];
         await fetchBranchByOrgId(org.id);
       }

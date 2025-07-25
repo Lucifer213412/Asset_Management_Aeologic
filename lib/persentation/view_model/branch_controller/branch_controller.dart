@@ -6,7 +6,6 @@ import 'package:assest_managment/domain/model/branch/getBranch/branch_model.dart
 import 'package:assest_managment/domain/model/branch/create_branch/create_branch_request_model.dart';
 import 'package:assest_managment/domain/model/branch/create_branch/create_branch_response_model.dart' as model;
 import 'package:assest_managment/domain/model/branch/update_branch/update_branch_request_model.dart';
-import 'package:assest_managment/domain/model/branch/update_branch/update_branch_response_model.dart' as branch_response;
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
 import 'package:flutter/cupertino.dart';

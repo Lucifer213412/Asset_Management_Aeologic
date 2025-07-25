@@ -1,10 +1,11 @@
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
+import 'package:assest_managment/core/routing/routes.dart';
 import 'package:assest_managment/core/utils/dialog_box_widget.dart';
 import 'package:assest_managment/core/utils/shared_prefs.dart';
-import 'package:assest_managment/core/routing/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
@@ -23,16 +24,7 @@ class ProfilePage extends StatelessWidget {
         backgroundColor: Colors.white,
         elevation: 1,
         foregroundColor: Colors.black,
-        // actions: [
-        //   IconButton(
-        //     icon: const Icon(Icons.logout, color: Colors.redAccent, semanticLabel: 'Logout'),
-        //     tooltip: 'Logout',
-        //     onPressed: () {
-        //       SharedPreference.clearAll();
-        //       Get.offAllNamed(Routes.loginViewRoute);
-        //     },
-        //   ),
-        // ],
+
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(
@@ -43,7 +35,7 @@ class ProfilePage extends StatelessWidget {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                physics: ClampingScrollPhysics(),
+                physics: const ClampingScrollPhysics(),
                 child: Column(
                   children: [
                     Center(
@@ -75,47 +67,48 @@ class ProfilePage extends StatelessWidget {
               ),
             ),
             SizedBox(height: Dimensions.px20.h),
-            // Center(
-            //   child: ElevatedButton.icon(
-            //     icon: const Icon(Icons.logout, color: Colors.white),
-            //     style: ElevatedButton.styleFrom(
-            //       backgroundColor: Colors.redAccent,
-            //       padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 12.h),
-            //       shape: RoundedRectangleBorder(
-            //         borderRadius: BorderRadius.circular(8.r),
-            //       ),
-            //     ),
-            //     label: Text(
-            //       'Logout',
-            //       style: TextStyle(fontSize: 16.sp, color: Colors.white),
-            //     ),
-            //     onPressed: () {
-            //       DialogsBox.showLogoutDialog(
-            //         context: context,
-            //         onCancel: () => Get.back(),
-            //         onConfirm: () {
-            //           SharedPreference.clearAll();
-            //           Get.offAllNamed(Routes.loginViewRoute);
-            //         },
-            //       );
-            //     },
-            //
-            //     // onPressed: () {
-            //     //   Get.defaultDialog(
-            //     //     title: "Logout",
-            //     //     middleText: "Are you sure you want to logout?",
-            //     //     textConfirm: "Yes",
-            //     //     textCancel: "Cancel",
-            //     //     confirmTextColor: Colors.white,
-            //     //     buttonColor: Colors.redAccent,
-            //     //     onConfirm: () {
-            //     //       SharedPreference.clearAll();
-            //     //       Get.offAllNamed(Routes.loginViewRoute);
-            //     //     },
-            //     //   );
-            //     // },
-            //   ),
-            // ),
+            if(role == "USER")
+            Center(
+              child: ElevatedButton.icon(
+                icon: const Icon(Icons.logout, color: Colors.white),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.redAccent,
+                  padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 12.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                ),
+                label: Text(
+                  'Logout',
+                  style: TextStyle(fontSize: 16.sp, color: Colors.white),
+                ),
+                onPressed: () {
+                  DialogsBox.showLogoutDialog(
+                    context: context,
+                    onCancel: () => Get.back(),
+                    onConfirm: () {
+                      SharedPreference.clearAll();
+                      Get.offAllNamed(Routes.loginViewRoute);
+                    },
+                  );
+                },
+
+                // onPressed: () {
+                //   Get.defaultDialog(
+                //     title: "Logout",
+                //     middleText: "Are you sure you want to logout?",
+                //     textConfirm: "Yes",
+                //     textCancel: "Cancel",
+                //     confirmTextColor: Colors.white,
+                //     buttonColor: Colors.redAccent,
+                //     onConfirm: () {
+                //       SharedPreference.clearAll();
+                //       Get.offAllNamed(Routes.loginViewRoute);
+                //     },
+                //   );
+                // },
+              ),
+            ),
 
             SizedBox(height: Dimensions.px20.h),
           ],

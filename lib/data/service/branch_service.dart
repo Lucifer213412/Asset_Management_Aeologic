@@ -3,7 +3,7 @@ import 'package:assest_managment/core/utils/app_logger.dart';
 import 'package:assest_managment/core/utils/data_state.dart';
 import 'package:assest_managment/data/repositories/app_repositery.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
-import 'package:assest_managment/domain/model/branch/getBranch/branch_model.dart' as branch_Model;
+import 'package:assest_managment/domain/model/branch/getBranch/branch_model.dart' as branch_model;
 import 'package:assest_managment/domain/model/branch/create_branch/create_branch_request_model.dart';
 import 'package:assest_managment/domain/model/branch/create_branch/create_branch_response_model.dart';
 import 'package:assest_managment/domain/model/branch/update_branch/update_branch_request_model.dart';
@@ -14,7 +14,7 @@ import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/sh
 class BranchService {
   final AppRepository appRepository = AppRepository();
 
-  Future<branch_Model.BranchResponse> getBranchesList({
+  Future<branch_model.BranchResponse> getBranchesList({
     String search = '',
     int page = 1,
     int limit = 10,
@@ -42,12 +42,12 @@ class BranchService {
     } catch (e) {
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     }
-    return branch_Model.BranchResponse(
+    return branch_model.BranchResponse(
       success: false,
       message: AppString.defaultErrorMessage,
-      data: branch_Model.BranchData(
+      data: branch_model.BranchData(
         branches: [],
-        pagination: branch_Model.Pagination(
+        pagination: branch_model.Pagination(
           total: 0,
           page: 0,
           limit: 0,

@@ -9,24 +9,24 @@ import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/assig
 import 'package:assest_managment/domain/model/assignAsset/update_assign_asset/update_assign_asset_by_id_request_model.dart';
 import 'package:assest_managment/domain/model/asset/getAsset/asset_list_response_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
-import 'package:assest_managment/domain/model/branch/getBranch/branch_by_id_model.dart' as branchById;
+import 'package:assest_managment/domain/model/branch/getBranch/branch_by_id_model.dart' as branch_by_id;
 import 'package:assest_managment/domain/model/department/getDepartment/department_model.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/base_controller/base_controller.dart';
-import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_asset_by_department_id_model.dart' as deptAsset;
-import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_users_by_department_id_model.dart' as deptUser;
+import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_asset_by_department_id_model.dart' as dept_asset;
+import 'package:assest_managment/domain/model/assignAsset/get_assign_asset/get_users_by_department_id_model.dart' as dept_user;
 
 
 class AssignAssetController extends BaseController {
   final AssignAssetService assignAssetService = AssignAssetService();
 
   final assignAssetList = <Assignment>[].obs;
-  final assignAssetListFiltered = <deptAsset.Asset>[].obs;
-  final userListFiltered = <deptUser.User>[].obs;
+  final assignAssetListFiltered = <dept_asset.Asset>[].obs;
+  final userListFiltered = <dept_user.User>[].obs;
   final assetList = <AssetListData>[].obs;
   final userList = <UserListModel>[].obs;
-  final branchList = <branchById.BranchData>[].obs;
-  final branchListFiltered = <branchById.BranchDetails>[].obs;
+  final branchList = <branch_by_id.BranchData>[].obs;
+  final branchListFiltered = <branch_by_id.BranchDetails>[].obs;
   final departmentList = <DepartmentData>[].obs;
 
   final isLoading = false.obs;
@@ -34,9 +34,9 @@ class AssignAssetController extends BaseController {
 
   final Rxn<AssetListData> selectedAsset = Rxn<AssetListData>();
   final Rxn<UserListModel> selectedUser = Rxn<UserListModel>();
-  final Rxn<branchById.BranchData> selectedBranch = Rxn<branchById.BranchData>();
+  final Rxn<branch_by_id.BranchData> selectedBranch = Rxn<branch_by_id.BranchData>();
   final Rxn<DepartmentData> selectedDepartment = Rxn<DepartmentData>();
-  final Rxn<branchById.BranchDetails> selectedBranchDetails = Rxn<branchById.BranchDetails>();
+  final Rxn<branch_by_id.BranchDetails> selectedBranchDetails = Rxn<branch_by_id.BranchDetails>();
 
   final RxString selectedAssetId = ''.obs;
   final RxString selectedUserId = ''.obs;
@@ -107,14 +107,14 @@ class AssignAssetController extends BaseController {
 
       if (branchByOrgList != null) {
         branchListFiltered.assignAll(
-            branchByOrgList.map((b) => branchById.BranchDetails(
+            branchByOrgList.map((b) => branch_by_id.BranchDetails(
               id: b.id,
               branchName: b.branchName,
               state: b.state,
               city: b.city,
               createdAt: b.createdAt,
               updatedAt: b.updatedAt,
-              company: branchById.Company(
+              company: branch_by_id.Company(
                 id: b.company?.id,
                 organizationName: b.company?.organizationName,
               ),
@@ -177,7 +177,7 @@ class AssignAssetController extends BaseController {
     }
   }
 
-  void onBranchSelected(branchById.BranchData? branch) async {
+  void onBranchSelected(branch_by_id.BranchData? branch) async {
     selectedBranch.value = branch;
     selectedBranchId.value = branch?.branch?.id ?? '';
     await fetchDepartmentsByBranch(selectedBranchId.value);
@@ -264,7 +264,7 @@ class AssignAssetController extends BaseController {
     showLoader();
     try {
       final companyId = await SharedPreference.getUserOrganizationId();
-      AppLogger.log("CompanyID : ${companyId}");
+      AppLogger.log("CompanyID : $companyId");
 
       final request = AssignAssetRequest(
         assetId: selectedAssetId.value,

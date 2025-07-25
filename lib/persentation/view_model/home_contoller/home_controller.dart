@@ -58,7 +58,7 @@ class HomeController extends BaseController {
         chartData.assignAll(response);
       isChartLoaded.value = true;
 
-      AppLogger.log("Fetched ${dashboardData} users successfully.");
+      AppLogger.log("Fetched $dashboardData users successfully.");
     } catch (e) {
       AppLogger.logError("Error fetching users: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);

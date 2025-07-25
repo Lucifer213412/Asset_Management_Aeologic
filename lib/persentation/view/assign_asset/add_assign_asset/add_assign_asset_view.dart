@@ -6,7 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:assest_managment/core/constants/dimensions_constant.dart';
 import 'package:assest_managment/core/constants/string_constant.dart';
 import 'package:assest_managment/persentation/view_model/assign_asset_controller/assign_asset_controller.dart';
-import 'package:assest_managment/persentation/view/assign_asset/widget/custom_text_field.dart';
 import 'package:assest_managment/core/utils/helper.dart';
 
 class AddAssignAssetPage extends StatefulWidget {
