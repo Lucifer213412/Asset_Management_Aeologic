@@ -223,7 +223,7 @@ class AppRepository {
 
 
   // Dashboard
-  Future<DataState<DashboardResponse>> getDashboard({String period = '7days'}) => _apiImpl.getDashboard(period: period);
+  Future<DataState<DashboardResponse>> getDashboard({required String period}) => _apiImpl.getDashboard(period: period);
 
   //Future<DataState<DashboardResponse>> getDashboard() => _apiImpl.getDashboard();
 

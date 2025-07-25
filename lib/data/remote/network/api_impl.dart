@@ -508,7 +508,7 @@ class ApiImpl extends ApiServices {
 
 
   @override
-  Future<DataState<DashboardResponse>> getDashboard({String period = '7days'}) async {
+  Future<DataState<DashboardResponse>> getDashboard({ required String period}) async {
     String accessToken = SharedPreference.accessToken();
     try {
       final response = await dio.get(

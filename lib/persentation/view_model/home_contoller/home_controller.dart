@@ -39,9 +39,10 @@ class HomeController extends BaseController {
     isChartLoaded.value = false;
     try {
       final String period = filterMap[selectedFilter.value] ?? '7days';
-
+print("gggggggggggggggggggggggggggggggggg${period}");
+print("gggggggggggggggggggggggggggggggggg${selectedFilter.value}");
       final DashboardResponse dashboardResponse =
-      await dashboardService.getDashboard(period: period);
+      await dashboardService.getDashboard(period: selectedFilter.value);
       dashboardData.value = dashboardResponse.data;
       isGridLoaded.value = true;
       await Future.delayed(const Duration(milliseconds: 300));
@@ -70,6 +71,7 @@ class HomeController extends BaseController {
   void updateFilter(String newKey) {
     selectedFilterKey.value = newKey;
     selectedFilter.value = filterMap[newKey]!;
+    print("object${selectedFilter.value}");
     getDashboard();
   }
 

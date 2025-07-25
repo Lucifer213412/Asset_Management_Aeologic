@@ -59,6 +59,7 @@ class HomeView extends StatelessWidget {
                           }).toList(),
                           onChanged: (value) {
                             if (value != null) {
+                              print(value);
                               controller.updateFilter(value);
                             }
                           },

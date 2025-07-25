@@ -84,7 +84,7 @@ abstract class ApiServices {
         int page = 1,
         int limit = 10,
       });
-  Future<DataState<DashboardResponse>> getDashboard({String period});
+  Future<DataState<DashboardResponse>> getDashboard({required String period});
 
   Future<DataState<AssetResponse>> getAssetList({String search = '',int page = 1, int limit = 10,
     String? createdFrom,
