@@ -1,20 +1,20 @@
 class AssetResponse {
   final int? status;
-  final bool? success;
+  // final bool? success;
   final String? message;
   final AssetDataWrapper? data;
 
   AssetResponse({
     this.status,
-    this.success,
+    // this.success,
     this.message,
     this.data,
   });
 
   factory AssetResponse.fromJson(Map<String, dynamic> json) {
     return AssetResponse(
-      status: json['status'],
-      success: json['success'],
+      status: json['statusCode'],
+      // success: json['success'],
       message: json['message'],
       data: json['data'] != null ? AssetDataWrapper.fromJson(json['data']) : null,
     );

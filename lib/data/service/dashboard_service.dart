@@ -24,28 +24,4 @@ class DashboardService{
   }
 
 
-// Future<DashboardResponse> getDashboard() async {
-  //     try {
-  //       final DataState<DashboardResponse> result = await appRepository.getDashboard();
-  //
-  //       if ( result.data?.status == 200) {
-  //         AppLogger.log("getDepartmentList successful.");
-  //         return result.data!;
-  //       } else if (result is DataFailed) {
-  //         AppLogger.logError("getDepartmentList failed: ${result.error ?? 'Unknown error'}");
-  //
-  //         showErrorSnackBar(
-  //           message: result.error ?? AppString.defaultErrorMessage,
-  //         );
-  //         return DashboardResponse();
-  //       }
-  //     } catch (e) {
-  //       AppLogger.logError("Unexpected error in getDepartmentList: $e");
-  //       showErrorSnackBar(message: AppString.defaultErrorMessage);
-  //       return DashboardResponse(message:AppString.defaultErrorMessage,);
-  //     }
-  //
-  //     // 🔧 This ensures the function always returns a List<UserListModel>
-  //     return DashboardResponse();
-  //   }
 }

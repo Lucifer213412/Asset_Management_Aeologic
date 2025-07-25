@@ -9,9 +9,6 @@ import 'package:assest_managment/persentation/view_model/login_contoller/login_c
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
-
-
 class LoginPage extends StatelessWidget {
   final _formKey = GlobalKey<FormState>();
   final controller = Get.put(AuthController());
@@ -87,21 +84,6 @@ class LoginPage extends StatelessWidget {
                       return null;
                     },
                   ),
-                  // SizedBox(height: MediaQuery.of(context).size.height*0.3),
-            
-                  // Loading state in button wrapped with Obx
-                  // Obx(() => controller.isLoading.value
-                  //     ? const CircularProgressIndicator()
-                  //     : CustomButton(
-                  //   height: 50.h,
-                  //   onTap: () {
-                  //     Helper.dismissKeyboard(context);
-                  //     if (_formKey.currentState!.validate()) {
-                  //       controller.login();
-                  //     }
-                  //   },
-                  //       text: AppString.login, fontSize: Dimensions.px16.sp,),
-               //   ),
                 ],
               ),
             ),

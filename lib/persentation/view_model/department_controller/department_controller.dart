@@ -21,22 +21,15 @@ class DepartmentController extends BaseController {
   var dummyDepartmentList = <Department>[].obs;
     var departmentList = <DepartmentData>[].obs;
     var departmentListByBranchId = Rxn<department.DepartmentResponseByBranchID>();
-  //var departmentListByBranchId = <DepartmentsByBranch>[].obs;
- // final userList = <UserListModel>[].obs;
-
-  //var isLoading = false.obs;
   var selectedIds = <int>{}.obs;
 
   final RxString createdFrom = ''.obs;
   final RxString createdTo = ''.obs;
   final RxString selectedDate = ''.obs;
-  // final RxString updatedFrom = ''.obs;
-  // final RxString updatedTo = ''.obs;
 
   final TextEditingController departmentSearchController = TextEditingController();
   RxString departmentNameFilter = ''.obs;
 
-  // Filters
   Rxn<DateTime> startDate = Rxn<DateTime>();
   Rxn<DateTime> endDate = Rxn<DateTime>();
   Rxn<int> selectedOrgId = Rxn<int>();
@@ -61,33 +54,11 @@ class DepartmentController extends BaseController {
     fetchDepartment();
   }
   Future<void> fetchDepartments({bool useFilters = false}) async {
-   // isLoading.value = true;
     final response = await DepartmentService.fetchDepartment(
-     // startDate: useFilters ? startDate.value : null,
-     // endDate: useFilters ? endDate.value : null,
-    //  organizationId: useFilters ? selectedOrgId.value : null,
       branchId: useFilters ? selectedBranchId.value : null,
     );
     dummyDepartmentList.assignAll(response);
-  //  isLoading.value = false;
   }
-  // Future<void> fetchDepartment() async {
-  //   showLoader();
-  //   try {
-  //     // Fetch user list from the service
-  //     final DepartmentResponse department = await departmentService.getDepartmentList();
-  //
-  //     // Update observable list
-  //     departmentList.value = department.data?.departments ?? [];
-  //
-  //     AppLogger.log("Fetched ${departmentList.length} departments successfully.");
-  //   } catch (e) {
-  //     AppLogger.logError("Error fetching departments: $e");
-  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
-  //   } finally {
-  //     hideLoader();
-  //   }
-  // }
 
   Future<void> fetchDepartment({String search = '',bool isPagination = false}) async {
     if (isPagination) {
@@ -112,14 +83,6 @@ class DepartmentController extends BaseController {
       );
 
       totalPages = response.data?.pagination?.totalPages ?? 1;
-
-      // final DepartmentResponse department = await departmentService.getDepartmentList(search: search, page: currentPage, limit: 10);
-      // totalPages = department.data?.pagination?.totalPages ?? 1;
-      // AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
-
-
-      //final filtered = applyFrontendFilters(department.data?.departments);
-
       if (isPagination) {
         departmentList.addAll(response.data?.departments ?? []);
       } else {
@@ -143,9 +106,6 @@ class DepartmentController extends BaseController {
     }
   }
 
-
-  //void applyFilters() => fetchDepartment();
-
   void clearFilters() {
     startDate.value = null;
     endDate.value = null;
@@ -156,15 +116,14 @@ class DepartmentController extends BaseController {
 
   Future<void> addDepartment(String name, String branchId) async {
     isLoading.value = true;
-    //final now = DateTime.now();
     showLoader();
     Get.back();
     try {
       final CreateDepartmentRequest createDepartmentRequest = CreateDepartmentRequest(departmentName: name, branchId: branchId.toString());
       final depResponse.CreateDepartmentResponse? response = await departmentService.createDepartment(createDepartmentRequest);
-      if (response != null) {
-        await fetchDepartment(); // Refresh list
-        showSuccessSnackBar(message: response.message ?? '');
+      if (response?.status == 201 || response?.status == 200 ) {
+        await fetchDepartment();
+        showSuccessSnackBar(message: response?.message ?? '');
       } else {
         showErrorSnackBar(message: response?.message ?? "");
       }
@@ -175,15 +134,6 @@ class DepartmentController extends BaseController {
       hideLoader();
       //showSuccessSnackBar(message: "Department Created Successfully ");
     }
-    // final newDepartment = Department(
-    //   id: now.millisecondsSinceEpoch,
-    //   name: name,
-    //   branchId: branchId,
-    // //  createdAt: now,
-    //  // updatedAt: now,
-    // );
-    // await DepartmentService.saveDepartment(newDepartment);
-    // dummyDepartmentList.add(newDepartment);
     isLoading.value = false;
   }
 
@@ -198,11 +148,9 @@ class DepartmentController extends BaseController {
       final updateDepartmentRes.UpdateDepartmentResponse? updateDepartmentResponse = await departmentService.
       updateDepartmentById(id, request);
 
-      if (updateDepartmentResponse != null) {
-        await fetchDepartment(); // Create this similar to getAllOrganizations
-        // Get.back();
+      if (updateDepartmentResponse?.status == 200 || updateDepartmentResponse?.status == 201) {
+        await fetchDepartment();
         showSuccessSnackBar(message:  "Department updated successfully");
-        //Get.back();
       } else {
         showErrorSnackBar(
           message: updateDepartmentResponse?.message ?? AppString.defaultErrorMessage,
@@ -212,7 +160,6 @@ class DepartmentController extends BaseController {
       AppLogger.logError("Error updating department: $e");
       showErrorSnackBar(message: e.toString());
     } finally {
-      //showSuccessSnackBar(message:  "Department updated successfully");
       hideLoader();
     }
   }
@@ -224,8 +171,8 @@ class DepartmentController extends BaseController {
       final response = await departmentService.deleteDepartment(departmentId);
 
       if (response != null) {
-        await fetchDepartment(); // Refresh list after deletion
-        Get.back(); // Close modal/dialog
+        await fetchDepartment();
+        Get.back();
         showSuccessSnackBar(message: response.message);
       } else {
         showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);

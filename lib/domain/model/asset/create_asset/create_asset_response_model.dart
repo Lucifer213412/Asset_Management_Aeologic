@@ -1,20 +1,20 @@
 class CreateAssetResponse {
   final int? status;
-  final bool? success;
+  // final bool? success;
   final String? message;
   final AssetData? data;
 
   CreateAssetResponse({
     this.status,
-    this.success,
+    // this.success,
     this.message,
     this.data,
   });
 
   factory CreateAssetResponse.fromJson(Map<String, dynamic> json) {
     return CreateAssetResponse(
-      status: json['status'] as int?,
-      success: json['success'] as bool?,
+      status: json['statusCode'] as int?,
+      // success: json['success'] as bool?,
       message: json['message'] as String?,
       data: json['data'] != null ? AssetData.fromJson(json['data']) : null,
     );

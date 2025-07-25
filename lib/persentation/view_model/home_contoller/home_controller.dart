@@ -38,16 +38,12 @@ class HomeController extends BaseController {
     isGridLoaded.value = false;
     isChartLoaded.value = false;
     try {
-      // Fetch user list from the service
-      //final DashboardResponse dashboardResponse = await dashboardService.getDashboard(period: selectedFilter.value,);
-
       final String period = filterMap[selectedFilter.value] ?? '7days';
 
       final DashboardResponse dashboardResponse =
       await dashboardService.getDashboard(period: period);
-      // Update observable list
       dashboardData.value = dashboardResponse.data;
-      isGridLoaded.value = true; // ✅ Grid ready
+      isGridLoaded.value = true;
       await Future.delayed(const Duration(milliseconds: 300));
 
         var response = [
@@ -77,26 +73,4 @@ class HomeController extends BaseController {
     getDashboard();
   }
 
-
-// void updateFilter(String newFilter) {
-  //   selectedFilter.value = newFilter;
-  //   getDashboard(); // refresh data with new filter
-  // }
-  // void fetchChartData() async {
-  //   showLoader();
-  //   await Future.delayed(const Duration(seconds: 1)); // Simulating API delay
-  //
-  //   // Mock API response
-  //   var response = [
-  //     ChartData(category: 'Organization', quantity: 10),
-  //     ChartData(category: 'Branch', quantity: 20),
-  //     ChartData(category: 'Department', quantity: 30),
-  //     ChartData(category: 'User', quantity: 65),
-  //     ChartData(category: 'Asset', quantity: 90),
-  //
-  //   ];
-  //
-  //   chartData.assignAll(response);
-  //   hideLoader();
-  // }
 }

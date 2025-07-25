@@ -11,7 +11,7 @@ class DashboardResponse {
 
   factory DashboardResponse.fromJson(Map<String, dynamic> json) {
     return DashboardResponse(
-      status: json['status'] as int?,
+      status: json['statusCode'] as int?, // API key is 'statusCode'
       message: json['message'] as String?,
       data: json['data'] != null
           ? DashboardData.fromJson(json['data'] as Map<String, dynamic>)
@@ -21,14 +21,15 @@ class DashboardResponse {
 
   Map<String, dynamic> toJson() {
     return {
-      'status': status,
+      'statusCode': status, // match API format
       'message': message,
       'data': data?.toJson(),
     };
   }
 }
 
-class DashboardData {
+
+class  DashboardData {
   final DashboardCounts? counts;
 
   DashboardData({this.counts});

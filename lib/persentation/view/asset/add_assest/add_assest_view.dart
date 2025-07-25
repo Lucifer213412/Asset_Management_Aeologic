@@ -30,6 +30,7 @@ class AddAssetPage extends StatefulWidget {
 class _AddAssetPageState extends State<AddAssetPage> {
   late AssetController controller;
 
+  final RxString departmentError = ''.obs;
   @override
   void initState() {
     super.initState();
@@ -40,7 +41,6 @@ class _AddAssetPageState extends State<AddAssetPage> {
       final orgId = widget.asset?.company?.id ?? '';
       if (orgId.isNotEmpty) {
         Future.microtask(() async {
-          // ✅ Ensure organization is fetched by ID and assigned
           final orgResponse = await controller.fetchOrganizationById(orgId);
           if (orgResponse != null) {
             final org = orgResponse.data.result;
@@ -76,51 +76,6 @@ class _AddAssetPageState extends State<AddAssetPage> {
   }
 
 
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   controller = Get.find<AssetController>();
-  //
-  //   // Always clear form first
-  //   controller.clearFormFields();
-  //
-  //   if (widget.asset != null && widget.isEdit) {
-  //     final orgId = widget.asset?.company?.id ?? '';
-  //     if (orgId.isNotEmpty) {
-  //       Future.microtask(() async {
-  //         await controller.fetchBranchByOrgId(orgId); // Wait for branches
-  //
-  //         final branchId = widget.asset?.branch?.id ?? '';
-  //         if (branchId.isNotEmpty) {
-  //           await controller.fetchDepartmentByBranchId(branchId); // Wait for departments
-  //         }
-  //
-  //         // Now safely populate fields
-  //         controller.populateFieldsForEdit(widget.asset!);
-  //       });
-  //     } else {
-  //       controller.populateFieldsForEdit(widget.asset!); // fallback
-  //     }
-  //   }
-  // }
-
-  // void initState() {
-  //   super.initState();
-  //   controller = Get.find<AssetController>();
-  //
-  //   final orgId = controller.selectedOrganization.value?.id ?? "";
-  //   if (orgId.isNotEmpty && controller.branchList.isEmpty) {
-  //     Future.microtask(() => controller.fetchBranchByOrgId(orgId));
-  //   }
-  //
-  //
-  //   // Handle editing scenario
-  //   if (widget.asset != null && widget.isEdit == true) {
-  //     controller.populateFieldsForEdit(widget.asset!);
-  //   } else {
-  //     controller.clearFormFields();
-  //   }
-  // }
   @override
   Widget build(BuildContext context) {
 
@@ -145,7 +100,7 @@ class _AddAssetPageState extends State<AddAssetPage> {
                 _buildSectionTitle(AppString.ucAssetName),
                 Obx(() => CustomTextField(
                   controller: controller.nameController,
-                  //label: AppString.ucAssetName,
+                  hintText: AppString.ucAssetName,
                   errorText: controller.nameError.value.isEmpty ? null : controller.nameError.value,
                   onChanged: (val) {
                     controller.isNameDirty.value = true;
@@ -160,7 +115,7 @@ class _AddAssetPageState extends State<AddAssetPage> {
                 _buildSectionTitle(AppString.ucUniqueId),
                 Obx(() => CustomTextField(
                   controller: controller.uniqueIdController,
-                  //label: AppString.ucUniqueId,
+                  hintText: AppString.ucUniqueId,
                   errorText: controller.uniqueIdError.value.isEmpty ? null : controller.uniqueIdError.value,
                   onChanged: (val) {
                     controller.isUniqueIdDirty.value = true;
@@ -175,7 +130,7 @@ class _AddAssetPageState extends State<AddAssetPage> {
                 _buildSectionTitle(AppString.ucBrand),
                 Obx(() => CustomTextField(
                   controller: controller.brandController,
-                  //label: AppString.ucBrand,
+                  hintText: AppString.ucBrand,
                   errorText: controller.brandError.value.isEmpty ? null : controller.brandError.value,
                   onChanged: (val) {
                     controller.isBrandDirty.value = true;
@@ -191,6 +146,7 @@ class _AddAssetPageState extends State<AddAssetPage> {
                 Obx(() => CustomTextField(
                   controller: controller.modelController,
                   //label: AppString.ucModel,
+                  hintText: AppString.ucModel,
                   errorText: controller.modelError.value.isEmpty ? null : controller.modelError.value,
                   onChanged: (val) {
                     controller.isModelDirty.value = true;
@@ -205,7 +161,7 @@ class _AddAssetPageState extends State<AddAssetPage> {
                 _buildSectionTitle(AppString.ucSerialNumber),
                 Obx(() => CustomTextField(
                   controller: controller.serialNumberController,
-                  //label: AppString.ucSerialNumber,
+                  hintText: AppString.ucSerialNumber,
                   errorText: controller.serialNumberError.value.isEmpty ? null : controller.serialNumberError.value,
                   onChanged: (val) {
                     controller.isSerialDirty.value = true;
@@ -230,24 +186,7 @@ class _AddAssetPageState extends State<AddAssetPage> {
                   validatorMessage: AppString.pleaseSelectStatus,
                   hintText: 'Select Status',
                 ),
-                // SizedBox(height: Dimensions.px12.h),
-                // TextFormField(
-                //   enabled: false,
-                //   initialValue: controller.selectedOrganization.value?.organizationName ?? "Organization",
-                //   decoration: const InputDecoration(
-                //     labelText: AppString.organization,
-                //     border: OutlineInputBorder(),
-                //   ),
-                // ),
 
-                // _buildDropdown<OrganizationResult>(
-                //   label: AppString.selectOrganization,
-                //   value: controller.selectedOrganization.value,
-                //   items: controller.organizationList,
-                //   display: (org) => org.organizationName ?? 'No Data',
-                //   onChanged: controller.onOrganizationSelected,
-                //   validatorMessage: AppString.pleaseSelectOrganization,
-                // ),
                 SizedBox(height: Dimensions.px12.h),
                 _buildSectionTitle(AppString.branch),
                 _buildDropdown<BranchByOrg>(
@@ -261,15 +200,87 @@ class _AddAssetPageState extends State<AddAssetPage> {
                 ),
                 SizedBox(height: Dimensions.px12.h),
                 _buildSectionTitle(AppString.department),
-                _buildDropdown<DepartmentsByBranch>(
-                  //label: AppString.department,
-                  value: controller.selectedDepartment.value,
-                  items: controller.departmentList,
-                  display: (dept) => dept.departmentName ?? "No Data",
-                  onChanged: (val) => controller.selectedDepartment.value = val,
-                  validatorMessage: AppString.pleaseSelectDepartment,
-                  hintText: 'Select Department',
-                ),
+                Obx(() {
+                  final departments = controller.departmentList;
+                  if (departments.length == 1 && controller.selectedDepartment.value == null) {
+                    controller.selectedDepartment.value = departments.first;
+                  }
+                  final selectedDept = controller.selectedDepartment.value;
+
+                  if (departments.length == 0) {
+                    return DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        hintText: "Select Department",
+                        filled: true,
+                        fillColor: Colors.blue.shade50,
+                        border: const OutlineInputBorder(),
+                        errorText: controller.departmentError.value.isEmpty
+                            ? null
+                            : controller.departmentError.value,
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: const BorderSide(color: Colors.blue, width: 2),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                      value: 'no_department',
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'no_department',
+                          child: Text(
+                            'No Department Found',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                      onChanged: null,
+                      validator: (_) => null,
+                    );
+                  }
+
+                  if (departments.length == 1) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TextFormField(
+                          initialValue: departments.first.departmentName ?? 'N/A',
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: Colors.blue.shade50,
+                            border: const OutlineInputBorder(),
+                            focusedBorder: OutlineInputBorder(
+                              borderSide: const BorderSide(color: Colors.blue, width: 2),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                          enabled: false,
+                        ),
+                      ],
+                    );
+                  } else {
+                    return _buildDropdown<DepartmentsByBranch>(
+                      value: selectedDept,
+                      items: departments,
+                      display: (dept) => dept.departmentName ?? "No Data",
+                      onChanged: (val) {
+                        controller.selectedDepartment.value = val;
+                        departmentError.value = '';
+                      },
+                      validatorMessage: AppString.pleaseSelectDepartment,
+                      hintText: 'Select Department',
+                    );
+                  }
+                }),
+                // _buildSectionTitle(AppString.department),
+                // _buildDropdown<DepartmentsByBranch>(
+                //   //label: AppString.department,
+                //   value: controller.selectedDepartment.value,
+                //   items: controller.departmentList,
+                //   display: (dept) => dept.departmentName ?? "No Data",
+                //   onChanged: (val) => controller.selectedDepartment.value = val,
+                //   validatorMessage: AppString.pleaseSelectDepartment,
+                //   hintText: 'Select Department',
+                // ),
                 SizedBox(height: Dimensions.px12.h),
                 _buildSectionTitle(AppString.description),
                 Obx(() => CustomTextField(
@@ -291,16 +302,6 @@ class _AddAssetPageState extends State<AddAssetPage> {
                 SizedBox(
                   width: double.infinity,
                   height: Dimensions.px50.h,
-                  // child: ElevatedButton.icon(
-                  //   onPressed: () {
-                  //     if (controller.formKey.currentState!.validate()) {
-                  //       widget.isEdit ? controller.updateAsset(int.parse(widget.asset?.id ?? '0')) : controller.createAsset();
-                  //     }
-                  //   },
-                  //   icon: Icon(widget.isEdit ? Icons.update : Icons.add),
-                  //   label: Text(widget.isEdit ? AppString.editAsset : AppString.addAsset),
-                  //
-                  // ),
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue,
@@ -330,30 +331,6 @@ class _AddAssetPageState extends State<AddAssetPage> {
                         controller.createAsset();
                       }
                     },
-
-                    // onPressed: () {
-                    //   // if (controller.formKey.currentState!.validate()) {
-                    //
-                    //     if (widget.isEdit && widget.asset?.id != null) {
-                    //       final StandardAssetRequest request = StandardAssetRequest(
-                    //         assetName: controller.nameController.text.trim(),
-                    //         uniqueId: controller.uniqueIdController.text.trim(),
-                    //         brand: controller.brandController.text.trim(),
-                    //         model: controller.modelController.text.trim(),
-                    //         serialNumber: controller.serialNumberController.text.trim(),
-                    //         status: controller.selectedStatus.value,
-                    //         description: controller.descriptionController.text.trim(),
-                    //         branchId: controller.selectedBranch.value?.id,
-                    //         departmentId: controller.selectedDepartment.value?.id,
-                    //         companyId: controller.selectedOrganization.value?.id,
-                    //       );
-                    //       controller.updateAsset(widget.asset!.id!, request);
-                    //     } else {
-                    //       controller.createAsset();
-                    //     }
-                    //   },
-                    // },
-                    //icon: Icon(widget.isEdit ? Icons.update : Icons.add),
                     label: Text(widget.isEdit ? AppString.update : AppString.save, style: const TextStyle(color: Colors.white),),
                   ),
                 )
@@ -371,23 +348,6 @@ class _AddAssetPageState extends State<AddAssetPage> {
       style: TextStyle(fontSize: Dimensions.px16.sp, fontWeight: FontWeight.bold, color: Colors.blueAccent),
     );
   }
-
-  // Widget _buildTextInput(
-  //     TextEditingController controller,
-  //     String label,
-  //     String validatorMsg, {
-  //       int maxLines = 1,
-  //     }) {
-  //   return TextFormField(
-  //     controller: controller,
-  //     maxLines: maxLines,
-  //     decoration: InputDecoration(
-  //       labelText: label,
-  //       border: const OutlineInputBorder(),
-  //     ),
-  //     validator: (value) => (value == null || value.trim().isEmpty) ? validatorMsg : null,
-  //   );
-  // }
 
   Widget _buildDropdown<T>({
         required T? value,

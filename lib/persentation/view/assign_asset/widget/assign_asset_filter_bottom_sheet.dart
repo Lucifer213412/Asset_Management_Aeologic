@@ -79,7 +79,8 @@ class AssignAssetFilterBottomSheet extends StatelessWidget {
                         if (controller.createdFrom.value.isEmpty &&
                             controller.createdTo.value.isEmpty &&
                             controller.selectedDate.value.isEmpty) {
-                          Helper.showSnackBar(title: "Note" ,message: "Nothing to Reset !!");
+                          showNoteSnackBar(message: "Nothing to Reset !!");
+                          // Helper.showSnackBar(title: "Note" ,message: "Nothing to Reset !!");
                         } else {
                           resetCreatedAndSelectedDates();
                           controller.getAssignAssetList();
@@ -106,14 +107,16 @@ class AssignAssetFilterBottomSheet extends StatelessWidget {
                 label: const Text("Apply Filters", style: TextStyle(color: Colors.white)),
                 onPressed: () {
                   if (!isCreatedDateRangeValid) {
-                    Helper.showSnackBar(title: "Note" ,message: "Please select both 'Created From' and 'Created To' dates.");
+                    showNoteSnackBar(message: "Please select both 'Created From' and 'Created To' dates.");
+                    //Helper.showSnackBar(title: "Note" ,message: "Please select both 'Created From' and 'Created To' dates.");
                     return;
                   }
 
                   if (controller.createdFrom.value.isEmpty &&
                       controller.createdTo.value.isEmpty &&
                       controller.selectedDate.value.isEmpty) {
-                    Helper.showSnackBar(title: "Note" ,message: "Please select at least one filter before applying.");
+                    showNoteSnackBar(message: "Please select at least one filter before applying.");
+                    //Helper.showSnackBar(title: "Note" ,message: "Please select at least one filter before applying.");
                     return;
                   }
 
@@ -123,7 +126,8 @@ class AssignAssetFilterBottomSheet extends StatelessWidget {
                     final toDate = DateTime.parse(controller.createdTo.value);
 
                     if (fromDate.isAfter(toDate)) {
-                      Helper.showSnackBar(title: "Note" ,message: "Created From date cannot be after Created To date.");
+                      showNoteSnackBar(message: "Created From date cannot be after Created To date.");
+                      //Helper.showSnackBar(title: "Note" ,message: "Created From date cannot be after Created To date.");
                       return;
                     }
 
@@ -167,18 +171,29 @@ class AssignAssetFilterBottomSheet extends StatelessWidget {
     );
   }
 
+
   Widget _dateButton({
     required String label,
     required IconData icon,
     required RxString dateValue,
     required BuildContext context,
     bool isDisabled = false,
-  }) {
+  })
+  {
     return Obx(() {
-      DateTime now = DateTime.now();
+      final now = DateTime.now();
       DateTime initialDate = now;
       DateTime firstDate = DateTime(2000);
       DateTime lastDate = now;
+
+      // Use previously selected date if available
+      if (dateValue.value.isNotEmpty) {
+        try {
+          initialDate = DateTime.parse(dateValue.value);
+        } catch (_) {
+          initialDate = now;
+        }
+      }
 
       if (label == 'Created From' && controller.createdTo.value.isNotEmpty) {
         lastDate = DateTime.parse(controller.createdTo.value);
@@ -212,4 +227,5 @@ class AssignAssetFilterBottomSheet extends StatelessWidget {
       );
     });
   }
+
 }

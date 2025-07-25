@@ -1,19 +1,19 @@
 class UpdateBranchResponse {
   final int status;
-  final bool success;
+  final bool? success;
   final String message;
   final BranchData? data;
 
   UpdateBranchResponse({
     required this.status,
-    required this.success,
+     this.success,
     required this.message,
     this.data,
   });
 
   factory UpdateBranchResponse.fromJson(Map<String, dynamic> json) {
     return UpdateBranchResponse(
-      status: json['status'],
+      status: json['statusCode'],
       success: json['success'],
       message: json['message'],
       data: json['data'] != null ? BranchData.fromJson(json['data']) : null,

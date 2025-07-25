@@ -1,19 +1,19 @@
 class UpdateDepartmentResponse {
   final int status;
-  final bool success;
+  final bool? success;
   final String message;
   final DepartmentData? data;
 
   UpdateDepartmentResponse({
     required this.status,
-    required this.success,
+     this.success,
     required this.message,
     this.data,
   });
 
   factory UpdateDepartmentResponse.fromJson(Map<String, dynamic> json) {
     return UpdateDepartmentResponse(
-      status: json['status'],
+      status: json['statusCode'],
       success: json['success'],
       message: json['message'],
       data: json['data'] != null ? DepartmentData.fromJson(json['data']) : null,

@@ -10,6 +10,7 @@ class CustomTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final String? errorText;
   final void Function(String)? onChanged;
+  final String? hintText;
 
   const CustomTextField({
     super.key,
@@ -20,6 +21,7 @@ class CustomTextField extends StatelessWidget {
     this.validator,
     this.errorText,
     this.onChanged,
+    this.hintText,
   });
 
   @override
@@ -33,8 +35,10 @@ class CustomTextField extends StatelessWidget {
       decoration: InputDecoration(
         counterText: '',
         labelText: label,
+        hintText: hintText,
+        labelStyle: const TextStyle(fontWeight: FontWeight.bold),
         errorText: errorText?.isEmpty ?? true ? null : errorText,
-        alignLabelWithHint: true,
+        //alignLabelWithHint: true,
         filled: true,
         fillColor: Colors.blue.shade50,
         border: OutlineInputBorder(

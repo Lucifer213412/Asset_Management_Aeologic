@@ -13,7 +13,7 @@ class CreateDepartmentResponse {
 
   factory CreateDepartmentResponse.fromJson(Map<String, dynamic> json) {
     return CreateDepartmentResponse(
-      status: json['status'] as int?,
+      status: json['statusCode'] as int?,
       success: json['success'] as bool?,
       message: json['message'] as String?,
       data: json['data'] != null ? DepartmentData.fromJson(json['data']) : null,

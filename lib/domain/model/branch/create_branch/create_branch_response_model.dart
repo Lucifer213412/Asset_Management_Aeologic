@@ -83,7 +83,7 @@ class CreateBranchResponse {
 
   factory CreateBranchResponse.fromJson(Map<String, dynamic> json) {
     return CreateBranchResponse(
-      status: json['status'],
+      status: json['statusCode'],
       success: json['success'],
       message: json['message'],
       data: json['data'] != null ? BranchData.fromJson(json['data']) : null,

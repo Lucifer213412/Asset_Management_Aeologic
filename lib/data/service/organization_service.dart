@@ -14,34 +14,6 @@ import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/sh
 class OrganizationService {
   final AppRepository appRepository = AppRepository();
 
-  // Future<getOrg.OrganizationByIdModel> getOrganizationList() async {
-  //   try {
-  //     final DataState<getOrg.OrganizationByIdModel> result = await appRepository.getOrganizationList();
-  //
-  //     if (result is DataSuccess && result.data != null) {
-  //       AppLogger.log("getDepartmentList successful.");
-  //       return result.data!;
-  //     } else if (result is DataFailed) {
-  //       AppLogger.logError("getDepartmentList failed: ${result.error ?? 'Unknown error'}");
-  //
-  //       showErrorSnackBar(
-  //         message: result.error ?? AppString.defaultErrorMessage,
-  //       );
-  //       return getOrg.OrganizationByIdModel(statusCode: result.errorCode ?? 500,
-  //         message: result.error ?? AppString.defaultErrorMessage,
-  //         data: getOrg.OrganizationData(organizations: [], pagination: Pagination(totalData: 0, page: 0, limit: 0, totalPages: 0, mode: '')),);
-  //
-  //     }
-  //   } catch (e) {
-  //     AppLogger.logError("Unexpected error in getDepartmentList: $e");
-  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
-  //     return getOrg.OrganizationByIdModel(message:AppString.defaultErrorMessage);
-  //   }
-  //
-  //   // 🔧 This ensures the function always returns a List<UserListModel>
-  //   return getOrg.OrganizationByIdModel();
-  // }
-
   Future<getOrg.OrganizationByIdModel> getOrganizationList({
     String search = '',
     int page = 1,
@@ -91,72 +63,6 @@ class OrganizationService {
     );
   }
 
-  // Future<getOrg.OrganizationByIdModel> getOrganizationList({String search = '',int page = 1, int limit = 15}) async {
-  //   try {
-  //     final DataState<getOrg.OrganizationByIdModel> result =
-  //     await appRepository.getOrganizationList(search: search,page: page, limit: limit);
-  //
-  //     if (result is DataSuccess && result.data != null) {
-  //       AppLogger.log("getOrganizationList successful.");
-  //       return result.data!;
-  //     } else if (result is DataFailed) {
-  //       AppLogger.logError("getOrganizationList failed: ${result.error ?? 'Unknown error'}");
-  //
-  //       showErrorSnackBar(
-  //         message: result.error ?? AppString.defaultErrorMessage,
-  //       );
-  //
-  //       return getOrg.OrganizationByIdModel(
-  //         statusCode: result.errorCode ?? 500,
-  //         message: result.error ?? AppString.defaultErrorMessage,
-  //         data: getOrg.OrganizationData(
-  //           organizations: [],
-  //           pagination: getOrg.Pagination(
-  //             totalData: 0,
-  //             page: 0,
-  //             limit: 0,
-  //             totalPages: 0,
-  //             mode: '',
-  //           ),
-  //         ),
-  //       );
-  //     }
-  //   } catch (e) {
-  //     AppLogger.logError("Unexpected error in getOrganizationList: $e");
-  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
-  //
-  //     return getOrg.OrganizationByIdModel(
-  //       statusCode: 500,
-  //       message: AppString.defaultErrorMessage,
-  //       data: getOrg.OrganizationData(
-  //         organizations: [],
-  //         pagination: getOrg.Pagination(
-  //           totalData: 0,
-  //           page: 0,
-  //           limit: 0,
-  //           totalPages: 0,
-  //           mode: '',
-  //         ),
-  //       ),
-  //     );
-  //   }
-  //
-  //   // ✅ Final fallback return to avoid null return
-  //   return getOrg.OrganizationByIdModel(
-  //     statusCode: 500,
-  //     message: AppString.defaultErrorMessage,
-  //     data: getOrg.OrganizationData(
-  //       organizations: [],
-  //       pagination: getOrg.Pagination(
-  //         totalData: 0,
-  //         page: 0,
-  //         limit: 0,
-  //         totalPages: 0,
-  //         mode: '',
-  //       ),
-  //     ),
-  //   );
-  // }
 
   Future<CreateOrganizationResponse> createOrganization(
       StandardOrganizationRequest data) async {

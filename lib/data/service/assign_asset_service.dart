@@ -16,22 +16,6 @@ import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/sh
 class AssignAssetService {
   final AppRepository appRepository = AppRepository();
 
-  // Future<AssetAssignmentsResponse?> getAllAssignAssets() async {
-  //   try {
-  //     final result = await appRepository.getAssignAssetList();
-  //     if (result is DataSuccess && result.data != null) {
-  //       AppLogger.log("getAllAssignAssets successful.");
-  //       return result.data!;
-  //     } else if (result is DataFailed) {
-  //       AppLogger.logError("getAllAssignAssets failed: ${result.error}");
-  //       showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage);
-  //     }
-  //   } catch (e) {
-  //     AppLogger.logError("Unexpected error in getAllAssignAssets: $e");
-  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
-  //   }
-  //   return null;
-  // }
 
   Future<AssetAssignmentsResponse?> getAllAssignAssets({
     String? search,
@@ -62,22 +46,6 @@ class AssignAssetService {
   }
 
 
-  // Future<UpdateAssignAssetResponse?> getAssignAssetById(String id) async {
-  //   try {
-  //     final result = await appRepository.getAssignAssetById(id);
-  //     if (result is DataSuccess && result.data != null) {
-  //       AppLogger.log("getAssignAssetById successful.");
-  //       return result.data!;
-  //     } else if (result is DataFailed) {
-  //       AppLogger.logError("getAssignAssetById failed: ${result.error}");
-  //       showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage);
-  //     }
-  //   } catch (e) {
-  //     AppLogger.logError("Unexpected error in getAssignAssetById: $e");
-  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
-  //   }
-  //   return null;
-  // }
 
   Future<AssignAssetResponse?> createAssignAsset(AssignAssetRequest data) async {
     try {
@@ -196,23 +164,6 @@ class AssignAssetService {
   }
 
 
-  // Future<AssetsResponse?> getAssetsByDepartmentId(String departmentId) async {
-  //   try {
-  //     final result = await appRepository.getAssetsByDepartmentId(departmentId);
-  //     if (result is DataSuccess && result.data != null) {
-  //       AppLogger.log("getAssetsByDepartmentId successful.");
-  //       return result.data!;
-  //     } else if (result is DataFailed) {
-  //       AppLogger.logError("getAssetsByDepartmentId failed: ${result.error}");
-  //       showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage);
-  //     }
-  //   } catch (e) {
-  //     AppLogger.logError("Unexpected error in getAssetsByDepartmentId: $e");
-  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
-  //   }
-  //   return null;
-  // }
-
   Future<getUsersByDep.UsersResponse?> getUsersByDepartmentId(
       String departmentId, {
         String search = '',
@@ -239,7 +190,6 @@ class AssignAssetService {
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     }
 
-    // ✅ Return safe default response
     return getUsersByDep.UsersResponse(
       status: 500,
       success: false,
@@ -256,22 +206,6 @@ class AssignAssetService {
     );
   }
 
-  // Future<UsersResponse?> getUsersByDepartmentId(String departmentId) async {
-  //   try {
-  //     final result = await appRepository.getUserByDepartmentId(departmentId);
-  //     if (result is DataSuccess && result.data != null) {
-  //       AppLogger.log("getUsersByDepartmentId successful.");
-  //       return result.data!;
-  //     } else if (result is DataFailed) {
-  //       AppLogger.logError("getUsersByDepartmentId failed: ${result.error}");
-  //       showErrorSnackBar(message: result.error ?? AppString.defaultErrorMessage);
-  //     }
-  //   } catch (e) {
-  //     AppLogger.logError("Unexpected error in getUsersByDepartmentId: $e");
-  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
-  //   }
-  //   return null;
-  // }
 
   Future<BranchResponse> getBranchesList({
     String search = '',
@@ -302,7 +236,6 @@ class AssignAssetService {
       showErrorSnackBar(message: AppString.defaultErrorMessage);
     }
 
-    // ✅ Safe default response
     return BranchResponse(
       success: false,
       message: AppString.defaultErrorMessage,

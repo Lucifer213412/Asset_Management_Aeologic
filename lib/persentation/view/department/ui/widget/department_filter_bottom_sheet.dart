@@ -1,4 +1,3 @@
-import 'package:assest_managment/core/utils/helper.dart';
 import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/show_snack_bar.dart';
 import 'package:assest_managment/persentation/view_model/department_controller/department_controller.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +21,6 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
     controller.selectedDate.value = '';
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -35,34 +33,13 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Row(
-          //   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          //   children: [
-          //     Expanded(
-          //       child: _dateButton(
-          //         label: 'Created From',
-          //         icon: Icons.date_range,
-          //         dateValue: controller.createdFrom,
-          //         context: context,
-          //       ),
-          //     ),
-          //     Expanded(
-          //       child: _dateButton(
-          //         label: 'Created To',
-          //         icon: Icons.date_range,
-          //         dateValue: controller.createdTo,
-          //         context: context,
-          //       ),
-          //     ),
-          //   ],
-          // ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.max,
-                  crossAxisAlignment:CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _dateButton(
                       label: 'Created From',
@@ -86,7 +63,7 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.max,
-                  crossAxisAlignment:CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _dateButton(
                       label: 'Created To',
@@ -97,21 +74,13 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
                     ),
                     SizedBox(height: 10.h),
                     TextButton.icon(
-                      // style: TextButton.styleFrom(
-                      //   backgroundColor: Colors.lightBlue,
-                      //   foregroundColor: Colors.white,
-                      //   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                      // ),
                       icon: const Icon(Icons.refresh, color: Colors.blue),
                       label: const Text("Reset", style: TextStyle(color: Colors.blue)),
-                      // TextButton.icon(
-                      //   icon: const Icon(Icons.refresh),
-                      //   label: const Text("Reset"),
                       onPressed: () {
                         if (controller.createdFrom.value.isEmpty &&
                             controller.createdTo.value.isEmpty &&
                             controller.selectedDate.value.isEmpty) {
-                          Helper.showSnackBar(title: "Note" ,message: "Nothing to reset!");
+                          showNoteSnackBar(message: "Nothing to Reset !!");
                         } else {
                           resetCreatedAndSelectedDates();
                         }
@@ -122,18 +91,6 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
               ),
             ],
           ),
-          // Row(
-          //   children: [
-          //     Expanded(
-          //       child: _dateButton(
-          //         label: 'Select Date',
-          //         icon: Icons.date_range,
-          //         dateValue: controller.selectedDate,
-          //         context: context,
-          //       ),
-          //     ),
-          //   ],
-          // ),
           SizedBox(height: 8.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -146,11 +103,9 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
                 ),
                 icon: const Icon(Icons.filter_alt, color: Colors.white),
                 label: const Text("Apply Filters", style: TextStyle(color: Colors.white)),
-                // icon: const Icon(Icons.filter_alt),
-                // label: const Text("Apply Filters"),
                 onPressed: () {
                   if (!isCreatedDateRangeValid) {
-                    Helper.showSnackBar(title: "Note" ,message: "Please select both 'Created From' and 'Created To' dates.");
+                    showNoteSnackBar(message: "Please select both 'Created From' and 'Created To' dates.");
                     return;
                   }
 
@@ -159,7 +114,7 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
                     final to = DateTime.parse(controller.createdTo.value);
 
                     if (from.isAfter(to)) {
-                      Helper.showSnackBar(title: "Note" ,message: "Created From date cannot be after Created To date.");
+                      showNoteSnackBar(message: "Created From date cannot be after Created To date.");
                       return;
                     }
 
@@ -170,15 +125,12 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
                     }
                   }
 
-                  if (
-                  controller.createdFrom.value.isEmpty &&
+                  if (controller.createdFrom.value.isEmpty &&
                       controller.createdTo.value.isEmpty &&
-                      controller.selectedDate.value.isEmpty
-                  ) {
-                    Helper.showSnackBar(title: "Note" ,message: "Please select at least one filter.");
+                      controller.selectedDate.value.isEmpty) {
+                    showNoteSnackBar(message: "Please select at least one filter.");
                     return;
                   }
-
 
                   controller.fetchDepartment(search: controller.departmentSearchController.text.trim());
                   Get.back();
@@ -192,21 +144,13 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
                 ),
                 icon: const Icon(Icons.delete, color: Colors.white),
                 label: const Text("Clear Filters", style: TextStyle(color: Colors.white)),
-                // icon: const Icon(Icons.delete),
-                // label: const Text("Clear Filters"),
                 onPressed: () {
-                  if (controller.createdFrom.value.isEmpty &&
-                      controller.createdTo.value.isEmpty
-                      //&& controller.selectedDate.value.isEmpty
-                  ) {
-                    Helper.showSnackBar(title: "Note" ,message: "Nothing to Clear !!");
-                  } else {
-                    controller.createdFrom.value = '';
-                    controller.createdTo.value = '';
-                    controller.selectedDate.value = '';
-                    controller.fetchDepartment();
-                    Get.back();
-                  }
+                  controller.createdFrom.value = '';
+                  controller.createdTo.value = '';
+                  controller.selectedDate.value = '';
+                  controller.departmentSearchController.clear();
+                  controller.fetchDepartment();
+                  Get.back();
                 },
               ),
             ],
@@ -225,19 +169,25 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
   }) {
     return Obx(() {
       DateTime now = DateTime.now();
-      DateTime initialDate = now;
+      DateTime? selectedDate;
       DateTime firstDate = DateTime(2000);
       DateTime lastDate = now;
+
+      if (dateValue.value.isNotEmpty) {
+        selectedDate = DateTime.tryParse(dateValue.value) ?? now;
+      } else {
+        selectedDate = now;
+      }
 
       if (label == 'Created From') {
         if (controller.createdTo.value.isNotEmpty) {
           lastDate = DateTime.parse(controller.createdTo.value);
-          if (initialDate.isAfter(lastDate)) initialDate = lastDate;
+          if (selectedDate.isAfter(lastDate)) selectedDate = lastDate;
         }
       } else if (label == 'Created To') {
         if (controller.createdFrom.value.isNotEmpty) {
           firstDate = DateTime.parse(controller.createdFrom.value);
-          if (initialDate.isBefore(firstDate)) initialDate = firstDate;
+          if (selectedDate.isBefore(firstDate)) selectedDate = firstDate;
         }
       }
 
@@ -249,22 +199,29 @@ class DepartmentFilterBottomSheet extends StatelessWidget {
               : DateFormat('yyyy-MM-dd').format(DateTime.parse(dateValue.value)),
           style: TextStyle(color: isDisabled ? Colors.grey : Colors.blue),
         ),
-        // icon: Icon(icon),
-        // label: Text(
-        //   dateValue.value.isEmpty
-        //       ? label
-        //       : DateFormat('yyyy-MM-dd').format(DateTime.parse(dateValue.value)),
-        // ),
-        onPressed: () async {
+        onPressed: isDisabled
+            ? null
+            : () async {
           final pickedDate = await showDatePicker(
             context: context,
-            initialDate: initialDate,
+            initialDate: selectedDate!,
             firstDate: firstDate,
             lastDate: lastDate,
           );
 
           if (pickedDate != null) {
             dateValue.value = pickedDate.toIso8601String();
+
+            if (label == 'Select Date') {
+              controller.createdFrom.value = '';
+              controller.createdTo.value = '';
+              controller.update();
+            }
+
+            if (label == 'Created From' || label == 'Created To') {
+              controller.selectedDate.value = '';
+              controller.update();
+            }
           }
         },
       );

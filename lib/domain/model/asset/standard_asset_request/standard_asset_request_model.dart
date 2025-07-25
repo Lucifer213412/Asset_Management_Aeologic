@@ -86,20 +86,4 @@ Map<String, dynamic> toJson() {
   }
 
 
-// Map<String, dynamic> toJson() {
-  //   return {
-  //     'assetName': assetName,
-  //     'uniqueId': uniqueId,
-  //     'brand': brand,
-  //     'model': model,
-  //     'serialNumber': serialNumber,
-  //     'status': status,
-  //     'description': description,
-  //     'branchId': branchId,
-  //     'departmentId': departmentId,
-  //     'companyId': companyId,
-  //   };
-  // }
-
-
 }

@@ -15,57 +15,6 @@ import 'package:assest_managment/persentation/view/widget/snack_bar/snack_bar/sh
 class UserService {
   final AppRepository appRepository = AppRepository();
 
-  // Simulated user list
-  // static final List<user.DummyUserModel> _dummyUsers = [
-  //   user.DummyUserModel(
-  //     id: 1,
-  //     userName: 'John Doe',
-  //     email: 'john@example.com',
-  //     phone: '1234567890',
-  //     password: 'password123',
-  //     organizationId: 1,
-  //     branchId: 1,
-  //     departmentId: 1,
-  //     userType: 'Admin',
-  //     status: 'Active',
-  //   ),
-  //   user.DummyUserModel(
-  //     id: 2,
-  //     userName: 'Jane Smith',
-  //     email: 'jane@example.com',
-  //     phone: '0987654321',
-  //     password: 'secret321',
-  //     organizationId: 2,
-  //     branchId: 3,
-  //     departmentId: 3,
-  //     userType: 'User',
-  //     status: 'Inactive',
-  //   ),
-  // ];
-  //
-  //
-  // static Future<List<user.DummyUserModel>> fetchUsers() async {
-  //   await Future.delayed(const Duration(milliseconds: 800)); // Simulate delay
-  //   return List<user.DummyUserModel>.from(_dummyUsers);
-  // }
-  //
-  // static Future<void> addUser(user.UserModel user) async {
-  //   await Future.delayed(const Duration(milliseconds: 500));
-  //   _dummyUsers.add(user);
-  // }
-
-  // static Future<void> updateUser(user.DummyUserModel updatedUser) async {
-  //   await Future.delayed(const Duration(milliseconds: 500));
-  //   final index = _dummyUsers.indexWhere((user) => user.id == updatedUser.id);
-  //   if (index != -1) {
-  //     _dummyUsers[index] = updatedUser;
-  //   }
-
-  //}
-  // static Future<void> deleteUser(int id) async {
-  //   await Future.delayed(const Duration(milliseconds: 300));
-  //   _dummyUsers.removeWhere((user) => user.id == id);
-  // }
 
   static Future<List<String>> getUserTypes() async {
     return ['Super Admin', 'Admin', 'User'];
@@ -99,29 +48,7 @@ class UserService {
     return CreateUserResponse();
   }
 
-  // Future<List<UserListModel>> getUserList() async {
-  //   try {
-  //     final DataState<List<UserListModel>> result = await appRepository.getUserList();
-  //
-  //     if (result is DataSuccess && result.data != null) {
-  //       AppLogger.log("createUser successful.");
-  //       return result;
-  //     } else if (result is DataFailed) {
-  //       AppLogger.logError("createUser failed: ${result.error ?? 'Unknown error'}");
-  //
-  //       // Show user-facing error based on known error types
-  //       showErrorSnackBar(
-  //         message: result.data. ?? AppString.defaultErrorMessage,
-  //       );
-  //       return null;
-  //     }
-  //   } catch (e) {
-  //     AppLogger.logError("Unexpected error in createUser: $e");
-  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
-  //     return null;
-  //   }
-  //   return CreateUserResponse();
-  // }
+
   Future<UserListResponse?> getUserList({String search = '', int page = 1, int limit = 10,
     String? createdFrom,
     String? createdTo,
@@ -152,30 +79,7 @@ class UserService {
     return UserListResponse();
   }
 
-  // Future<DepartmentResponseByBranchID> getDepartmentByBranchId(String branchId) async {
-  //   try {
-  //     final DataState<DepartmentResponseByBranchID> result =
-  //     await appRepository.getDepartmentListByBranchID(branchId);
-  //
-  //     if (result is DataSuccess && result.data != null) {
-  //       AppLogger.log("Departments Fetched successful for branchId: $branchId.");
-  //       return result.data!;
-  //     } else if (result is DataFailed) {
-  //       AppLogger.logError("Departments Fetched failed: ${result.error ?? 'Unknown error'}");
-  //
-  //       showErrorSnackBar(
-  //         message: result.error ?? AppString.defaultErrorMessage,
-  //       );
-  //       return DepartmentResponseByBranchID(data: []);
-  //     }
-  //   } catch (e) {
-  //     AppLogger.logError("Unexpected error in getDepartmentByBranchId: $e");
-  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
-  //     return DepartmentResponseByBranchID(message: AppString.defaultErrorMessage, data: []);
-  //   }
-  //
-  //   return DepartmentResponseByBranchID(data: []);
-  // }
+
 
   Future<DepartmentResponseByBranchID> getDepartmentByBranchId(
       String branchId, {
@@ -199,9 +103,9 @@ class UserService {
       } else if (result is DataFailed) {
         AppLogger.logError("Fetching departments failed: ${result.error ?? 'Unknown error'}");
 
-        showErrorSnackBar(
-          message: result.error ?? AppString.defaultErrorMessage,
-        );
+        // showErrorSnackBar(
+        //   message: result.error ?? AppString.defaultErrorMessage,
+        // );
         return DepartmentResponseByBranchID(
           success: false,
           message: result.error ?? AppString.defaultErrorMessage,
@@ -226,68 +130,6 @@ class UserService {
   }
 
 
-  // Future<DepartmentResponseByBranchID>  getDepartmentByBranchId(String branchId) async {
-  //   try {
-  //     final DataState<DepartmentResponseByBranchID> result =
-  //     await appRepository.getDepartmentListByBranchID(branchId);
-  //
-  //     if (result is DataSuccess && result.data != null) {
-  //       AppLogger.log("Departments fetched successfully for branchId: $branchId.");
-  //       return result.data!;
-  //     } else if (result is DataFailed) {
-  //       AppLogger.logError("Fetching departments failed: ${result.error ?? 'Unknown error'}");
-  //
-  //       showErrorSnackBar(
-  //         message: result.error ?? AppString.defaultErrorMessage,
-  //       );
-  //       return DepartmentResponseByBranchID(
-  //         success: false,
-  //         message: result.error ?? AppString.defaultErrorMessage,
-  //         data: DepartmentDataWrapper(departments: [], pagination: null),
-  //       );
-  //     }
-  //   } catch (e) {
-  //     AppLogger.logError("Unexpected error in getDepartmentByBranchId: $e");
-  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
-  //     return DepartmentResponseByBranchID(
-  //       success: false,
-  //       message: AppString.defaultErrorMessage,
-  //       data: DepartmentDataWrapper(departments: [], pagination: null),
-  //     );
-  //   }
-  //
-  //   return DepartmentResponseByBranchID(
-  //     success: false,
-  //     message: AppString.defaultErrorMessage,
-  //     data: DepartmentDataWrapper(departments: [], pagination: null),
-  //   );
-  // }
-
-  // Future<BranchResponseByOrgId> getBranchByOrgId(String orgId) async {
-  //   try {
-  //
-  //     final DataState<BranchResponseByOrgId> result =
-  //     await appRepository.getBranchListByOrgID(orgId);
-  //
-  //     if (result is DataSuccess && result.data != null) {
-  //       AppLogger.log("getBranchByOrgId successful for orgId: $orgId.");
-  //       return result.data!;
-  //     } else if (result is DataFailed) {
-  //       AppLogger.logError("getBranchByOrgId failed: ${result.error ?? 'Unknown error'}");
-  //
-  //       showErrorSnackBar(
-  //         message: result.error ?? AppString.defaultErrorMessage,
-  //       );
-  //       return BranchResponseByOrgId(data: []);
-  //     }
-  //   } catch (e) {
-  //     AppLogger.logError("Unexpected error in getBranchByOrgId: $e");
-  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
-  //     return BranchResponseByOrgId(message: AppString.defaultErrorMessage, data: []);
-  //   }
-  //
-  //   return BranchResponseByOrgId(data: []);
-  // }
 
   Future<BranchResponseByOrgId> getBranchListByOrgID(String orgId) async {
     try {
@@ -314,47 +156,6 @@ class UserService {
   }
 
 
-  // Future<BranchResponseByOrgId> getBranchByOrgId(String orgId) async {
-  //   try {
-  //     final DataState<BranchResponseByOrgId> result =
-  //     await appRepository.getBranchListByOrgID(orgId);
-  //
-  //     if (result is DataSuccess && result.data != null) {
-  //       AppLogger.log("getBranchByOrgId successful for orgId: $orgId.");
-  //       return result.data!;
-  //     } else if (result is DataFailed) {
-  //       AppLogger.logError("getBranchByOrgId failed: ${result.error ?? 'Unknown error'}");
-  //
-  //       showErrorSnackBar(
-  //         message: result.error ?? AppString.defaultErrorMessage,
-  //       );
-  //       return BranchResponseByOrgId(
-  //         status: 400,
-  //         success: false,
-  //         message: result.error ?? AppString.defaultErrorMessage,
-  //         data: BranchDataWrapper(branches: [], pagination: PaginationBranch()),
-  //       );
-  //     }
-  //   } catch (e) {
-  //     AppLogger.logError("Unexpected error in getBranchByOrgId: $e");
-  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
-  //     return BranchResponseByOrgId(
-  //       status: 500,
-  //       success: false,
-  //       message: AppString.defaultErrorMessage,
-  //       data: BranchDataWrapper(branches: [], pagination: PaginationBranch()),
-  //     );
-  //   }
-  //
-  //   return BranchResponseByOrgId(
-  //     status: 500,
-  //     success: false,
-  //     message: AppString.defaultErrorMessage,
-  //     data: BranchDataWrapper(branches: [], pagination: PaginationBranch(
-  //
-  //     )),
-  //   );
-  // }
 
   Future<StandardDeleteResponse?> deleteUser(String id) async {
     try {

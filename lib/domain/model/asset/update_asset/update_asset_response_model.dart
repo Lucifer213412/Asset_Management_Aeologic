@@ -1,20 +1,20 @@
 class UpdateAssetResponse {
   final int status;
-  final bool success;
+  // final bool success;
   final String message;
   final AssetData? data;
 
   UpdateAssetResponse({
     required this.status,
-    required this.success,
+    // required this.success,
     required this.message,
     this.data,
   });
 
   factory UpdateAssetResponse.fromJson(Map<String, dynamic> json) {
     return UpdateAssetResponse(
-      status: json['status'],
-      success: json['success'],
+      status: json['statusCode'],
+      // success: json['success'],
       message: json['message'],
       data: json['data'] != null ? AssetData.fromJson(json['data']) : null,
     );

@@ -59,8 +59,6 @@ abstract class ApiServices {
     // String? updatedFrom,
     // String? updatedTo,
   });
-  // Future<DataState<OrganizationByIdModel>> getOrganizationList({String search = '',int page = 1, int limit = 10});
-  // Future<DataState<BranchResponse>> getBranchList();
   Future<DataState<BranchResponse>> getBranchList({
     String search,
     int page,
@@ -87,8 +85,7 @@ abstract class ApiServices {
         int limit = 10,
       });
   Future<DataState<DashboardResponse>> getDashboard({String period});
-  // Future<DataState<DashboardResponse>> getDashboard();
-  // Future<DataState<AssetResponse>> getAssetList();
+
   Future<DataState<AssetResponse>> getAssetList({String search = '',int page = 1, int limit = 10,
     String? createdFrom,
     String? createdTo,
