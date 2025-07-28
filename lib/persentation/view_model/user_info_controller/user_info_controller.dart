@@ -85,6 +85,7 @@ class UserController extends BaseController {
 
   @override
   void onInit() async {
+    showLoader();
     super.onInit();
     nameController.addListener(_validateUserName);
     emailController.addListener(_validateEmail);
@@ -230,7 +231,7 @@ class UserController extends BaseController {
   Future<void> fetchDepartmentByBranchId(
       String branchId, {
         String search = '',
-        bool isPagination = false,
+        bool isPagination = false,  int? page,  int?  limit,
       }) async {
     if (isPagination) {
       if (isPaginationLoading.value || currentPage > totalPages) return;

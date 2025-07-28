@@ -197,7 +197,7 @@ class BranchController extends BaseController {
   }
 
 
-  Future<void> getBranchListByOrgID(
+  Future<List<BranchByOrg>> getBranchListByOrgID(
       String orgId, {
         String search = '',
         bool isPagination = false,
@@ -205,58 +205,118 @@ class BranchController extends BaseController {
         int limit = 10,
       }) async
   {
-    if (isPagination && (isPaginationLoading.value || currentPage > totalPages)) {
-      return;
-    }
-
-    if (isPagination) {
-      isPaginationLoading.value = true;
-      update();
-    } else {
-      isLoading.value = true;
-      currentPage = page; // <-- Use incoming page
-      branchListByOrgId.clear();
-      hasShownEndMessage = false;
-    }
-
     try {
-      final BranchResponseByOrgId branchResponse = await branchService.getBranchListByOrgID(
+      if (isPagination && (isPaginationLoading.value || page > totalPages)) {
+        return [];
+      }
+
+      if (isPagination) {
+        isPaginationLoading.value = true;
+      } else {
+        isLoading.value = true;
+        currentPage = page;
+        totalPages = 1;
+        branchListByOrgId.clear();
+        hasShownEndMessage = false;
+      }
+
+      final BranchResponseByOrgId branchResponse =
+      await branchService.getBranchListByOrgID(
         orgId,
         search: search,
         page: page,
         limit: limit,
       );
 
+      final List<BranchByOrg> fetchedBranches =
+      (branchResponse.data?.branches ?? []).whereType<BranchByOrg>().toList();
+
       totalPages = branchResponse.data?.pagination?.totalPages ?? 1;
-      AppLogger.log("Page: $page / Total Pages: $totalPages");
-
-      final List<Object> branches = branchResponse.data?.branches ?? [];
-
-      if (isPagination) {
-        branchListByOrgId.addAll(branches.whereType<BranchByOrg>());
-      } else {
-        branchListByOrgId.assignAll(branches.whereType<BranchByOrg>());
-      }
-
       currentPage = page + 1;
 
-      if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
-        hasShownEndMessage = true;
-        // Future.delayed(const Duration(milliseconds: 500), () {
-        //   showSuccessSnackBar(message: "No more branches");
-        // });
+      if (isPagination) {
+        final newUniqueBranches = fetchedBranches.where(
+              (newItem) => !branchListByOrgId.any((existing) => existing.id == newItem.id),
+        );
+        branchListByOrgId.addAll(newUniqueBranches);
+      } else {
+        branchListByOrgId.assignAll(fetchedBranches);
       }
 
-      AppLogger.log("Fetched ${branches.length} branches successfully.");
+      if (page >= totalPages) hasMoreBranches.value = false;
+
+      return fetchedBranches;
     } catch (e) {
-      AppLogger.logError("Error fetching branches by Org ID: $e");
+      AppLogger.logError("Error fetching branches: $e");
       showErrorSnackBar(message: AppString.defaultErrorMessage);
+      return [];
     } finally {
       isLoading.value = false;
       isPaginationLoading.value = false;
       update();
     }
   }
+
+  // Future<void> getBranchListByOrgID(
+  //     String orgId, {
+  //       String search = '',
+  //       bool isPagination = false,
+  //       int page = 1,
+  //       int limit = 10,
+  //     }) async
+  // {
+  //   if (isPagination && (isPaginationLoading.value || currentPage > totalPages)) {
+  //     return;
+  //   }
+  //
+  //   if (isPagination) {
+  //     isPaginationLoading.value = true;
+  //     update();
+  //   } else {
+  //     isLoading.value = true;
+  //     currentPage = page; // <-- Use incoming page
+  //     branchListByOrgId.clear();
+  //     hasShownEndMessage = false;
+  //   }
+  //
+  //   try {
+  //     final BranchResponseByOrgId branchResponse = await branchService.getBranchListByOrgID(
+  //       orgId,
+  //       search: search,
+  //       page: page,
+  //       limit: limit,
+  //     );
+  //
+  //     totalPages = branchResponse.data?.pagination?.totalPages ?? 1;
+  //     AppLogger.log("Page: $page / Total Pages: $totalPages");
+  //
+  //     final List<Object> branches = branchResponse.data?.branches ?? [];
+  //
+  //     if (isPagination) {
+  //       branchListByOrgId.addAll(branches.whereType<BranchByOrg>());
+  //     } else {
+  //       branchListByOrgId.assignAll(branches.whereType<BranchByOrg>());
+  //     }
+  //
+  //     currentPage = page + 1;
+  //
+  //     if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
+  //       hasShownEndMessage = true;
+  //       // Future.delayed(const Duration(milliseconds: 500), () {
+  //       //   showSuccessSnackBar(message: "No more branches");
+  //       // });
+  //     }
+  //
+  //     AppLogger.log("Fetched ${branches.length} branches successfully.");
+  //   } catch (e) {
+  //     AppLogger.logError("Error fetching branches by Org ID: $e");
+  //     showErrorSnackBar(message: AppString.defaultErrorMessage);
+  //   } finally {
+  //     isLoading.value = false;
+  //     isPaginationLoading.value = false;
+  //     update();
+  //   }
+  // }
 
 
   void toggleSelection(bool isSelected) {
@@ -286,5 +346,9 @@ class BranchController extends BaseController {
     }).toList();
   }
 
+  void resetPaginationState() {
+    currentPage = 1;
+    hasMoreBranches.value = true;
+  }
 
 }
