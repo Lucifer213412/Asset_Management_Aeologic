@@ -256,7 +256,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
                       return controller.departmentList.map((dept) => SearchableDropdownMenuItem<DepartmentsByBranch>(
                         value: dept,
                         label: dept.departmentName ?? '',
-                        child: Text(dept.departmentName ?? ''),
+                        child: Text(dept.departmentName ?? '', style: TextStyle(fontWeight: FontWeight.bold)),
                       )).toList();
                     },
 
