@@ -1,7 +1,8 @@
 import 'package:get/get.dart';
 
 class BaseController extends GetxController {
-   Rx<bool> isLoading = Rx(false);
+  Rx<bool> isLoading = Rx(false);
+
 
   void showLoader() {
     isLoading.value = true;
@@ -10,4 +11,5 @@ class BaseController extends GetxController {
   void hideLoader() {
     isLoading.value = false;
   }
+
 }

@@ -6,8 +6,10 @@ import 'package:assest_managment/data/service/organization_service.dart';
 import 'package:assest_managment/data/service/user_service.dart';
 import 'package:assest_managment/domain/model/branch/getBranch/branch_by_orgid_model.dart';
 import 'package:assest_managment/domain/model/department/getDepartment/department_by_branchid_model.dart';
-import 'package:assest_managment/domain/model/organization/fetch_organization_model/fetch_org_by_id_response_model.dart' as fetch_org;
-import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart' as org_resp;
+import 'package:assest_managment/domain/model/organization/fetch_organization_model/fetch_org_by_id_response_model.dart'
+    as fetch_org;
+import 'package:assest_managment/domain/model/organization/organization_by_id_model.dart'
+    as org_resp;
 import 'package:assest_managment/domain/model/user/standardRequestModel/standard_user_request_model.dart';
 import 'package:assest_managment/domain/model/user/getUser/user_list_model.dart';
 import 'package:assest_managment/domain/model/user/update_user/update_user_response_model.dart';
@@ -35,8 +37,12 @@ class UserController extends BaseController {
   final phoneController = TextEditingController();
   final passwordController = TextEditingController();
 
-  final superAdminAssignedRole = ["ADMIN", "MANAGER","USER",];
-  final userAdminAssignedRole = ["MANAGER","USER"];
+  final superAdminAssignedRole = [
+    "ADMIN",
+    "MANAGER",
+    "USER",
+  ];
+  final userAdminAssignedRole = ["MANAGER", "USER"];
   final statusList = ["ACTIVE", "IN_ACTIVE"];
 
   final selectedBranch = Rxn<BranchByOrg>();
@@ -63,22 +69,19 @@ class UserController extends BaseController {
   final RxString branchError = ''.obs;
   final RxString departmentError = ''.obs;
 
-
   Rxn<UserListModel> selectedUser = Rxn<UserListModel>();
-
 
   final isNameDirty = false.obs;
   final isEmailDirty = false.obs;
   final isPhoneDirty = false.obs;
 
-
   final RxBool isFirstFetchDone = false.obs;
-
-
 
   ScrollController scrollController = ScrollController();
   int currentPage = 1;
+  int newcurrentPage = 1;
   int totalPages = 1;
+  int totalUsers= 1;
   bool hasShownEndMessage = false;
 
   final RxBool isFormSubmitted = false.obs;
@@ -90,8 +93,10 @@ class UserController extends BaseController {
     nameController.addListener(_validateUserName);
     emailController.addListener(_validateEmail);
     phoneController.addListener(_validatePhone);
+    await fetchTotalPages();
     scrollController.addListener(() {
-      if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 50) {
+      if (scrollController.position.pixels >=
+          scrollController.position.maxScrollExtent - 50) {
         AppLogger.log("Pagination triggered");
         fetchUsers(isPagination: true);
       }
@@ -102,7 +107,8 @@ class UserController extends BaseController {
 
   void _validateUserName() {
     if (isNameDirty.value) {
-      userNameError.value = Validators.validateName(nameController.text, "User Name", 3) ?? '';
+      userNameError.value =
+          Validators.validateName(nameController.text, "User Name", 3) ?? '';
     }
   }
 
@@ -118,8 +124,6 @@ class UserController extends BaseController {
     }
   }
 
-
-
   @override
   void onClose() {
     nameController.removeListener(_validateUserName);
@@ -131,54 +135,101 @@ class UserController extends BaseController {
     passwordController.dispose();
     super.onClose();
   }
-  Future<void> fetchUsers({String search = '', bool isPagination = false}) async {
-    if (isPagination) {
-      if (isPaginationLoading.value || currentPage > totalPages) return;
-      isPaginationLoading.value = true;
-      update();
-    } else {
-      isLoading.value = true;
-      currentPage = 1;
-      userList.clear();
-    }
-    showLoader();
 
+  Future<void>? fetchTotalPages() async {
     try {
-      final UserListResponse? users = await userService.getUserList(search: search,page: currentPage,limit: 10,
+      final UserListResponse? usersTotal = await userService.getUserList(
+        search: '',
+        page: currentPage,
+        limit: 10,
         createdFrom: createdFrom.value.isNotEmpty ? createdFrom.value : null,
         createdTo: createdTo.value.isNotEmpty ? createdTo.value : null,
         selectedDate: selectedDate.value.isNotEmpty ? selectedDate.value : null,
       );
-       if (users?.status == 200) {
-        totalPages = users?.data?.pagination?.totalPages ?? 1;
+      if (usersTotal?.status == 200) {
+        newcurrentPage = usersTotal?.data?.pagination?.totalPages ?? 1;
         AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
+      }
+    } catch (e) {
+      AppLogger.logError("Error fetching users: $e");
+      showErrorSnackBar(message: e.toString());
+    }
+  }
+  Future<void>? fetchTotalUsers() async {
+    try {
+      final UserListResponse? usersTotal = await userService.getUserList(
+        search: '',
+        page: currentPage,
+        limit: 1,
+        createdFrom: createdFrom.value.isNotEmpty ? createdFrom.value : null,
+        createdTo: createdTo.value.isNotEmpty ? createdTo.value : null,
+        selectedDate: selectedDate.value.isNotEmpty ? selectedDate.value : null,
+      );
+      if (usersTotal?.status == 200) {
+        totalUsers = usersTotal?.data?.pagination?.totalPages ?? 1;
+        AppLogger.log("Page: $currentPage / Total Pages: $totalPages");
+      }
+    } catch (e) {
+      AppLogger.logError("Error fetching users: $e");
+      showErrorSnackBar(message: e.toString());
+    }
+  }
 
+  Future<void> fetchUsers(
+      {String search = '', bool isPagination = false}) async {
+    if (isPagination) {
+      if (newcurrentPage<=1) return;
+      isPaginationLoading.value = true;
+      update();
+    } else {
+      isLoading.value = true;
+      // newcurrentPage = 1;
+      userList.clear();
+    }
+
+    try {
+      final UserListResponse? users = await userService.getUserList(
+        search: search,
+        page: newcurrentPage,
+        limit: 10,
+        createdFrom: createdFrom.value.isNotEmpty ? createdFrom.value : null,
+        createdTo: createdTo.value.isNotEmpty ? createdTo.value : null,
+        selectedDate: selectedDate.value.isNotEmpty ? selectedDate.value : null,
+      );
+      if (users?.status == 200) {
+        totalPages = users?.data?.pagination?.totalPages ?? 1;
+        AppLogger.log("Page: $newcurrentPage / Total Pages: $totalPages");
+
+        List<UserListModel>? reversedList =
+            users?.data?.users!.reversed.toList();
         if (isPagination) {
-          userList.addAll(users?.data?.users ?? []);
+          userList.addAll(reversedList ?? []);
         } else {
-          userList.assignAll(users?.data?.users ?? []);
+          userList.assignAll(reversedList ?? []);
         }
-
-        currentPage++;
-        if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
+// if(newcurrentPage!=2&&newcurrentPage>2){
+        newcurrentPage--;
+// }
+        // currentPage++;
+        if (newcurrentPage<=1&& isPagination && !hasShownEndMessage) {
           hasShownEndMessage = true;
-          // Future.delayed(const Duration(milliseconds: 500), () {
-          //   showSuccessSnackBar(message: "No more users");
-          // });
+   
         }
-       } else {
-         //showErrorSnackBar(message: users?.message ?? '');
-       }
+      } else {
+        //showErrorSnackBar(message: users?.message ?? '');
+      }
     } catch (e) {
       AppLogger.logError("Error fetching users: $e");
       showErrorSnackBar(message: e.toString());
     } finally {
+      print('fionally');
       isLoading.value = false;
       isPaginationLoading.value = false;
       isFirstFetchDone.value = true;
       update();
     }
   }
+
   Future<void> getAllOrganizations() async {
     showLoader();
     try {
@@ -191,6 +242,7 @@ class UserController extends BaseController {
       hideLoader();
     }
   }
+
   void onOrganizationSelected(fetch_org.OrganizationResult? org) async {
     selectedOrganization.value = org;
     selectedBranch.value = null;
@@ -229,10 +281,12 @@ class UserController extends BaseController {
   }
 
   Future<void> fetchDepartmentByBranchId(
-      String branchId, {
-        String search = '',
-        bool isPagination = false,  int? page,  int?  limit,
-      }) async {
+    String branchId, {
+    String search = '',
+    bool isPagination = false,
+    int? page,
+    int? limit,
+  }) async {
     if (isPagination) {
       if (isPaginationLoading.value || currentPage > totalPages) return;
       isPaginationLoading.value = true;
@@ -263,7 +317,7 @@ class UserController extends BaseController {
       currentPage++;
 
       if (currentPage > totalPages && isPagination && !hasShownEndMessage) {
-        hasShownEndMessage = true;
+        // hasShownEndMessage = true;
         // Optional: show message
         // Future.delayed(const Duration(milliseconds: 500), () {
         //   showSuccessSnackBar(message: "No more departments");
@@ -346,10 +400,11 @@ class UserController extends BaseController {
       final response = await userService.createUser(newUser);
 
       if (response?.statusCode == 200 || response?.statusCode == 201) {
+        await fetchTotalPages();
         await fetchUsers();
         clearFields();
         Get.back();
-        showSuccessSnackBar(message:response?.message ?? '');
+        showSuccessSnackBar(message: response?.message ?? '');
       } else {
         showErrorSnackBar(message: response?.message ?? '');
       }
@@ -375,18 +430,20 @@ class UserController extends BaseController {
         companyId: data.companyId,
       );
 
-      final UpdateUserResponse? updateUserResponse = await userService.updateUserById(id, request);
+      final UpdateUserResponse? updateUserResponse =
+          await userService.updateUserById(id, request);
 
       if (updateUserResponse?.statusCode == 200) {
         await fetchUsers();
         Get.back();
         showSuccessSnackBar(message: updateUserResponse!.message);
       } else {
-        if(updateUserResponse?.message == "Phone already taken"){
+        if (updateUserResponse?.message == "Phone already taken") {
           showErrorSnackBar(message: "Phone Number already taken.");
         } else {
-          showErrorSnackBar(message: updateUserResponse?.message ??
-              AppString.defaultErrorMessage);
+          showErrorSnackBar(
+              message:
+                  updateUserResponse?.message ?? AppString.defaultErrorMessage);
         }
       }
     } catch (e) {
@@ -402,12 +459,13 @@ class UserController extends BaseController {
     try {
       final response = await userService.deleteUser(userId);
 
-      if (response != null ) {
+      if (response != null) {
         await fetchUsers();
         Get.back();
         showSuccessSnackBar(message: response.message);
       } else {
-        showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);
+        showErrorSnackBar(
+            message: response?.message ?? AppString.defaultErrorMessage);
       }
     } catch (e) {
       AppLogger.logError("Delete user error: $e");
@@ -417,16 +475,18 @@ class UserController extends BaseController {
     }
   }
 
-
   Future<FetchOrganizationById?> fetchOrganizationById(String id) async {
     showLoader();
     try {
       final response = await organizationService.getOrganizationById(id);
-      if (response != null && response.data.result.organizationName.isNotEmpty) {
-        AppLogger.log("Organization fetched: ${response.data.result.organizationName}");
+      if (response != null &&
+          response.data.result.organizationName.isNotEmpty) {
+        AppLogger.log(
+            "Organization fetched: ${response.data.result.organizationName}");
         return response;
       } else {
-        showErrorSnackBar(message: response?.message ?? AppString.defaultErrorMessage);
+        showErrorSnackBar(
+            message: response?.message ?? AppString.defaultErrorMessage);
       }
     } catch (e) {
       AppLogger.logError("Error fetching organization by ID: $e");
@@ -436,7 +496,6 @@ class UserController extends BaseController {
     }
     return null;
   }
-
 
   Future<void> populateFieldsForEdit(UserListModel user) async {
     nameController.text = user.userName;
@@ -460,12 +519,14 @@ class UserController extends BaseController {
         fetchOrganizationList.value = [org];
 
         await fetchBranchByOrgId(org.id);
-        final branch = branchList.firstWhereOrNull((b) => b.id == user.branch?.id.toString());
+        final branch = branchList
+            .firstWhereOrNull((b) => b.id == user.branch?.id.toString());
         selectedBranch.value = branch;
 
         if (branch != null) {
           await fetchDepartmentByBranchId(branch.id.toString());
-          final dept = departmentList.firstWhereOrNull((d) => d.id == user.department?.id.toString());
+          final dept = departmentList
+              .firstWhereOrNull((d) => d.id == user.department?.id.toString());
           selectedDepartment.value = dept;
         }
       } else {
@@ -480,14 +541,14 @@ class UserController extends BaseController {
     selectedStatus.value = user.status;
   }
 
-
   Future<void> initializeOrganization() async {
     showLoader();
     try {
       final userOrgId = await SharedPreference.getUserOrganizationId();
 
       if (userOrgId == null) {
-        showErrorSnackBar(message: "Organization ID not found in Shared Preferences");
+        showErrorSnackBar(
+            message: "Organization ID not found in Shared Preferences");
         return;
       }
 
@@ -509,7 +570,6 @@ class UserController extends BaseController {
   }
 
   Future<void> fetchUserById(String id) async {
-    showLoader();
     try {
       final user = await userService.getUserById(id);
 
@@ -525,7 +585,4 @@ class UserController extends BaseController {
       hideLoader();
     }
   }
-
-
-
 }

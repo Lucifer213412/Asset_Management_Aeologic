@@ -225,6 +225,7 @@ import 'package:assest_managment/persentation/view_model/department_controller/d
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:high_q_paginated_drop_down/high_q_paginated_drop_down.dart';
 import 'package:searchable_paginated_dropdown/searchable_paginated_dropdown.dart';
 
 class DepartmentFormDialog extends StatefulWidget {
@@ -339,6 +340,103 @@ class _DepartmentFormDialogState extends State<DepartmentFormDialog> {
                     )),
                 SizedBox(height: Dimensions.px12.h),
                 if (!widget.isEdit) _buildSectionTitle(AppString.branch),
+                // ConstrainedBox(
+                //   constraints: BoxConstraints(
+                //     maxWidth: MediaQuery.of(context).size.width * 0.8,
+                //   ),
+                //   child: FormField<String>(
+                //     validator: (val) =>
+                //     val == null || val.isEmpty ? AppString.pleaseSelectBranch : null,
+                //     builder: (state) {
+                //       return
+                //         HighQPaginatedDropdown<String>.paginated(
+                //         controller: PaginatedSearchDropdownController<String>(),
+                //         requestItemCount: 10,
+                //         showTextField: true,
+                //         searchDelayDuration: const Duration(milliseconds: 500),
+                //         searchHintText: 'Search Branches...',
+                //         textFieldDecoration: InputDecoration(
+                //           hintText: 'Search Branch...',
+                //           prefixIcon: const Icon(Icons.search),
+                //           border: OutlineInputBorder(
+                //             borderRadius: BorderRadius.circular(8),
+                //             borderSide: BorderSide(color: Colors.grey.shade300),
+                //           ),
+                //         ),
+                //         width: double.infinity,
+                //         dropDownMaxHeight: MediaQuery.of(context).size.height * 0.4,
+                //         isDialogExpanded: false,
+                //         trailingIcon: const Icon(Icons.arrow_drop_down),
+                //         trailingClearIcon: const Icon(Icons.clear),
+                //         hasTrailingClearIcon: true,
+                //         backgroundDecoration: (child) => InputDecorator(
+                //           decoration: InputDecoration(
+                //             filled: true,
+                //             fillColor: Colors.blue.shade50,
+                //             border: OutlineInputBorder(
+                //               borderRadius: BorderRadius.circular(8),
+                //               borderSide: BorderSide(color: Colors.grey.shade300),
+                //             ),
+                //             errorText: state.errorText,
+                //           ),
+                //           child: child,
+                //         ),
+                //         paginatedRequest: (int page, String? searchKey) async {
+                //           final orgId = selectedOrg.value;
+                //           if (orgId == null || orgId.isEmpty) return [];
+                //
+                //           if (page == 1) {
+                //             branchController.branchListByOrgId.clear();
+                //             branchController.currentPage = 1;
+                //             branchController.hasMoreBranches.value = true;
+                //           }
+                //
+                //           currentSearch.value = searchKey ?? '';
+                //
+                //           final fetchedBranches = await branchController.getBranchListByOrgID(
+                //             orgId,
+                //             page: page,
+                //             limit: 10,
+                //             search: searchKey ?? '',
+                //             isPagination: true,
+                //           );
+                //
+                //           return fetchedBranches
+                //               .map((branch) => MenuItemModel<String>(
+                //             value: branch.id ?? '',
+                //             label: branch.branchName ?? '',
+                //             child: Text(branch.branchName ?? ''),
+                //           ))
+                //               .toList();
+                //         },
+                //         initialValue: selectedBranch.value == null
+                //             ? null
+                //             : MenuItemModel<String>(
+                //           value: selectedBranch.value!,
+                //           label: branchController.branchListByOrgId
+                //               .firstWhereOrNull(
+                //                   (b) => b.id == selectedBranch.value)
+                //               ?.branchName ??
+                //               '',
+                //           child: Text(
+                //             branchController.branchListByOrgId
+                //                 .firstWhereOrNull(
+                //                     (b) => b.id == selectedBranch.value)
+                //                 ?.branchName ??
+                //                 '',
+                //           ),
+                //         ),
+                //         onChanged: (String? val) {
+                //           if (val != null && val != '__loading__') {
+                //             selectedBranch.value = val;
+                //             state.didChange(val);
+                //           }
+                //         },
+                //         isEnabled: true,
+                //       );
+                //     },
+                //   ),
+                // ),
                 ConstrainedBox(
                     constraints: BoxConstraints(
                       maxWidth: MediaQuery.of(context).size.width * 0.8,

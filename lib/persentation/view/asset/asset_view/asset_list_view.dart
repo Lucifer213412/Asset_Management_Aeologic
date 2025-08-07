@@ -81,7 +81,6 @@ class AssetView extends GetView<AssetController> {
                   ? const Center(child: Text(AppString.noAssetsFound))
                   : SlidableAutoCloseBehavior(
                 child: ListView.separated(
-                  physics: const ClampingScrollPhysics(),
                   padding: EdgeInsets.all(Dimensions.px16.r),
                   itemCount: controller.assetList.length,
                   separatorBuilder: (_, __) => SizedBox(height: Dimensions.px10.h),

@@ -6,8 +6,10 @@ import 'package:get/get.dart';
 class CustomTextField extends StatelessWidget {
   final bool isPassword;
   final String? Function(String?)? validator;
+  final void Function(String)? onChanged;
   final TextInputType textInputType;
   final TextInputAction textInputAction;
+  final String? errorText;
 
   const CustomTextField({
     super.key,
@@ -15,6 +17,8 @@ class CustomTextField extends StatelessWidget {
     this.validator,
     this.textInputType = TextInputType.text,
     this.textInputAction = TextInputAction.done,
+    this.onChanged,
+    this.errorText,
   });
 
   @override
@@ -32,47 +36,50 @@ class CustomTextField extends StatelessWidget {
     );
 
     return isPassword
-        ? Obx(() => Center(
-      child: SizedBox(
-        height: 60.h,
-        child: TextFormField(
-          controller: controller.passwordController,
-          obscureText: controller.isPasswordHidden.value,
-          validator: validator,
-          decoration: InputDecoration(
-            contentPadding: EdgeInsets.only(left: 10.w),
-            border: borderStyle,
-            enabledBorder: borderStyle,
-            focusedBorder: focusedBorderStyle,
-            suffixIcon: IconButton(
-              icon: Icon(controller.isPasswordHidden.value
-                  ? Icons.visibility_off
-                  : Icons.visibility),
-              onPressed: controller.togglePasswordVisibility,
+        ?Obx(()=> Center(
+            child: SizedBox(
+              height: 80.h,
+              // 60.h,
+              child: TextFormField(
+                onChanged: onChanged,
+                controller: controller.passwordController,
+                obscureText: controller.isPasswordHidden.value,
+                decoration: InputDecoration(
+                  errorText: errorText,
+                  contentPadding: EdgeInsets.only(left: 10.w),
+                  border: borderStyle,
+                  enabledBorder: borderStyle,
+                  focusedBorder: focusedBorderStyle,
+                  suffixIcon: IconButton(
+                    icon: Icon(controller.isPasswordHidden.value
+                        ? Icons.visibility_off
+                        : Icons.visibility),
+                    onPressed: controller.togglePasswordVisibility,
+                  ),
+                ),
+                cursorColor: Colors.blue,
+              ),
             ),
-          ),
-          cursorColor: Colors.blue,
-        ),
-      ),
-    ))
+          ))
         : Center(
-      child: SizedBox(
-        height: 60.h,
-        child: TextFormField(
-          keyboardType: textInputType,
-          textInputAction: textInputAction,
-          controller: controller.emailController,
-          validator: validator,
-          decoration: InputDecoration(
-            contentPadding: EdgeInsets.only(left: 10.w),
-            border: borderStyle,
-            enabledBorder: borderStyle,
-            focusedBorder: focusedBorderStyle,
-          ),
-          cursorColor: Colors.blue,
-        ),
-      ),
-    );
+            child: SizedBox(
+            height:80.h,
+            //  60.h,
+            child: TextFormField(
+              onChanged: onChanged,
+              keyboardType: textInputType,
+              textInputAction: textInputAction,
+              // validator: validator,
+              controller: controller.emailController,
+              decoration: InputDecoration(
+                errorText: errorText,
+                contentPadding: EdgeInsets.only(left: 10.w),
+                border: borderStyle,
+                enabledBorder: borderStyle,
+                focusedBorder: focusedBorderStyle,
+              ),
+              cursorColor: Colors.blue,
+            ),
+          ));
   }
 }
-

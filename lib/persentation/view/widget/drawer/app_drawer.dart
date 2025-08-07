@@ -138,6 +138,7 @@ class _AppDrawerState extends State<AppDrawer> {
               );
             },
           ),
+          const SizedBox(height: 30),
         ],
       ),
     );

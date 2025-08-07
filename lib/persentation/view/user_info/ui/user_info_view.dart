@@ -12,7 +12,9 @@ import 'package:get/get.dart';
 
 import 'create_user_view.dart';
 
+
 class UserInfoView extends GetView<UserController> {
+  
   const UserInfoView({super.key});
 
   @override
@@ -41,7 +43,8 @@ class UserInfoView extends GetView<UserController> {
 
       drawer: const AppDrawer(),
       body: Obx(() {
-        final isFirstLoad = controller.isLoading.value && controller.userList.isEmpty;
+        final isFirstLoad = controller.isLoading.value
+         && controller.userList.isEmpty;
         final isPaginating = controller.isPaginationLoading.value;
 
         return Column(
@@ -80,7 +83,7 @@ class UserInfoView extends GetView<UserController> {
             Expanded(
               child: isFirstLoad
                   ? Center(child: Helper.platformProgressWidget())
-                  : controller.userList.isEmpty
+                  : controller.userList.length == 0
                   ? const Center(child: Text(AppString.noUsers))
                   : SlidableAutoCloseBehavior(
                 child: ListView.separated(
